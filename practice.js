@@ -177,6 +177,11 @@ function buildPractice(task, full = false) {
   section.append(support);
   if (sources) section.append(sources);
   if (ids.length) section.append(related);
+  const actions=document.createElement('div');
+  review.append(actions);
+  const question=full?$('solver-prompt'):practiceParagraph(task.prompt);
+  SolutionTransfer.bind(actions,[['question',question],['step',review.querySelector('.practice-review-answer')],['answer',review.querySelector('.practice-review-check')]],
+    {kind:'notebook',id:task.id,name:task.title},byId.get(task.to)?.formula);
   section.append(review);
   return section;
 }
@@ -327,6 +332,9 @@ function buildFullscreenRelationPractice(edge) {
     }
     solution.append(list);
   }
+  SolutionTransfer.bind(solution,[['step',solution]],{
+    kind:'notebook',id:'relation:'+edge.id,name:edge.title||'Задача на связи'
+  },edge.equation);
   solution.append(relationPracticeTransfer(draft, part, transferQuestion, check));
 
   const reveal = relationPracticeReview('Сверить ход решения', draft, 'attempt', 'revealed', () => {

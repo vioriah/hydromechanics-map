@@ -1,0 +1,72 @@
+/* Transfer actions use the existing Lily palette. Inline math stays at text size. */
+.st-launch .ico,.st-picker .ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#bank .st-launch,#workbench .st-launch,.practice-work .st-launch,.control-feedback .st-launch{
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;gap:8px;
+ padding:8px 13px;min-height:37px;border-radius:10px;font:600 .9rem/1.35 Inter,Arial,sans-serif;
+ color:var(--lilac);border:1px solid color-mix(in srgb,currentColor 25%,var(--line));
+ background:color-mix(in srgb,var(--lilac) 9%,var(--surface));cursor:pointer
+}
+#bk-head:has(.st-launch){display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}
+#bk-head:has(.st-launch)>:is(h2,.bk-meta){flex:1 1 100%;margin:0}
+#bk-head:has(.st-launch) .bk-pdf{margin:0}
+#bank .st-launch{margin-right:auto}
+#workbench .st-launch{padding-inline:10px}
+:is(.practice-work,.control-feedback) .st-launch{display:flex;margin:12px 0}
+#bank .st-launch:enabled:hover,#workbench .st-launch:hover,.st-launch:is(:hover,:focus-visible){
+ color:var(--ink);background:color-mix(in srgb,var(--lilac) 15%,var(--surface));border-color:var(--lilac)
+}
+.katex.st-direct{cursor:pointer;border-radius:4px;text-decoration:none;touch-action:manipulation}
+.katex.st-direct:is(:focus-visible,:hover),.katex.st-reveal{
+ background:color-mix(in srgb,var(--cyan) 16%,transparent);
+ box-shadow:inset 0 -2px var(--cyan);outline:none
+}
+.katex.st-reveal{background:color-mix(in srgb,var(--gold) 20%,transparent);box-shadow:inset 0 -2px var(--gold)}
+#bank .katex.st-direct,#workbench .katex.st-direct{user-select:none;-webkit-user-select:none}
+.st-ghost{
+ position:fixed;pointer-events:none;z-index:2147483647;overflow:hidden;max-width:min(50vw,430px);
+ padding:10px 16px;border-radius:13px;border:1px solid var(--cyan);box-shadow:var(--shadow);
+ color:var(--ink);background:var(--surface);font-size:1rem
+}
+.st-ghost *{pointer-events:none}
+#board-mode.st-drop{outline:2px dashed var(--cyan);outline-offset:1px;color:var(--cyan)}
+#board-mode.st-over{background:var(--cyan);color:var(--on-accent)}
+.st-related .katex-display{overflow-x:auto;padding-block:4px}
+.st-related{margin:1.2rem 0;color:var(--muted);font-size:.95rem}
+.st-related .katex{color:var(--ink)}
+#bk-steps .st-more{margin:15px 0}
+dialog.st-picker{
+ width:min(540px,94vw);max-width:94vw;max-height:min(80dvh,740px);box-sizing:border-box;
+ background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;
+ box-shadow:var(--shadow);padding:0;overflow:hidden;font-family:Inter,Arial,sans-serif
+}
+dialog.st-picker[open]{display:flex;flex-direction:column}
+.st-picker::backdrop{background:#10071498;backdrop-filter:blur(4px)}
+.st-picker header,.st-picker footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 21px;flex:none}
+.st-picker header{padding-bottom:3px}
+.st-picker header h2{font-size:1.18rem;letter-spacing:-.025em;display:flex;align-items:center;gap:9px;margin:0}
+.st-picker header .ico{color:var(--lilac);width:21px;height:21px}
+.st-picker button{border:0;border-radius:9px;cursor:pointer;color:var(--text-soft);background:transparent;padding:8px;font:500 .93rem/1.4 Inter,Arial,sans-serif}
+.st-picker .st-close{font-size:1.5rem;width:34px;height:34px;line-height:1;padding:0}
+.st-picker button:hover{background:var(--soft);color:var(--ink)}
+.st-picker .st-name{font-size:.93rem;line-height:1.45;margin:2px 21px 14px;color:var(--muted);overflow-wrap:anywhere}
+.st-picker .st-list{overflow:auto;overscroll-behavior:contain;padding:0 19px 18px;border-block:1px solid var(--line);background:var(--bg)}
+.st-picker h3{font-size:.875rem;color:var(--muted);letter-spacing:.02em;margin:17px 0 8px;font-weight:600}
+.st-picker label{
+ display:flex;align-items:center;gap:14px;padding:10px 14px;margin:7px 0;min-height:54px;background:var(--surface);
+ border:1px solid var(--line);border-left:3px solid var(--tone);border-radius:11px;cursor:pointer
+}
+.st-picker label:is(:hover,:has(:focus-visible),:has(:checked)){border-color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,var(--surface))}
+.st-picker input[type=checkbox]{margin:0;width:18px;height:18px;flex:none;accent-color:var(--tone);cursor:pointer}
+.st-math{min-width:0;overflow:auto;padding:4px 0;color:var(--ink)}
+.st-math .katex-display{margin:0;font-size:1rem}
+.st-picker .st-submit{padding:10px 16px;background:var(--accent);color:var(--on-accent);font-weight:600}
+.st-picker .st-submit:enabled:hover{background:var(--accent);color:var(--on-accent);filter:brightness(1.06)}
+.st-picker button:disabled{opacity:.5;cursor:default}
+@media(max-width:530px){
+ .st-picker header,.st-picker footer{padding-inline:14px}
+ .st-picker .st-list{padding-inline:12px}
+ .st-picker .st-name{margin-inline:14px}
+ .st-picker .st-submit{padding-inline:12px}
+ .st-picker button{font-size:.87rem}
+ #bk-head:has(.st-launch){gap:8px 12px}
+}

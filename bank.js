@@ -187,16 +187,36 @@ function showKnown(t){
  const lines=t.steps.map((s,i)=>'<section class="bk-step"><b>'+(i+1)+'</b><div>'+(t.theory&&(i===0||i===t.theory)?'<h3>'+(i===0?'Теория':'Течение')+'</h3>':'')+'<p>'+Hydro.rich(s)+'</p></div></section>').join('');
  const test=({B:'tickets/test-b'+t.number,Q:'colloquium/test-colloquium/control-question-'+(t.number-1),K:'control/test-kr1/control-question-'+(t.number-1),L:'control/test-kr2/control-question-'+(t.number-1)})[t.source];
  $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Главное в примере':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Материалы под картой','bk-secondary')+(test?' <a class="bk-secondary" href="control.html#'+test+'">Самопроверка</a>':'');
+ const steps=$('bk-steps'),answerBlock=steps.querySelector('.bk-answer');
+ if(t.analysis?.length){
+  const extra=document.createElement('details');extra.className='st-more';
+  extra.innerHTML='<summary>Свойства течения</summary>'+t.analysis.map(s=>'<p>'+Hydro.rich(s)+'</p>').join('');
+  answerBlock.before(extra)
+ }
+ const topic=Hydro.topics[t.tags[0]]?.formula;
+ if(topic&&![...steps.querySelectorAll('annotation')].some(a=>SolutionTransfer.substantive(a.textContent))){
+  const ref=document.createElement('div');ref.className='st-related';
+  ref.innerHTML='Формула по теме'+math(topic);answerBlock.after(ref)
+ }
+ transferActions({kind:'bank',id:t.id,name:Hydro.taskTitle(t)});
  showSimilar(t.question,t,t);
 }
-function presented(data){
+function transferActions(source){
+ const sections=[...$('bk-steps').children].map(el=>[
+  el.matches('.bk-statement')?'question':el.matches('.bk-answer')?'answer':
+  el.matches('.st-more')?'extra':el.matches('.st-related')?'topic':'step',el
+ ]);
+ SolutionTransfer.bind($('bk-head'),sections,source)
+}
+function presented(data,input){
  header('Решение',data.title);showGraph(data);
  const steps=data.steps.at(-1)?.title==='Ответ'?data.steps.slice(0,-1):data.steps;
  $('bk-steps').innerHTML=steps.map(stepHtml).join('')+
   '<div class="bk-answer"><h3>Ответ</h3>'+(data.answerTex?'<div class="bk-math">'+math(data.answerTex)+'</div>':'')+(!data.answerTex&&data.answer?'<p>'+esc(data.answer)+'</p>':'')+'</div>';
+ transferActions({kind:'calc',input,name:data.title});
  showSimilar(field.value,data)
 }
-function analyze(save=true){
+function analyze(save=true,origin=null){
  const text=field.value.trim();
  if(!text&&!region.value.trim()){note('Введите выражение или выберите снимок.');field.focus();return}
  resetAsync();clearOutput();
@@ -204,7 +224,7 @@ function analyze(save=true){
  if(existing){
   if(existing.ref){loadPage(existing);return}
   if(!region.value&&field.value.trim()!==existing.question&&/^[а-яёdm.\d№ :]+$/i.test(text)&&photo.hidden)setText(existing.question);
-  preview();showKnown(existing);land();return
+  preview();showKnown(existing);land(origin);return
  }
  const refs=I.refs(text);
  if(!manual&&refs.length&&/^(?:(?:задача|№)\s*)?\d+\.?$/i.test(text)){
@@ -225,14 +245,14 @@ function analyze(save=true){
     note('В курсе есть похожие задачи. Своё условие можно сохранить отдельно.')
    }
   }
-  if(data)presented(data);
+  if(data)presented(data,input);
   else{
    header('Проверьте условие','Требуется уточнение');
    $('bk-steps').innerHTML='<p>'+esc(error||'Этот тип задачи пока не поддерживается.')+'</p><p>Проверьте знаки и скобки или выберите один из примеров ввода. Неполный расчёт не считается решением.</p>';
    if(refs.length)$('bk-steps').innerHTML+='<h3>Задачи из условия</h3>'+refs.map(row).join('');
    showSimilar(text,null)
   }
-  land()
+  land(origin)
  };
  $('bk-solve').disabled=true;header('Разбор задачи','Вычисляем…');
  try{
@@ -243,8 +263,9 @@ function analyze(save=true){
   worker.postMessage(input)
  }catch{finish(null,'Для вычислений нужен браузер с поддержкой Web Workers.')}
 }
-function land(){
+function land(origin=null){
  result.scrollTop=0;
+ if(origin){SolutionTransfer.reveal(result,origin);return}
  if(innerWidth<801)result.scrollIntoView({block:'start',behavior:'smooth'})
 }
 
@@ -492,7 +513,19 @@ $('import-notes').onchange=async e=>{
   $('bk-summary').textContent=ok?'Добавлено задач · '+pending.length:'Недостаточно места в браузере. Выгрузите банк в файл.'
  }catch{$('bk-summary').textContent='Выберите файл JSON, выгруженный из банка задач.'}
 };
-window.Bank={open,leave,suggestions};
+function openSource(origin){
+ if(origin.kind==='bank'&&!I.get(origin.id))return false;
+ if(origin.kind==='calc'&&!origin.input?.text)return false;
+ history.pushState(null,'','#bank');
+ if(origin.kind==='bank'){
+  open(origin.id);land(origin)
+ }else{
+  const input=cleanRow(origin.input);
+  detail(input.text,input);analyze(false,origin)
+ }
+ return true
+}
+window.Bank={open,openSource,leave,suggestions};
 window.addEventListener('hashchange',()=>{if(location.hash==='#bank')catalog();else leave()});
 if(location.hash==='#bank')catalog();
 })();

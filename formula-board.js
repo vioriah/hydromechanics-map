@@ -20,20 +20,28 @@ function notify(message){
  clearTimeout(noticeTimer);$('fb-status').textContent=message;
  noticeTimer=setTimeout(()=>$('fb-status').textContent='',2800);
 }
+let lastSaved;
 function load(){
  try{
-  const state=JSON.parse(localStorage.getItem(key));
+  const raw=localStorage.getItem(key);
+  if(raw===lastSaved)return;
+  const state=JSON.parse(raw);
   if(!Array.isArray(state?.cards))return;
   cards=state.cards.filter(c=>c&&typeof c.id==='string'&&typeof c.text==='string'&&Number.isFinite(c.x)&&Number.isFinite(c.y));
   const p=state.camera;
   if(p&&[p.x,p.y,p.z].every(Number.isFinite))camera={x:p.x,y:p.y,z:scaleOf(p.z)};
-  folded=!!state.folded;initialized=true
+  folded=!!state.folded;initialized=true;lastSaved=raw;
+  selected=null;past.length=0;future.length=0;
+  return true
  }catch{}
 }
 function save(){
- clearTimeout(saveDelay);
+ clearTimeout(saveDelay);saveDelay=null;
  if(!initialized)return;
- try{localStorage.setItem(key,JSON.stringify({cards,camera,folded}))}
+ try{
+  const raw=JSON.stringify({cards,camera,folded});
+  if(raw!==lastSaved){localStorage.setItem(key,raw);lastSaved=raw}
+ }
  catch{if(!storageWarning){storageWarning=true;notify('Браузер не смог сохранить доску')}}
 }
 function queueSave(){clearTimeout(saveDelay);saveDelay=setTimeout(save,180)}
@@ -162,7 +170,7 @@ function remove(c){
  remember();cards=cards.filter(card=>card!==c);select(null);render();save();paper.focus({preventScroll:true})
 }
 function duplicate(c){
- add({text:c.text,title:c.title,color:c.color,custom:c.custom})
+ add({text:c.text,title:c.title,color:c.color,custom:c.custom,source:c.source})
 }
 function describe(text){
  try{
@@ -223,6 +231,14 @@ function makeNode(c){
  node.innerHTML='<header>'+grip+'<strong></strong><div class="fb-actions">'+
   tool('Изменить формулу','edit','fb-pencil')+tool('Скопировать карточку','copy','fb-copy')+
   tool('Убрать с доски','remove','close')+'</div></header><div class="fb-content"><div class="fb-equation"></div><canvas aria-hidden="true"></canvas></div>';
+ if(c.source){
+  const link=document.createElement('button');
+  link.type='button';link.className='fb-return';link.dataset.action='return';
+  link.innerHTML=icon('book')+'<b>К разбору</b><span></span>';
+  link.querySelector('span').textContent=c.source.name;
+  link.title='К разбору · '+c.source.name;
+  node.append(link)
+ }
  world.append(node);nodes.set(c.id,node);
  return node
 }
@@ -239,10 +255,11 @@ function render(){
   locate(c,node);
   if(node._text!==c.text){
    node._text=c.text;node.setAttribute('aria-label',c.text);
-   node.querySelector('strong').textContent=c.title||describe(c.text);
+   node.querySelector('strong').textContent=c.title||(c.source?'Формула':describe(c.text));
    eq.classList.toggle('fb-plain',!BoardMath.render(eq,c.text));
    eq.style.fontSize='';
-   if(eq.scrollWidth>416)eq.style.fontSize=Math.max(12,Math.floor(21*410/eq.scrollWidth))+'px';
+   const limit=c.source?640:416;
+   if(eq.scrollWidth>limit)eq.style.fontSize=Math.max(12,Math.floor(21*(limit-12)/eq.scrollWidth))+'px';
   }
   preview(node.querySelector('canvas'),c,ink);
  }
@@ -457,7 +474,8 @@ world.addEventListener('click',e=>{
  const action=e.target.closest('button')?.dataset.action;
  if(action==='remove')remove(c);
  if(action==='copy')duplicate(c);
- if(action==='edit')edit(c)
+ if(action==='edit')edit(c);
+ if(action==='return'&&c.source&&!SolutionTransfer.returnTo(c.source))notify('Разбор этой задачи недоступен')
 });
 paper.addEventListener('keydown',e=>{
  if(e.target.closest('button')||drag)return;
@@ -505,6 +523,7 @@ function seed(){
 }
 function open(){
  if(active())return;
+ load();
  const prior=location.hash;
  window.Bank?.leave();CourseAtlas.clear();Sections.pause();$('hide-search').click();
  CourseViews.setMode(false);
@@ -529,14 +548,44 @@ function leave(){
  body.classList.remove('board-on');$('board-mode').setAttribute('aria-pressed','false');
  $('sheet-mode').setAttribute('aria-pressed','true')
 }
-window.FormulaBoard={open,leave,insert,sync};
+// Add the whole selection as one undoable operation. Place it in an empty
+// rectangle, in reading order, without moving earlier cards or changing 3D.
+function receive(entries){
+ const valid=entries.filter(e=>typeof e?.text==='string'&&e.text.length<=2000&&typeof e.source?.name==='string');
+ if(!valid.length)return;
+ open();remember();
+ const start=cards.length,colors=GraphEditor.palette;
+ const added=valid.map(({text,title,source},i)=>create({text,title,source,color:colors[(start+i)%colors.length]}));
+ render();
+ const sizes=added.map(measure),gap=22;
+ const w=Math.max(...sizes.map(box=>box.w)),h=Math.max(...sizes.map(box=>box.h));
+ const viewW=Math.max(140,paper.clientWidth-36),viewH=Math.max(100,paper.clientHeight-142);
+ const cols=clamp(Math.round(Math.sqrt(added.length*viewW*h/(viewH*w))),1,Math.min(added.length,5));
+ const rows=Math.ceil(added.length/cols);
+ const bounds={w:cols*(w+gap)-gap,h:rows*(h+gap)-gap};
+ const origin=freeSpace(bounds,cards.slice(0,start).map(measure),camera);
+ for(const [i,c] of added.entries()){
+  c.x=origin.x+(i%cols-(cols-1)/2)*(w+gap);
+  c.y=origin.y+(Math.floor(i/cols)-(rows-1)/2)*(h+gap);
+  locate(c)
+ }
+ const z=scaleOf(Math.min(1,viewW/bounds.w,viewH/bounds.h));
+ camera={...origin,z};transform();mode(false);select(added[0].id,true);save()
+}
+function refreshShared(){
+ if(drag||pinch||dialog.open||saveDelay||!load())return;
+ if(active()){setFold(folded);render();transform()}
+}
+window.addEventListener('storage',e=>{if(e.key===key)refreshShared()});
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshShared()});
+window.FormulaBoard={open,leave,insert,sync,receive};
 load();
 $('board-mode').onclick=open;$('fb-from-graph').onclick=open;
 $('fb-plot').onclick=()=>{Lab.openEditor();CourseViews.hash('editor')};
 window.addEventListener('clear-node',leave);
 window.addEventListener('hashchange',()=>{if(location.hash!=='#board')leave()},true);
 window.addEventListener('hashchange',()=>{if(location.hash==='#board')open()});
-window.addEventListener('pagehide',()=>{if(active())save()});
+window.addEventListener('pagehide',()=>{if(active()&&saveDelay)save()});
 window.addEventListener('lilychange',()=>{if(active())render()});
-if(location.hash==='#board')open();
+if(location.hash==='#board'){open();SolutionTransfer.receive()}
 })();

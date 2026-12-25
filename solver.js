@@ -102,7 +102,7 @@ function queueSolverFormulaLayout() {
   if (solverLayoutFrame || !$('solver').open) return;
   solverLayoutFrame = requestAnimationFrame(() => {
     solverLayoutFrame = 0;
-    for (const formula of $('solver').querySelectorAll('.katex')) {
+    for (const formula of $('solver').querySelectorAll('.katex:not(.st-direct)')) {
       if (formula.scrollWidth > formula.clientWidth + 1 && formula.clientWidth) {
         formula.tabIndex = 0;
         formula.setAttribute('role', 'group');

@@ -106,12 +106,12 @@ function problem(){
  const info=node?'<div class="node-explanation">'+rich(node.intro)+'</div>':'';
  const base=t.tags[0],tags=t.tags.length>1?t.tags:[base,...ATLAS.edges.filter(e=>e.a===base||e.b===base).map(e=>e.a===base?e.b:e.a).slice(0,1)];
  const src='<a class="source" href="'+t.pdf.href+'" target="_blank" rel="noopener noreferrer">'+escape(t.pdf.label)+'</a>';
- const study=t.analysis?'<details><summary>Свойства течения</summary>'+t.analysis.map(s=>'<p>'+rich(s)+'</p>').join('')+'</details>':'';
+ const study=t.analysis?'<details class="task-analysis"><summary>Свойства течения</summary>'+t.analysis.map(s=>'<p>'+rich(s)+'</p>').join('')+'</details>':'';
  $('prompt').innerHTML=src+'<h3>'+escape(Hydro.taskTitle(t))+'</h3>'+info+'<p>'+rich(t.question)+'</p>'+
  '<div class="problem-actions"><button id="build-task">Построить в редакторе</button></div>'+
  '<p class="construction-note">'+escape(t.caption)+'</p>'+
  (expanded?'<div class="math-lines">'+t.expressions.map(x=>'<code>'+escape(x)+'</code>').join('')+'</div>':
- '<details><summary>Подсказка</summary><p>'+rich(t.source==='P'?t.steps[0]:t.hint)+'</p></details>'+study+'<details><summary>Разбор и ответ</summary>'+solution+'</details>')+
+ '<details><summary>Подсказка</summary><p>'+rich(t.source==='P'?t.steps[0]:t.hint)+'</p></details>'+study+'<details class="task-solution"><summary>Разбор и ответ</summary>'+solution+'</details>')+
  (tags.length>1?'<button class="region-button" id="task-route">Показать путь на карте</button>':'');
  if($('task-route'))$('task-route').onclick=()=>{window.courseSheet();CourseAtlas.route(tags)};
  if(!$('preview').hidden){
@@ -122,6 +122,12 @@ function problem(){
  solve.className='task-bank-button';solve.textContent='Разобрать задачу';
  solve.onclick=()=>window.Bank.open(t.id);
  $('build-task').after(solve);
+ const prompt=$('prompt');
+ SolutionTransfer.bind(prompt.querySelector('.problem-actions'),[
+  ['question',prompt.querySelector(':scope > p')],
+  ...Array.from(prompt.querySelectorAll('.task-solution > p:not(:last-child)'),p=>['step',p]),
+  ['extra',prompt.querySelector('.task-analysis')],['answer',prompt.querySelector('.task-solution > p:last-child')]
+ ],{kind:'bank',id:t.id,name:Hydro.taskTitle(t)},Hydro.topics[t.tags[0]]?.formula);
  $('build-task').onclick=()=>{openEditor();loadChosen()};
  const more=$('prompt').querySelectorAll('details');
  for(const d of more)d.ontoggle=()=>{

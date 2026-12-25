@@ -154,8 +154,14 @@ function renderControlVariant() {
     const checked = states.filter(state => state.checked).length;
     controlStatus.textContent = 'Ответов ' + answered + ' из ' + states.length + ' · сверено ' + checked;
   }
-  controlForm.replaceChildren(...variant.questions.map((question, index) =>
-    renderControlQuestion(question, index, states[index], updateStatus)));
+  controlForm.replaceChildren(...variant.questions.map((question,index)=>{
+    const card=renderControlQuestion(question,index,states[index],updateStatus);
+    const feedback=card.querySelector('.control-feedback');
+    SolutionTransfer.bind(feedback,[['criteria',feedback]],{
+      kind:'control',mode:variant.mode,id:variant.id,index,name:question.title||variant.title
+    });
+    return card;
+  }));
   updateStatus();
 }
 
