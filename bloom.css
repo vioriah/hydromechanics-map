@@ -30,7 +30,7 @@ html[data-lily] :is(p, blockquote, .g-caption, .remark, .bk-statement, .reading-
  font-family:var(--bl-code);font-variant-numeric:tabular-nums
 }
 :root[data-lily] :is(.bar #brand,.bar #brand span,.topbar .brand,.topbar .brand>span),#scene #world text.atlas-wordmark{
- font-family:var(--bl-name);font-weight:800;letter-spacing:-.055em
+ font-family:var(--bl-name);font-weight:400;letter-spacing:-.045em
 }
 .bar #brand{white-space:nowrap;gap:10px;font-size:1.24rem}
 #scene #world text.atlas-heading{font-family:var(--bl-face);font-size:64px;letter-spacing:-.015em;font-weight:600}
@@ -434,7 +434,7 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
 @media screen {
  :root[data-lily=dark]{--print-white:#fff9f7;--print-aqua:#79e2e7;--print-pink:#ff99be}
  :root[data-lily=light]{--print-white:#9a8194;--print-aqua:#1393a0;--print-pink:#d4417b}
- :is(.edge-run,.margin-space,.atlas-edge,.book-edge,.quiz-edge,.bk-ornament,ink-print){
+ :is(.margin-space,.book-edge,.quiz-edge,.bk-ornament,ink-print){
   pointer-events:none;user-select:none;-webkit-user-select:none
  }
  ink-print{
@@ -525,66 +525,37 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
  .g-print [src$="glints.webp"]{--w:min(80cqw,130cqh);--right:0%;--alpha:.94}
  .g-print [src$="row.webp"]{--w:85cqw;--right:-6%;--alpha:.8}
  @container explain (max-width:739px){
-  .g-paging .edge-run{display:none}
   #lesson .g-head .g-print{top:40px;height:124px;mask-image:linear-gradient(90deg,transparent,#000 39%),linear-gradient(0deg,transparent 6%,#000 35%)}
  }
  @container explain (max-width:510px){
   #lesson .g-head .g-print{top:41px;height:105px}
  }
- /* A short, clipped strip borrows only the gap left between controls. */
- .edge-run{
-  display:block;position:relative;align-self:stretch;flex:1 1 0;min-width:0;
-  overflow:hidden;container:run / size
- }
- .edge-run ink-print{display:none}
- @container run (min-width:80px) and (min-height:20px){
-  .edge-run ink-print{display:block;top:50%;left:50%;width:min(90cqw,166px,294cqh);transform:translate(-50%,-50%);opacity:.66}
-  .edge-run [src$="glints.webp"]{width:min(106cqw,126px,230cqh);top:113%;opacity:.95}
-  .edge-run [src$="bubbles.webp"]{width:min(94cqw,225px);top:49%;opacity:.7}
- }
- .g-paging .edge-run{margin-inline:5px;mask-image:linear-gradient(0deg,transparent,#000 20% 80%,transparent)}
- .g-paging .edge-run ink-print{left:47%}
- .lesson-run,.lab-run,.catalog-run,.map-run{display:none}
- @container explain (min-width:920px){
-  #course-views:has([data-view="lab"][aria-pressed=true]) .lesson-run,
-  #lesson:has(.g-head .lily-art img) .lesson-run{display:block}
- }
- @container bench (min-width:820px){
-  #workbench[data-pane=editor] .bench-head:has(#bench-nav[hidden]) .lab-run{display:block;margin-block:-5px}
-  #workbench[data-pane=editor] .bench-head:has(#bench-nav[hidden]) #node-title{flex:0 1 auto}
-  .lab-run ink-print{left:45%;width:min(154px,91cqw,310cqh);opacity:.73}
- }
- @media(min-width:900px) and (min-height:650px){
-  #shortcuts{position:relative}
-  #shortcuts .map-run{display:block;position:absolute;right:0;bottom:3px;height:36px;width:var(--row-space,0px)}
-  .map-run ink-print{left:73%;width:min(111px,98cqw)}
- }
- .atlas-edge,.book-edge,.quiz-edge{position:absolute;overflow:hidden;container:edge / size}
- .atlas-edge{left:0;top:0;width:min(265px,var(--free-left,0px));height:min(48%,285px)}
- .atlas-edge ink-print{top:-14%;left:-30%;width:min(129cqw,142cqh);opacity:.56}
- @container edge (min-width:78px) and (min-height:123px){.atlas-edge ink-print{display:block}}
+ .book-edge,.quiz-edge{position:absolute;overflow:hidden;container:edge / size}
  #bank{position:relative}
  .book-edge{top:30%;left:0;width:clamp(0px,50% - 596px,185px);height:62%}
- .book-edge ink-print{width:min(218cqw,64cqh);left:21%;top:49%;transform:translate(-50%,-50%);opacity:.78}
+ .book-edge ink-print{width:min(203cqw,58cqh);left:21%;top:49%;transform:translate(-50%,-50%);opacity:.78}
  #bank:not(:has(#bk-catalog:not([hidden]))) .book-edge{display:none}
- @container edge (min-width:62px) and (min-height:240px){.book-edge ink-print{display:block}}
- @media(min-width:660px){.catalog-run{display:block;margin-block:-12px}}
- .catalog-run ink-print{left:68%;width:min(90cqw,154px)}
- .control-head,.page-head>div:first-child{display:flex;align-items:center}
- .control-head h1,.page-head>div:first-child h1{flex:none}
- .control-head .edge-run ink-print,.page-head .edge-run ink-print{left:auto;right:0;transform:translateY(-50%)}
- .page-head>div:first-child{flex:1 0 auto}
- .page-head .edge-run ink-print{right:5px}
+ @container edge (min-width:75px) and (min-height:260px){.book-edge::before{
+  content:"";position:absolute;inset:0;background:radial-gradient(ellipse 100% 51% at 0% 53%,color-mix(in srgb,var(--cyan) 22%,transparent),transparent)
+ }
+ .book-edge ink-print{
+  display:block;--wash:linear-gradient(0deg,var(--pink) 14%,color-mix(in srgb,var(--pink) 88%,transparent) 48%,transparent 96%);
+  opacity:.94;mask-image:linear-gradient(90deg,#000 75%,transparent)
+ }}
  .quiz-edge{position:fixed;right:0;bottom:0;width:clamp(0px,50% - 31rem - 9px,360px);height:min(58vh,470px)}
  .quiz-edge ink-print{width:min(156cqw,410px);right:-55%;bottom:-16%;opacity:.8}
- @container edge (min-width:70px){.quiz-edge ink-print{display:block}}
- /* Cards on the board are opaque and paint above the margin. */
+ @container edge (min-width:155px){.quiz-edge ink-print{display:block}}
+ /* A single field of rings fades into the lower right corner of the board. */
  #fb-viewport{container:paper / size}
- @container paper (min-width:565px) and (min-height:455px){
-  #fb-viewport>ink-print{
-   display:block;left:0;bottom:0;width:min(32cqw,36cqh,320px);transform:translate(-17%,21%);opacity:.56
+ @container paper (min-width:510px) and (min-height:410px){
+  #fb-viewport::before{
+   content:"";position:absolute;inset:0;pointer-events:none;
+   background:radial-gradient(ellipse 77% 39% at 87% 107%,color-mix(in srgb,var(--pink) 21%,transparent),transparent 95%)
   }
-  #fb-viewport:has(#fb-empty:not([hidden]))>ink-print{opacity:.78}
+  #fb-viewport>ink-print{
+   display:block;right:0;bottom:0;width:min(28cqw,38cqh,330px);transform:translate(21%,22%);opacity:.48;pointer-events:none;
+   mask-image:radial-gradient(ellipse at 70% 63%,#000 39%,#000a 66%,transparent 82%);
+  }
  }
  /* No intrinsic height. A longer list, answer or form gets all the room. */
  .margin-space{display:none;flex:1 0 0;min-height:0;container:margin / size;overflow:hidden;position:relative}
@@ -592,7 +563,7 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
   #problems:has(.margin-space:not(:empty)) #choices{flex:0 1 auto;min-height:0}
   #problems .margin-space:not(:empty){display:block}
  }
- @container margin (min-height:126px) and (min-width:175px){
+ @container margin (min-height:188px) and (min-width:185px){
   .margin-space::before{
    content:"";position:absolute;inset:5% 0 0;--light:var(--print-pink);
    background:radial-gradient(ellipse 89% min(107cqw,105cqh) at 16% 96%,color-mix(in srgb,var(--light) 15%,transparent),transparent 88%)
@@ -656,4 +627,8 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
   }
  }
 }
-@media print{.margin-space,ink-print,.bl-orbits,.edge-run,.book-edge,.quiz-edge,.atlas-edge,.bk-ornament{display:none}}
+@media print{.margin-space,ink-print,.bl-orbits,.book-edge,.quiz-edge,.bk-ornament{display:none}}
+
+:root[data-lily] :is(#brand,#brand span,.brand,.brand>span,.bl-brand,.atlas-wordmark),#scene #world text.atlas-wordmark{
+ font-family:var(--bl-code);font-weight:400;font-synthesis:none
+}

@@ -28,7 +28,7 @@ function remember(data,solved){
 function enter(){
  if(!body.classList.contains('bank-on')){
   rememberMode=document.querySelector('.modes [aria-pressed="true"]')?.id;
-  CourseAtlas.clear();Sections.pause();
+  Lab.leaveStudio();CourseAtlas.clear();Sections.pause();
   $('hide-search').click();
   body.classList.add('bank-on');$('bank').hidden=false;
  }

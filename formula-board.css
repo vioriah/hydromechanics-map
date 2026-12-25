@@ -231,3 +231,72 @@
  padding-left:8px;border-left:1px solid color-mix(in srgb,var(--card) 35%,transparent);
  font-size:.875rem
 }
+
+/* The action stays accessible with the formulas sidebar folded. */
+#workbench #fb-compose{
+ position:absolute;z-index:4;left:var(--inset);bottom:var(--inset);
+ height:46px;padding:0 15px;border:1px solid color-mix(in srgb,var(--cycle-5) 52%,var(--line));
+ background:color-mix(in srgb,var(--cycle-5) 10%,var(--surface));color:var(--cycle-5);
+ font-weight:600;font-size:.94rem
+}
+#workbench #fb-compose:hover{color:var(--surface);background:var(--cycle-5)}
+#workbench #fb-status:not(:empty){bottom:calc(var(--inset) + 55px);max-width:90%}
+#workbench .fb-card button[data-action=substitute]{color:var(--card);font-size:.88rem;width:36px}
+#fb-world .fb-card.fb-result{max-width:680px}
+#fb-world .fb-result .fb-equation{max-width:640px;padding-block:10px}
+@container bench (max-width:400px){
+ #workbench #fb-compose{font-size:.875rem;padding-inline:8px}
+}
+@container bench (max-width:306px){
+ #workbench #fb-compose{bottom:calc(var(--inset) + 51px)}
+}
+dialog.fb-sub{
+ width:min(555px,96vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;
+ padding:clamp(14px,3vw,24px);border:1px solid var(--divider);background:var(--surface);
+ color:var(--ink);box-shadow:var(--shadow);font:.93rem/1.4 var(--bl-code)
+}
+.fb-sub::backdrop{background:#0b04159c;backdrop-filter:blur(3px)}
+.fb-sub :is(header,footer,.fb-options,.fb-options label){
+ display:flex;align-items:center;justify-content:space-between;gap:9px
+}
+.fb-sub h2{margin:0 auto 0 0;font:560 1.95rem/1.1 var(--bl-face);letter-spacing:-.014em}
+.fb-sub button{font-size:.88rem;color:var(--cyan);border-radius:var(--corner-control);padding:7px}
+.fb-sub button:enabled:hover{background:var(--soft)}
+.fb-sub .fb-dismiss{color:var(--muted)}
+.fb-sub .fb-example{background:color-mix(in srgb,var(--cyan) 9%,transparent)}
+.fb-sub .fb-pick{margin-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px 12px}
+.fb-sub .fb-pick label{font-size:.92rem;color:var(--text-soft)}
+.fb-sub :is(select,input){
+ min-width:0;max-width:100%;width:100%;font:inherit;color:var(--ink);background-color:var(--bg);
+ padding:9px 10px;border:1px solid var(--line);border-radius:var(--corner-control);text-overflow:ellipsis
+}
+.fb-sub select{
+ appearance:none;cursor:pointer;padding-right:31px;
+ background-image:linear-gradient(45deg,transparent 50%,var(--muted) 51%),linear-gradient(135deg,var(--muted) 49%,transparent 50%);
+ background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;
+}
+.fb-sub select:focus-visible{outline:2px solid var(--cyan)}
+.fb-sub :is(.fb-math,input){grid-column:1/-1}
+.fb-sub .fb-math{overflow:auto;text-align:center;padding:7px 1px;font-size:1rem;max-height:26vh}
+.fb-sub .fb-math>div{width:max-content;margin:auto}
+.fb-sub .fb-math .katex{color:inherit}
+.fb-sub .fb-options{flex-wrap:wrap;font-size:.88rem}
+.fb-sub .fb-options label{max-width:100%;flex:1}
+.fb-sub .fb-options select{width:auto;max-width:190px;padding-block:5px}
+.fb-sub .fb-swap{margin-left:auto;color:var(--lilac);font-size:.875rem}
+.fb-sub section{border-top:1px solid var(--line);margin-top:15px;padding-top:14px;color:var(--cycle-5)}
+.fb-sub .fb-answer{padding:14px 3px 8px;font-size:1.1rem}
+.fb-sub .fb-prompt{color:var(--text-soft);font-size:.9rem;text-align:left;overflow-wrap:anywhere}
+.fb-sub footer{margin-top:14px}
+.fb-sub footer span{color:var(--muted);font-size:.875rem}
+.fb-sub .fb-submit{background:var(--accent);color:var(--on-accent);padding:11px 20px;flex:none;font-weight:600}
+.fb-sub .fb-submit:enabled:hover{background:color-mix(in srgb,var(--accent) 87%,var(--ink))}
+@media(max-width:480px){
+ .fb-sub .fb-pick{grid-template-columns:minmax(0,1fr);gap:5px;margin-top:8px}
+ .fb-sub input{font-size:1rem}
+ .fb-sub .fb-options select{max-width:155px}
+ .fb-sub .fb-math{padding-block:5px}
+ .fb-sub h2{font-size:1.7rem}
+ .fb-sub section{margin-top:10px;padding-top:10px}
+ .fb-sub .fb-submit{padding-inline:14px}
+}

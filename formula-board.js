@@ -15,7 +15,7 @@ const scene=()=>GraphEditor.get();
 const rowOf=card=>scene().rows.find(r=>r.id===card.rowId);
 const nodes=new Map(), past=[], future=[];
 let cards=[], selected=null, camera={x:0,y:0,z:1}, folded=false, hand=false, space=false;
-let initialized=false, saveDelay, noticeTimer, storageWarning=false;
+let initialized=false, saveDelay, noticeTimer, storageWarning=false, substitution;
 function notify(message){
  clearTimeout(noticeTimer);$('fb-status').textContent=message;
  noticeTimer=setTimeout(()=>$('fb-status').textContent='',2800);
@@ -170,8 +170,9 @@ function remove(c){
  remember();cards=cards.filter(card=>card!==c);select(null);render();save();paper.focus({preventScroll:true})
 }
 function duplicate(c){
- add({text:c.text,title:c.title,color:c.color,custom:c.custom,source:c.source})
+ add({text:c.text,title:c.title,color:c.color,custom:c.custom,source:c.source,derived:c.derived})
 }
+function courseCard(c){return !!(c.title&&!c.derived)||!!(c.source&&c.text==='$'+c.source.tex+'$')}
 function describe(text){
  try{
   const obj=LabMath.compile(text);
@@ -227,8 +228,9 @@ function preview(canvas,card,ink){
 const tool=(name,action,img)=>'<button data-action="'+action+'" title="'+name+'" aria-label="'+name+'">'+icon(img)+'</button>';
 function makeNode(c){
  const node=document.createElement('article');
- node.className='fb-card';node.tabIndex=0;node.dataset.id=c.id;
+ node.className=c.derived?'fb-card fb-result':'fb-card';node.tabIndex=0;node.dataset.id=c.id;
  node.innerHTML='<header>'+grip+'<strong></strong><div class="fb-actions">'+
+  '<button type="button" data-action="substitute" aria-haspopup="dialog" title="Подставить в другую формулу" aria-label="Подставить в другую формулу">x=y</button>'+
   tool('Изменить формулу','edit','fb-pencil')+tool('Скопировать карточку','copy','fb-copy')+
   tool('Убрать с доски','remove','close')+'</div></header><div class="fb-content"><div class="fb-equation"></div><canvas aria-hidden="true"></canvas></div>';
  if(c.source){
@@ -256,9 +258,9 @@ function render(){
   if(node._text!==c.text){
    node._text=c.text;node.setAttribute('aria-label',c.text);
    node.querySelector('strong').textContent=c.title||(c.source?'Формула':describe(c.text));
-   eq.classList.toggle('fb-plain',!BoardMath.render(eq,c.text,!!c.title||!!(c.source&&c.text==='$'+c.source.tex+'$')));
+   eq.classList.toggle('fb-plain',!BoardMath.render(eq,c.text,courseCard(c)));
    eq.style.fontSize='';
-   const limit=c.source?640:416;
+   const limit=c.source||c.derived?640:416;
    if(eq.scrollWidth>limit)eq.style.fontSize=Math.max(12,Math.floor(21*(limit-12)/eq.scrollWidth))+'px';
   }
   preview(node.querySelector('canvas'),c,ink);
@@ -451,7 +453,7 @@ function edit(card,at){
 function sample(){
  const text=$('fb-input').value.trim();
  $('fb-save').disabled=!text;
- BoardMath.render($('fb-sample'),text,!!(editing&&text===editing.text&&(editing.source||editing.title)))
+ BoardMath.render($('fb-sample'),text,!!(editing&&text===editing.text&&(courseCard(editing))))
 }
 $('fb-input').oninput=sample;
 $('fb-input').onkeydown=e=>{
@@ -475,6 +477,7 @@ world.addEventListener('click',e=>{
  if(action==='remove')remove(c);
  if(action==='copy')duplicate(c);
  if(action==='edit')edit(c);
+ if(action==='substitute')substitute(c);
  if(action==='return'&&c.source&&!SolutionTransfer.returnTo(c.source))notify('Не удалось открыть разбор этой задачи')
 });
 paper.addEventListener('keydown',e=>{
@@ -508,6 +511,128 @@ $('fb-undo').onclick=undo;$('fb-redo').onclick=redo;
 $('fb-fit').onclick=fit;$('fb-percent').onclick=()=>zoom(1);
 $('fb-plus').onclick=()=>zoom(camera.z*1.25);
 $('fb-minus').onclick=()=>zoom(camera.z/1.25);
+// The source cards are immutable here. The result is a regular, editable
+// board card, so undo, duplication, storage and a further substitution work.
+const compose=document.createElement('button');
+compose.type='button';compose.id='fb-compose';compose.textContent='Подставить';
+compose.setAttribute('aria-haspopup','dialog');
+compose.title='Подставить одну формулу в другую';
+compose.onclick=()=>substitute();
+board.insertBefore(compose,$('fb-status'));
+function substitute(preferred){
+ if(substitution?.open)return;
+ const pop=substitution=document.createElement('dialog');
+ pop.className='fb-sub';pop.setAttribute('aria-labelledby','fb-sub-heading');
+ const field=(id,label,hint)=>'<div class="fb-pick"><label for="'+id+'">'+label+'</label>'+
+  '<select id="'+id+'"></select><input aria-label="'+label+' вручную" maxlength="2000" spellcheck="false" autocomplete="off" placeholder="'+hint+'">'+
+  '<div class="fb-math"></div></div>';
+ pop.innerHTML='<form><header><h2 id="fb-sub-heading">Подстановка</h2><button class="fb-example" type="button">Пример</button>'+
+  '<button class="fb-dismiss" type="button" aria-label="Закрыть">'+icon('close')+'</button></header>'+
+  field('fb-from','Берем равенство','v = L/t')+
+  '<div class="fb-options"><label>Заменить <select class="fb-what"></select></label><button type="button" class="fb-swap">Поменять местами</button></div>'+
+  field('fb-into','Подставляем в','Q = S*v')+
+  '<section><div class="fb-options"><strong>Результат</strong><select class="fb-which" aria-label="Где заменить"></select></div>'+
+  '<div class="fb-math fb-answer" aria-live="polite"></div></section>'+
+  '<footer><span>Исходные карточки сохранятся</span><button class="fb-submit" type="submit">На доску</button></footer></form>';
+ const q=s=>pop.querySelector(s);
+ const what=q('.fb-what'),which=q('.fb-which'),saveResult=q('.fb-submit'),answer=q('.fb-answer');
+ const brief=text=>text.replace(/\$(?:\$)?|\\(?:displaystyle|left|right)\b|\\[,!;:]/g,'').replace(/\\vec\s*\{([^{}]+)\}/g,'$1⃗').replace(/\\cdot\b/g,'·').replace(/\s+/g,' ').trim().slice(0,90);
+ const items=cards.map((c,i)=>{
+  const expr=BoardMath.read(c.text,courseCard(c));
+  return {c,expr,defs:BoardMath.definitions(expr),label:(i+1)+' · '+brief(expr?.tex||c.text)}
+ });
+ const [from,into]=Array.from(pop.querySelectorAll('.fb-pick'),el=>{
+  const select=el.querySelector('select'),input=el.querySelector('input'),math=el.querySelector('.fb-math');
+  select.add(new Option('Ввести вручную',''));
+  for(const [i,item] of items.entries())select.add(new Option(item.label,String(i)));
+  function get(){
+   const item=items[select.value];
+   if(item)return item;
+   const expr=BoardMath.read(input.value);
+   return {expr,defs:BoardMath.definitions(expr)}
+  }
+  function show(){
+   const {c,expr}=get();
+   input.hidden=!!c;
+   math.hidden=!c&&!expr;
+   math.style.color=c?nodes.get(c.id)?.style.getPropertyValue('--card'):'';
+   BoardMath.render(math,c?.text||input.value,!!c&&courseCard(c))
+  }
+  return {select,input,get,show}
+ });
+ const matches=(def,target)=>BoardMath.occurrences(def,target.expr).length;
+ let result;
+ function preview(reset=true){
+  const source=from.get(),target=into.get(),def=source.defs[what.value];
+  const n=matches(def,target);
+  if(reset){
+   which.replaceChildren(new Option('Все места · '+n,'-1'));
+   for(let i=0;i<n;i++)which.add(new Option('Только '+(i+1)+'-е',String(i)));
+   which.hidden=n<2
+  }
+  let status='';
+  result=null;
+  if(!source.expr)status='Нужно равенство с величиной слева или справа. Попробуй пример.';
+  else if(!def)status='Вырази одну величину, например v = L/t.';
+  else if(source.c&&source.c===target.c)status='Выбери другую карточку для подстановки.';
+  else if(!target.expr)status='Введи формулу или выбери карточку, где есть '+brief(def.symbol)+'.';
+  else if(!n)status='Нет совпадений для '+brief(def.symbol)+'. Проверь индексы и обозначения векторов.';
+  else{
+   result=BoardMath.substitute(def,target.expr,Number(which.value));
+   if(!result)status='Не удалось записать результат. Проверь скобки и длину формулы.'
+  }
+  saveResult.disabled=!result;
+  answer.classList.toggle('fb-prompt',!!status);
+  if(status)answer.textContent=status;
+  else BoardMath.render(answer,result,false)
+ }
+ function update(chooseTarget=false){
+  const source=from.get();
+  if(chooseTarget){
+   const valid=item=>item.c!==source.c&&source.defs.some(d=>matches(d,item));
+   const index=items.findLastIndex(valid);
+   if(index>=0)into.select.value=String(index);
+   else if(into.select.value===from.select.value)into.select.value=''
+  }
+  from.show();into.show();
+  const target=into.get();
+  what.replaceChildren(...source.defs.map((d,i)=>new Option(brief(d.symbol),String(i))));
+  what.closest('label').hidden=source.defs.length<2;
+  what.selectedIndex=Math.max(0,source.defs.findIndex(d=>matches(d,target)));
+  preview()
+ }
+ from.select.onchange=()=>update(true);
+ into.select.onchange=()=>update();
+ from.input.oninput=into.input.oninput=()=>update();
+ what.onchange=()=>preview();
+ which.onchange=()=>preview(false);
+ q('.fb-dismiss').onclick=()=>pop.close();
+ q('.fb-swap').onclick=()=>{
+  for(const key of ['select','input'])[from[key].value,into[key].value]=[into[key].value,from[key].value];
+  update()
+ };
+ q('.fb-example').onclick=()=>{
+  from.select.value=into.select.value='';
+  from.input.value='v = L/t';into.input.value='Q = S*v';update()
+ };
+ q('form').onsubmit=e=>{
+  e.preventDefault();if(!result)return;
+  pop.close();add({text:result,title:'Подстановка',derived:true,color:GraphEditor.palette[cards.length%GraphEditor.palette.length]})
+ };
+ pop.onclose=()=>{pop.remove();if(substitution===pop)substitution=null};
+ // Start with the selected pair when possible, even when the user added
+ // the receiving equation last. The card action always fixes the source.
+ let first=items.findIndex(item=>item.c.id===(preferred?.id||selected));
+ if(first<0)first=items.findLastIndex(item=>item.defs.length);
+ const canUse=(a,b)=>a&&b&&a!==b&&a.defs.some(d=>matches(d,b));
+ if(!preferred&&!items.some(item=>canUse(items[first],item))){
+  const reverse=items.findLastIndex(item=>canUse(item,items[first]));
+  if(reverse>=0){into.select.value=String(first);first=reverse}
+ }
+ if(first>=0)from.select.value=String(first);
+ update(!into.select.value);
+ body.append(pop);pop.showModal()
+}
 function seed(){
  for(const row of scene().rows)if(row.value.trim())create(attach(row));
  initialized=true;render();
@@ -541,7 +666,7 @@ function open(){
 }
 function leave(){
  if(!active())return;
- stop(null,true);if(dialog.open)dialog.close();
+ stop(null,true);if(dialog.open)dialog.close();substitution?.close();
  space=false;save();board.hidden=true;bench.hidden=true;
  editor.classList.remove('fb-folded');panel.hidden=false;
  bench.setAttribute('aria-labelledby','node-title');
@@ -573,7 +698,7 @@ function receive(entries){
  camera={...origin,z};transform();mode(false);select(added[0].id,true);save()
 }
 function refreshShared(){
- if(drag||pinch||dialog.open||saveDelay||!load())return;
+ if(drag||pinch||dialog.open||substitution?.open||saveDelay||!load())return;
  if(active()){setFold(folded);render();transform()}
 }
 window.addEventListener('storage',e=>{if(e.key===key)refreshShared()});

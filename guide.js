@@ -72,7 +72,7 @@ function setupTopics(){
 function switchView(next){
  view=next;CourseViews.setMode(true);
  fold.hidden=$('guide-shell').hidden=view==='lab';$('steps').hidden=$('lesson-scroll').hidden=view!=='lab';
- for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',view===b.dataset.view);
+ for(const b of document.querySelectorAll('#course-views [data-view]'))b.setAttribute('aria-pressed',view===b.dataset.view);
  $('capstone').setAttribute('aria-current',current===26&&view==='read'?'page':'false');
  progress();
 }
@@ -149,26 +149,40 @@ function footer(u){
  const next=units[units.indexOf(u)+1],prev=units[units.indexOf(u)-1];
  return '<div class="g-bridge"><div><strong>'+(next?'К соседней теме':'Если изменить одно условие')+'</strong><p>'+r(u.bridge)+'</p></div>'+
  '<div class="g-paging">'+(prev?data('read',prev.n,'&lt;... '+prev.short,'g-link'):'')+
- '<span class="edge-run" aria-hidden="true"><ink-print src="prints/'+([3,7,12,16,21,24].includes(u.n)?'row':'bubbles')+'.webp" data-ink="'+(u.n%2?'aqua':'pink')+'"></ink-print></span>'+
  (next?data('read',next.n,next.short+' ...&gt;','g-primary'):data('problem','T14.23',nextProblem+' ...&gt;','g-primary'))+'</div></div>';
 }
 const flower='<button type="button" class="lily-art" data-lily-open aria-label="Оформление и фотография «Неоновая лилия»" title="Неоновая лилия · Настроить оформление"><img src="neon-lily.webp" alt="Розовая лилия с бирюзовыми листьями" fetchpriority="high"><lily-print aria-hidden="true"></lily-print></button>';
-// The first lecture keeps the original photograph. A single print takes
-// its place on the other lecture pages and in the connections view.
+// The ink belongs to the lecture. Contours carry the scalar field, a pair
+// of beads follows the wheel, the folded spectral bands shear, two blooms
+// straddle the throat, particles diffuse and the halftone winds into a vortex.
 const illustrations={
  3:'original',5:'digits',6:'breeze',7:'twins',8:'prism',10:'orchids',
- 12:'drift',13:'ripple',14:'type',15:'glints',16:'chain',17:'stitch',
- 19:'pixels',21:'dew',22:'cross',24:'tulips',25:'roses',26:'lily'
+ 12:'drift',13:'bubbles',14:'type',15:'glints',16:'chain',17:'stitch',
+ 19:'pixels',21:'dew',22:'cross',24:'roses',25:'tulips',26:'lily'
 };
-const connections={3:'chain',5:'ripple',6:'row',7:'bubbles',8:'twins',10:'bubbles',
+const connections={3:'chain',5:'digits',6:'row',7:'bubbles',8:'twins',10:'bubbles',
  12:'pixels',13:'bubbles',14:'chain',15:'twins',16:'row',17:'flare',
- 19:'ripple',21:'digits',22:'flare',24:'glints',25:'bubbles',26:'prism'};
+ 19:'pixels',21:'digits',22:'flare',24:'glints',25:'roses',26:'prism'};
+// A few characters drawn directly into the negative space of each sparse
+// engraving. They stay on the same horizontal grid at every screen size.
+const sketches={
+ twins:["      . * .","   .-'     '-.","  /           :"," :     +      o","  '._       .'","     ' - . '"],
+ chain:["      . + .","   .-'    o"," *'      /","      . + .","     /      '*","    o    .-'","     ' + '"],
+ ripple:["      .-~~-.","  .-~'   .  )"," (   ( @ )  /","  '-.  ~  .'","     '~--'"],
+ glints:["     .","    / '\\","   /   \\","  (  .  )","   '._.'"],
+ bubbles:["    .-o-.","   (  .  )","  . '-.-'"," (o)    *","      (.)"],
+ row:["     *  .   *","  .-'  . *'"," *   .-'","   *"],
+ flare:["  ~.     .~","    '._.'","  ... * ...","    .' '.","  ~'     '~"]
+};
 function lectureArt(n,related=false){
  const art=(related?connections:illustrations)[n];
  if(!art||art==='original')return flower;
  const path='prints/'+art+(art==='drift'?'.jpg':'.webp');
- return '<button type="button" class="lily-art g-print" data-lily-open aria-label="Настроить оформление" title="Настроить оформление">'+
-  '<ink-print aria-hidden="true" src="'+path+'"></ink-print></button>'
+ const accent=art==='orchids'?' ascii layered':'';
+ const pen=n===13?'ripple':art;
+ const sketch=sketches[pen]?'<i class="g-sketch" aria-hidden="true">'+sketches[pen].join('\n')+'</i>':'';
+ return '<button type="button" class="lily-art g-print" data-lily-open data-motif="'+art+'"'+unitTone(n)+' aria-label="Настроить оформление" title="Настроить оформление">'+
+  '<ink-print aria-hidden="true" src="'+path+'"'+accent+'></ink-print>'+sketch+(art==='tulips'?'<ink-print aria-hidden="true" data-heat-halo data-ink="aqua" src="prints/ripple.webp"></ink-print>':'')+'</button>'
 }
 function reading(u){
  body.innerHTML='<header class="g-head">'+lectureArt(u.n)+'<div class="g-meta"><span class="g-lecture"'+unitTone(u.n)+'>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+

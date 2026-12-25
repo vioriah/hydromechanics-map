@@ -50,7 +50,7 @@ function setup(){
  $('glyphs').innerHTML=Object.entries(glyphs).map(([id,d])=>'<path id="'+id+'" d="'+d+'"/>').join('')+
  Object.values(colors).map(cl=>'<marker markerUnits="strokeWidth" id="tip'+cl.slice(1)+'" refX="4" refY="4" markerWidth="5" markerHeight="8" viewBox="0 0 5 8" orient="auto"><path fill="none" stroke="'+cl+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d="M.8 .8L4 4L.8 7.2"/></marker>').join('');
  const wires=edges.map((e,i)=>'<path d="'+e.path+'" stroke-width="'+(Math.max(3.25,e.weight)+6)+'" stroke="#fbfcfd" class="wire"/>'+path(e,i,'class="wire" id="wire'+i+'" stroke="'+c(e)+'" stroke-width="'+Math.max(3.25,e.weight)+'" opacity=".94" marker-end="url(#tip'+c(e).slice(1)+')"')).join('');
- const badge='<g fill="#19384d"><text class="atlas-wordmark" x="69" y="61" font-size="20" font-weight="700" fill="#225979">Нейрокарта</text><text class="atlas-heading" x="68" y="132" font-size="54" font-weight="700">Гидромеханика</text><text class="atlas-note" x="1200" y="100" font-size="24">По стрелкам можно проследить связь между понятиями. У каждого узла есть свой рисунок и задача.</text><text x="7940" y="103" text-anchor="end" font-size="26" font-weight="700">'+nodes.length+' понятий · '+edges.length+' связей</text><path d="M65 177H7950M65 5473H7950" stroke="#c7d7df" stroke-width="2"/><text class="atlas-note" x="70" y="5510" font-size="18">Здесь вектор вихря равен половине ротора скорости. В теоремах Гаусса и Стокса считаем поле гладким во всей области.</text><text x="7940" y="5510" font-size="18" text-anchor="end">ρ — плотность · v — модуль скорости · p — давление · T — температура</text></g>';
+ const badge='<g fill="#19384d"><text class="atlas-wordmark" x="69" y="61" font-size="20" font-weight="400" fill="#225979">Нейрокарта</text><text class="atlas-heading" x="68" y="132" font-size="54" font-weight="700">Гидромеханика</text><text class="atlas-note" x="1200" y="100" font-size="24">По стрелкам можно проследить связь между понятиями. У каждого узла есть свой рисунок и задача.</text><text x="7940" y="103" text-anchor="end" font-size="26" font-weight="700">'+nodes.length+' понятий · '+edges.length+' связей</text><path d="M65 177H7950M65 5473H7950" stroke="#c7d7df" stroke-width="2"/><text class="atlas-note" x="70" y="5510" font-size="18">Здесь вектор вихря равен половине ротора скорости. В теоремах Гаусса и Стокса считаем поле гладким во всей области.</text><text x="7940" y="5510" font-size="18" text-anchor="end">ρ — плотность · v — модуль скорости · p — давление · T — температура</text></g>';
  world.innerHTML=badge+wires+edges.map((e,i)=>path(e,i,'class="edge-hit"')).join('')+edges.map(annotation).join('')+nodes.map(vertex).join('');
  mini.innerHTML=edges.map(e=>'<path d="'+e.path+'" stroke="'+c(e)+'" fill="none" stroke-width="10" opacity=".22"/>').join('')+nodes.map(n=>'<rect x="'+(n.x-n.w/2)+'" y="'+(n.y-n.h/2)+'" width="'+n.w+'" height="'+n.h+'" rx="18" fill="'+c(n)+'" opacity="'+(['law','summary'].includes(n.kind)?1:.35)+'"/>').join('')+'<rect id="window" fill="#10645f10" stroke="#10645f" rx="65" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
  // Measure the loaded font at the intended size. Fit long labels without
@@ -84,23 +84,12 @@ function limit(o){
  }
  return o
 }
-// Keep the star strip in the unused end of the last wrapped legend line.
-const legend=$('shortcuts'),lastKey=legend.querySelector('button:last-of-type');
-function legendSpace(){
- if(!legend.clientWidth)return;
- const room=legend.clientWidth-lastKey.offsetLeft-lastKey.offsetWidth-22;
- legend.style.setProperty('--row-space',Math.max(0,Math.min(185,room))+'px')
-}
-const legendObserver=new ResizeObserver(legendSpace);
-legendObserver.observe(legend);legendObserver.observe(lastKey);
-document.fonts.ready.then(legendSpace);
-const paperEdge=board.querySelector('.atlas-edge');
 function draw(){
  moveFrame=0;
  const {x,y,k}=camera;
- // Only the part strictly left of the projected sheet may hold ink.
- paperEdge.style.setProperty('--free-left',Math.max(0,Math.floor(width/2-x*k-12))+'px');
  world.setAttribute('transform','translate('+(width/2-x*k)+' '+(height/2-y*k)+') scale('+k+')');
+ window.AtlasReading?.layout(x,y,k,width,height);
+ window.MapObjects?.refresh();
  const w=$('window'),px=width/(2*k),py=height/(2*k),x1=Math.max(x-px,-2),y1=Math.max(y-py,-2);
  for(const [attr,val]of Object.entries({x:x1,y:y1,width:Math.min(x+px,W+2)-x1,height:Math.min(y+py,H+2)-y1}))w.setAttribute(attr,val);
  $('scale').textContent=Math.round(k*100)+'%';
@@ -108,7 +97,7 @@ function draw(){
 }
 function press(name){
  mode=name;board.classList.toggle('overview',name==='all');
- for(const bt of document.querySelectorAll('[data-view]')){
+ for(const bt of document.querySelectorAll('#shortcuts [data-view],#fit-all')){
   const yes=bt.dataset.view===name;bt.classList.toggle('active',yes);bt.setAttribute('aria-pressed',yes);
   if(yes&&bt.parentNode===$('shortcuts')){
    const nav=bt.parentNode;
@@ -129,7 +118,10 @@ function to(o,smooth=true){
 // Fit each shortcut to the actual extents of its branch on the fixed sheet.
 const scenes=ATLAS.scenes;
 function focus(mode,animate=true,refit=false){
- if(!refit)clearSelect();
+ if(!refit){
+  window.MapLab?.reveal();window.AtlasReading?.detail(board.classList.contains('building'));
+  clearSelect();width=board.clientWidth||width;height=board.clientHeight||height
+ }
  press(mode);
  if(mode==='all'){to({x:W/2,y:H/2+33/fit(),k:fit()},animate);return}
  const narrow=width<750;
@@ -147,6 +139,7 @@ function focus(mode,animate=true,refit=false){
  to({x,y:(top+bottom)/2+(bottomPad-topPad)/(2*k),k},animate);
 }
 function zoom(mult,ax=width/2,ay=height/2,smooth=true){
+ if(!benchIsHidden())clearSelect();
  press('');const cur=camera,k=clamp(cur.k*mult,fit(),3.3);
  to({x:cur.x+(ax-width/2)*(1/cur.k-1/k),y:cur.y+(ay-height/2)*(1/cur.k-1/k),k},smooth)
 }
@@ -162,7 +155,7 @@ function resize(){
  }else to({...camera},false);
 }
 new ResizeObserver(resize).observe(board);resize();
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>focus(b.dataset.view));
+document.querySelectorAll('#shortcuts [data-view],#fit-all').forEach(b=>b.onclick=()=>focus(b.dataset.view));
 $('brand').onclick=()=>{focus('balance');$('shortcuts').scrollLeft=0};
 $('less').onclick=()=>zoom(1/1.27);$('more-zoom').onclick=()=>zoom(1.27);$('scale').onclick=()=>zoom(1/camera.k);
 function setMini(collapsed){
@@ -172,6 +165,7 @@ function setMini(collapsed){
 }
 setMini(innerWidth<730);$('mini-toggle').onclick=()=>setMini(!$('miniholder').classList.contains('mini-closed'));
 function navigateMini(e){
+ if(!benchIsHidden())clearSelect();
  const r=mini.getBoundingClientRect();press('');
  to({x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,k:Math.max(camera.k,.60)},false);
 }
@@ -235,6 +229,7 @@ function clearRoute(){
  $('route-bar')?.remove()
 }
 function route(ids){
+ window.MapLab?.reveal();window.AtlasReading?.detail();
  clearSelect();press('');
  const steps=Array.from(new Set(ids.filter(id=>byId.has(id))));
  if(!steps.length)return;
@@ -259,7 +254,7 @@ function route(ids){
  panel.innerHTML='<strong>Путь решения</strong><nav aria-label="Путь решения">'+steps.map(id=>'<button data-step-key="'+id+'">'+enc(byId.get(id).t)+'</button>').join('')+'</nav><button class="small" aria-label="Снять подсветку маршрута" title="Снять подсветку"><svg class="ico"><use href="#close"/></svg></button>';
  panel.onclick=e=>{
   const button=e.target.closest('button');if(!button)return;
-  if(button.dataset.stepKey)choose(button.dataset.stepKey,true);
+  if(button.dataset.stepKey)window.AtlasReading?.inspect(button.dataset.stepKey,true);
   else clearSelect()
  };
  board.append(panel);board.classList.add('on-route');
@@ -278,7 +273,9 @@ function artImage(n){
  return '<svg role="img" aria-label="Обозначение" class="equation" width="'+(k*w)+'" height="'+(k*h)+'" fill="'+c(n)+'" viewBox="'+obj.box.join(' ')+'">'+obj.art+'</svg>'
 }
 function choose(key,fly=false){
- if(!key){clearSelect();return}
+ if(!fly&&window.AtlasReading?.inspect(key))return;
+ window.MapLab?.reveal();window.AtlasReading?.detail();
+ if(!key){clearSelect();window.MapObjects?.refresh();return}
  const isEdge=key[0]===':',n=isEdge?edges[+key.slice(1)]:byId.get(key);
  if(!n)return;
  clearSelect();active=key;mark(key);
@@ -295,6 +292,7 @@ function choose(key,fly=false){
  if(fly||k<.4){press('');to({x:n.x,y:n.y+(height>450?50:0)/minScale,k:minScale})}
 }
 $('dismiss').onclick=clearSelect;
+const benchIsHidden=()=>$('workbench').hidden;
 const pts=new Map();let gesture=null;
 const pair=()=>{const [a,b]=pts.values();return {px:(a.x+b.x)/2,py:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}};
 function initGesture(key,moved=false){
@@ -315,7 +313,7 @@ S.onpointermove=e=>{
  const r=board.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};pts.set(e.pointerId,p);
  const a=gesture,{px,py,d}=pts.size>1?pair():{px:p.x,py:p.y,d:0};
  if(!a.moved&&Math.hypot(px-a.px,py-a.py)<5)return;
- if(!S.classList.contains('drag')){press('');S.classList.add('drag');mark(active)}
+ if(!S.classList.contains('drag')){if(!benchIsHidden())clearSelect();press('');S.classList.add('drag');mark(active)}
  a.moved=true;
  const k=d?clamp(a.k*d/a.d,fit(),3.3):a.k;
  Object.assign(camera,limit({x:a.x+(a.px-width/2)/a.k-(px-width/2)/k,y:a.y+(a.py-height/2)/a.k-(py-height/2)/k,k}));
@@ -387,7 +385,7 @@ function accept(j){
  window.Bank?.leave();
  if(row[0]==='expression'){window.Lab.openEditor();GraphEditor.load([expr],3.2,'');return}
  if(row[0].startsWith('task:')){window.Lab.openProblem(row[0].slice(5));return}
- window.courseSheet?.();choose(row[0],true);S.focus({preventScroll:true})
+ window.courseSheet?.();window.MapLab?.reveal();if(window.AtlasReading)AtlasReading.inspect(row[0],true);else choose(row[0],true);S.focus({preventScroll:true})
 }
 q.onfocus=q.oninput=refresh;
 $('hide-search').onclick=hideFind;$('mobile-search').onclick=startFind;
@@ -411,17 +409,18 @@ document.addEventListener('pointerdown',e=>{
 menu.onclick=e=>{if(e.target.closest("a"))more(false)};
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.target.closest('.hb-panel,dialog[open],#workbench'))return;
- if($('atlas-main').classList.contains('at-bench')&&e.key!=='Escape'&&e.key!=='/')return;
+ if(document.body.classList.contains('at-bench')&&e.key!=='Escape'&&e.key!=='/')return;
  if(e.key==='Escape'){
   if(!menu.hidden){more(false);mb.focus();return}
   if(!res.hidden){hideFind();return}
-  if(active||routeBox){clearSelect();return}
+  if(board.clientWidth&&window.AtlasReading?.dismiss())return;
+  if(board.clientWidth&&(active||routeBox)){clearSelect();return}
   if(document.body.classList.contains('immersive')&&!document.fullscreenElement)screenMode(false);
   return
  }
  if(e.target.matches('input,textarea'))return;
  if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.code==='KeyK')){e.preventDefault();startFind();return}
- if(e.ctrlKey||e.metaKey||e.altKey||document.body.matches('.studying,.bank-on,.board-on'))return;
+ if(e.ctrlKey||e.metaKey||e.altKey||document.body.matches('.studying,.bank-on,.board-on,.studio,.at-bench')||!board.clientWidth||e.target.matches('select,button'))return;
  if(e.key==='0')focus('all');
  if(e.key==='+'||e.key==='=')zoom(1.25);if(e.key==='-')zoom(.8);
  if(e.key.startsWith('Arrow')&&menu.hidden){
@@ -431,9 +430,34 @@ document.addEventListener('keydown',e=>{
  }
 });
 window.CourseAtlas={
- focus:key=>focus(key,false),locate:id=>{const n=byId.get(id);if(!n)return;press(n.group);mark(id);const k=Math.min(1.03,(width-36)/n.w);to({x:n.x,y:n.y+21/k,k},false);world.querySelector('[data-key="'+id+'"]').classList.add("selected")},
  route,
+ resize,
+ focus,
+ locate(id){if(window.AtlasReading)AtlasReading.inspect(id,true);else choose(id,true)},
+ viewport(){
+  return {x:camera.x,y:camera.y,w:width/camera.k,h:height/camera.k,active,mode,
+   route:routeBox?Array.from(world.querySelectorAll('.vertex.route-part'),v=>v.dataset.key):null}
+ },
+ frame(ids){
+  const a=ids.map(id=>byId.get(id)).filter(Boolean);
+  if(!a.length||!board.clientWidth)return;
+  press('');width=board.clientWidth;height=board.clientHeight;
+  const left=Math.min(...a.map(n=>n.x-n.w/2)),right=Math.max(...a.map(n=>n.x+n.w/2));
+  const top=Math.min(...a.map(n=>n.y-n.h/2)),bottom=Math.max(...a.map(n=>n.y+n.h/2));
+  const k=Math.min(1.16,(width-42)/(right-left),Math.max(70,height-122)/(bottom-top));
+  to({x:(left+right)/2,y:(top+bottom)/2+24/k,k},false)
+ },
+ read(key,center=true){
+  clearSelect();press('');
+  active=key;mark(key);
+  const el=key[0]===':'?world.querySelector('.annotation[data-e="'+key.slice(1)+'"]'):world.querySelector('[data-key="'+key+'"]');
+  if(el){el.classList.add('selected');el.setAttribute('aria-pressed','true')}
+  if(center)resize();window.MapObjects?.refresh()
+ },
+ materials(key){choose(key,true)},
  open(id){
+  if(id)window.MapLab?.reveal();
+  if(id)window.AtlasReading?.detail();
   clearRoute();
   resize();
   if(id&&byId.has(id))choose(id,true);

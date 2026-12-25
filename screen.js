@@ -8,7 +8,7 @@ sheet.className='sheet-viewport';
 atlas.insertBefore(sheet,$('shortcuts'));
 sheet.append($('shortcuts'),$('board'));
 bench.tabIndex=-1;
-bench.setAttribute('aria-labelledby','node-title');
+bench.setAttribute('aria-labelledby',main.matches('.studio')?'lab-mode':'node-title');
 
 const back=$('maximize');
 back.querySelector('use').setAttribute('href','#map');
@@ -17,17 +17,14 @@ const caption=document.createElement('span');
 caption.textContent='К карте';back.append(caption);
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const visible=()=>!bench.hidden&&!main.matches('.studying,.board-on')&&main.clientHeight>0;
+const visible=()=>!main.matches('.studying,.bank-on,.board-on,.studio')&&main.clientHeight>0;
+const page=()=>bench.hidden?$('map-objects'):bench;
 let frame;
 function update(){
  const below=visible()&&main.scrollTop>=main.clientHeight/2;
- const lab=below&&bench.dataset.pane==='editor';
  main.classList.toggle('at-bench',below);
  main.classList.toggle('sheet-moving',visible()&&main.scrollTop>0);
- if($('lab-mode').getAttribute('aria-pressed')!==String(lab)){
-  $('lab-mode').setAttribute('aria-pressed',lab);
-  if(!document.body.classList.contains('studying'))$('sheet-mode').setAttribute('aria-pressed',!lab)
- }
+ if(below&&bench.hidden)window.MapObjects?.flush()
 }
 function move(top){
  main.scrollTo({top,behavior:reduced.matches?'instant':'smooth'});
@@ -37,8 +34,9 @@ function show(){
  cancelAnimationFrame(frame);
  frame=requestAnimationFrame(()=>{
   if(!visible())return;
-  if(!bench.contains(document.activeElement)&&!document.querySelector('dialog[open],.hb-panel:not([hidden])')){
-   bench.focus({preventScroll:true})
+  if(!page())return;
+  if(!page().contains(document.activeElement)&&!document.querySelector('dialog[open],.hb-panel:not([hidden])')){
+   page().focus({preventScroll:true})
   }
   move(main.clientHeight)
  })
@@ -46,7 +44,7 @@ function show(){
 function top(){
  cancelAnimationFrame(frame);
  if(!visible())return;
- $('scene').focus({preventScroll:true});move(0)
+ ($('scene').clientWidth?$('scene'):$('guided-map')).focus({preventScroll:true});move(0);if(location.hash.startsWith('#problem='))CourseViews.hash('atlas/sheet')
 }
 back.onclick=top;
 window.SheetScreen={show,top};
@@ -60,7 +58,7 @@ window.addEventListener('clear-node',()=>{
 // A wheel over a drawing should move the page just like a wheel over the
 // statement. Keep the plot's own Ctrl+wheel and trackpad pinch listeners.
 main.addEventListener('wheel',event=>{
- if(bench.hidden||event.ctrlKey||event.metaKey||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+ if(!visible()||event.ctrlKey||event.metaKey||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
  if(event.target.closest('#scene,#workbench canvas'))event.stopPropagation()
 },{capture:true,passive:true});
 
@@ -73,5 +71,5 @@ new ResizeObserver(()=>{
  if(visible()&&Math.abs(main.scrollTop-previous)<2)main.scrollTop=height;
  previous=height;update()
 }).observe(main);
-if(visible())show()
+if(visible()&&!bench.hidden)show()
 })();

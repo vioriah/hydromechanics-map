@@ -201,12 +201,17 @@ function draw(scroll=true){
  fit();document.fonts.ready.then(fit)
 }
 function setMode(v){
+ window.Lab?.leaveStudio();
+ window.Bank?.leave();
  window.FormulaBoard?.leave();
  document.body.classList.toggle('studying',v);$('study-mode').setAttribute('aria-pressed',v);$('sheet-mode').setAttribute('aria-pressed',!v)
 }
 const hash=id=>{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)};
 function study(n=page){page=n;setMode(true);window.Guide.experiments();draw();hash(ids[page])}
-function sheet(){setMode(false);hash('atlas');CourseAtlas.open()}
+function sheet(){
+ setMode(false);hash('atlas');CourseAtlas.open();
+ window.AtlasReading?.sync();window.MapObjects?.refresh()
+}
 window.courseSheet=sheet;
 $('steps').innerHTML=Concepts.map(([title],i)=>'<button data-step="'+i+'"><span></span>'+title+'</button>').join('');
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)study(+b.dataset.step)};

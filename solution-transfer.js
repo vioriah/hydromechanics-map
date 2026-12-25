@@ -22,17 +22,20 @@ window.SolutionTransfer=(()=>{
   // handoff in this tab and never put the user's input into a URL.
   try{sessionStorage.setItem(handoff,JSON.stringify(entries))}
   catch{alert('Формулы остались в разборе. Для переноса на доску браузеру нужен доступ к хранилищу этой вкладки.');return}
-  location.assign('./?v=ink1#board')
+  location.assign('./?v=delta1#board')
  }
  function receive(){
   const entries=readOnce(handoff);
   if(Array.isArray(entries))send(entries)
  }
  function returnTo(source){
+  if(source.kind==='atlas'&&window.AtlasReading&&Hydro.topics[source.id]){
+   window.courseSheet();MapLab.reveal();AtlasReading.inspect(source.id,true);return true
+  }
   if(source.kind==='bank'||source.kind==='calc')return Bank.openSource(source);
   let url;
-  if(source.kind==='notebook')url='notebook.html?v=ink1#solve='+encodeURIComponent(source.id);
-  if(source.kind==='control')url='control.html?v=ink1#'+encodeURIComponent(source.mode)+'/'+encodeURIComponent(source.id)+'/control-feedback-'+Number(source.index);
+  if(source.kind==='notebook')url='notebook.html?v=delta1#solve='+encodeURIComponent(source.id);
+  if(source.kind==='control')url='control.html?v=delta1#'+encodeURIComponent(source.mode)+'/'+encodeURIComponent(source.id)+'/control-feedback-'+Number(source.index);
   if(!url)return false;
   try{sessionStorage.setItem(back,JSON.stringify(source))}catch{}
   location.assign(url);

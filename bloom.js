@@ -149,7 +149,11 @@
   typeset(){
    const img=this.image, w=this.clientWidth,h=this.clientHeight;
    if(!this.isConnected||!img.naturalWidth||w<12||h<12)return;
-   const cols=Math.max(16,Math.round(w/4.6)),rows=Math.max(8,Math.round(h/7.5));
+   // Positive photos have light petals on black. The ink and the glyphs
+   // share one box, so changes in the width never displace a row of type.
+   const positive=this.hasAttribute('positive');
+   const cell=this.hasAttribute('layered')&&w>240?5.75:4.6;
+   const cols=Math.max(16,Math.round(w/cell)),rows=Math.max(8,Math.round(h/(positive?cell/.6:7.5)));
    this.style.setProperty('--cell',w/(cols*.6)+'px');
    this.style.setProperty('--leading',h/rows+'px');
    const key=cols+'x'+rows;
@@ -158,7 +162,7 @@
    sheet.width=cols*sample;sheet.height=rows*sample;
    const ctx=sheet.getContext('2d');
    if(!ctx)return;
-   ctx.fillStyle='#fff';ctx.fillRect(0,0,sheet.width,sheet.height);
+   ctx.fillStyle=positive?'#000':'#fff';ctx.fillRect(0,0,sheet.width,sheet.height);
    const fit=Math.min(w/img.naturalWidth,h/img.naturalHeight);
    const dx=img.naturalWidth*fit/w*sheet.width,dy=img.naturalHeight*fit/h*sheet.height;
    ctx.imageSmoothingQuality='high';
@@ -166,14 +170,15 @@
    let pixels;
    try{pixels=ctx.getImageData(0,0,sheet.width,sheet.height).data}
    catch{return} // Keep the source artwork on file URLs with an opaque origin.
-   const lines=[],alphabet=' .:;+x*%#@';
+   const lines=[],alphabet=positive?'  .:;+x*o#@':' .:;+x*%#@';
    for(let y=0;y<rows;y++){
     let line='';
     for(let x=0;x<cols;x++){
      let sum=0;
      for(let j=0;j<sample;j++)for(let i=0;i<sample;i++){
       const k=((y*sample+j)*sheet.width+x*sample+i)*4;
-      sum+=255-(.21*pixels[k]+.72*pixels[k+1]+.07*pixels[k+2])
+      const value=.21*pixels[k]+.72*pixels[k+1]+.07*pixels[k+2];
+      sum+=positive?value:255-value
      }
      const ink=Math.max(0,sum/(255*sample*sample)-.025);
      line+=alphabet[Math.min(alphabet.length-1,Math.round(9.2*Math.pow(ink,.68)))]
@@ -231,14 +236,9 @@
   panel.addEventListener('keydown',e=>e.stopPropagation());
   // Preserve direct links to every view. Remember only a lecture and its step,
   // never the text of personal tasks, notes or formulas.
-  addEventListener('hashchange',e=>{
-   // The editor shares the map viewport. Keep an explicit editor link on reload.
-   if(new URL(e.newURL).hash==='#editor'&&location.hash==='#atlas'&&$('workbench').dataset.pane==='editor')CourseViews.hash('editor');
-   sync()
-  });
+  addEventListener('hashchange',sync);
   document.addEventListener('click',()=>queueMicrotask(record));
   addEventListener('pagehide',record);
-  if(location.hash==='#atlas'&&$('workbench').dataset.pane==='editor'&&!$('workbench').hidden)CourseViews.hash('editor');
   $('brand').addEventListener('click',e=>{
    e.preventDefault();e.stopImmediatePropagation();location.hash='home'
   },true);

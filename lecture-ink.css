@@ -1,0 +1,71 @@
+/* This tint is local to the lecture header. The photograph on the cover and
+   the opening lecture, task illustrations and formula board keep their inks. */
+@media screen {
+ #lesson .g-head .g-print[data-motif]{
+  --second:var(--print-pink);
+  --petal:color-mix(in srgb,var(--seq) 64%,var(--second));
+  --petal-light:color-mix(in srgb,var(--print-white) 86%,var(--petal));
+  --bloom:var(--petal)
+ }
+ #lesson .g-head .g-print:is([data-motif=orchids],[data-motif=drift],[data-motif=chain],[data-motif=tulips],[data-motif=type],[data-motif=bubbles],[data-motif=row]){
+  --second:var(--print-aqua)
+ }
+ #lesson .g-head .g-print[data-motif=orchids]{
+  --petal:color-mix(in srgb,var(--print-aqua) 72%,var(--seq));
+  --petal-light:color-mix(in srgb,var(--print-white) 38%,var(--petal))
+ }
+ #lesson .g-head .g-print:is([data-motif=stitch],[data-motif=digits]){
+  --second:var(--sage)
+ }
+ #lesson .g-head .g-print[data-motif=breeze]{
+  --petal:color-mix(in srgb,var(--gold) 61%,#fff19a)
+ }
+ :root[data-lily=light] #lesson .g-head .g-print[data-motif=breeze]{
+  --petal:var(--gold)
+ }
+ #lesson .g-print[data-motif] ink-print{
+  --wash:linear-gradient(119deg,var(--petal) 19%,var(--petal-light) 46%,var(--petal) 78%);
+  color:var(--petal)
+ }
+ #lesson .g-print[data-motif=breeze] ink-print{
+  --wash:linear-gradient(142deg,var(--petal-light) 22%,var(--petal) 46%,var(--petal) 61%,var(--petal-light) 77%)
+ }
+ /* Both layers derive from one original, at identical scale. Preserve the
+    greyscale relief under the characters and leave the spaces transparent. */
+ #lesson .g-print ink-print[layered][data-letters]::before{display:block;opacity:.82}
+ #lesson .g-print ink-print[layered][data-letters]::after{
+  opacity:.72;color:var(--ink);font-weight:450;letter-spacing:0;text-shadow:0 1px 1px color-mix(in srgb,var(--bg) 68%,transparent)
+ }
+ #lesson .g-print ink-print[layered]{--alpha:.99}
+ #lesson .g-print[data-motif=glints] ink-print{--w:min(82cqw,106cqh);--right:1%;--y:49%}
+ #lesson .g-print .g-sketch{display:none}
+ /* One small motif inside a whole illustration, never between controls.
+    Only use the quiet space if there is room for the complete drawing. */
+ @container front (min-width:245px) and (min-height:138px){
+  #lesson .g-print .g-sketch{
+   position:absolute;display:block;width:max-content;white-space:pre;pointer-events:none;
+   font:500 clamp(9px,min(2.7cqw,5.7cqh),14px)/1.02 var(--bl-code);
+   font-variant-ligatures:none;font-kerning:none;letter-spacing:0;word-spacing:0;
+   text-align:left;user-select:none;color:var(--petal-light);opacity:.82;
+   left:27%;top:43%;transform:translateY(-50%);
+   text-shadow:0 0 2px var(--bg)
+  }
+  #lesson .g-print[data-motif=glints] .g-sketch{left:auto;right:min(35cqw,46cqh);top:47%}
+  #lesson .g-print[data-motif=ripple] .g-sketch{
+   left:calc(109% - min(44.5cqw,81cqh));top:44%;transform:translate(-50%,-50%);
+   font-size:clamp(9px,min(2.4cqw,4.4cqh),13px)
+  }
+  #lesson .g-print[data-motif=bubbles] .g-sketch{left:34%;top:53%}
+  #lesson .g-print[data-motif=row] .g-sketch{top:20%;left:29%}
+  #lesson .g-print[data-motif=flare] .g-sketch{top:55%;left:66%}
+ }
+}
+
+@media screen{
+ #lesson .g-head .g-print[data-motif=tulips]{isolation:isolate;--petal:color-mix(in srgb,var(--seq) 44%,var(--print-pink))}
+ #lesson .g-print[data-motif=tulips] [src$="tulips.webp"]{--w:min(87cqw,145cqh);--right:-6%;--alpha:.91}
+ #lesson .g-print[data-motif=tulips] ink-print[data-heat-halo]{
+  --w:min(102cqw,166cqh);--right:8%;--y:52%;--alpha:.59;z-index:-1;
+  --wash:linear-gradient(115deg,var(--print-aqua) 22%,color-mix(in srgb,var(--print-aqua) 15%,transparent) 75%,transparent 95%)
+ }
+}

@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),bench=$('workbench'),body=document.body;
 const rich=Hydro.rich;
 const sorted=Problems.slice().sort((a,b)=>'PBQKLT'.indexOf(a.source)-'PBQKLT'.indexOf(b.source)||a.number.localeCompare(b.number,'ru',{numeric:true}));
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-let currentTask,chosen,topic='',from='',pane='tasks',preview=GraphEditor.make([]);
+let chosen,topic='',from='',pane='tasks',preview=GraphEditor.make([]);
 const viewer=PlotView($('preview'),()=>preview,()=>{});
 function topicItems(){
  // A link shows shared problems first and examples of either endpoint next.
@@ -15,27 +15,43 @@ function close(){
  if(bench.hidden)return;
  window.Sections?.pause();bench.hidden=true;topic=from='';chosen=null
 }
-function dismiss(){CourseAtlas.clear();close()}
-function switchPane(name,loadTask=false){
+function dismiss(){CourseAtlas.clear();close();if(location.hash.startsWith('#problem='))CourseViews.hash('atlas/sheet')}
+function switchPane(name){
  pane=name;bench.dataset.pane=name;
  for(const button of $('bench-nav').children)button.setAttribute('aria-pressed',button.dataset.pane===name);
- $('task-guide').hidden=name==='editor';$('editor').hidden=name!=='editor';
- if(name==='editor'){
-  GraphEditor.show();
-  if(loadTask&&chosen&&currentTask!==chosen.id)loadChosen()
- }
- else if(chosen){window.Sections?.pause();problem()}
+ $('task-guide').hidden=false;$('editor').hidden=true;
+ if(chosen){window.Sections?.pause();problem()}
  window.SheetScreen?.show()
 }
-function openEditor(){
- if(body.matches('.studying,.board-on'))window.courseSheet();
- if(bench.hidden){
-  if(!topic)CourseAtlas.clear();
-  bench.hidden=false;$('node-title').innerHTML='<h2>Представь себе</h2>';
-  $('bench-nav').hidden=true
- }
- switchPane('editor')
+// The model belongs to the top-level workspace shared with the board.
+// Browsing map objects and their problem previews never mutates it.
+let parked=false;
+function leaveStudio(){
+ if(!body.classList.contains('studio'))return;
+ Sections.pause();body.classList.remove('studio');
+ $('lab-mode').setAttribute('aria-pressed',false);
+ $('editor').hidden=true;$('task-guide').hidden=false;
+ bench.setAttribute('aria-labelledby','node-title');
+ bench.hidden=!parked;bench.dataset.pane=pane;parked=false;
+ $('return-solution')?.setAttribute('hidden','')
 }
+function openEditor(){
+ window.Bank?.leave();
+ if(body.matches('.studio'))return;
+ CourseViews.setMode(false);
+ parked=!bench.hidden&&!!chosen;
+ body.classList.remove('at-bench','sheet-moving');
+ body.classList.add('studio');
+ body.scrollTo({top:0,behavior:'instant'});
+ bench.hidden=false;bench.dataset.pane='editor';
+ bench.setAttribute('aria-labelledby','lab-mode');
+ $('task-guide').hidden=true;$('editor').hidden=false;
+ for(const b of document.querySelectorAll('.modes button'))b.setAttribute('aria-pressed',b.id==='lab-mode');
+ CourseViews.hash('editor');GraphEditor.show()
+}
+$('studio-hide').onclick=()=>{$('editor').classList.add('studio-closed');$('studio-show').focus()};
+$('studio-show').onclick=()=>{$('editor').classList.remove('studio-closed');$('studio-hide').focus()};
+$('task-studio').onclick=()=>{if(chosen){openEditor();loadChosen()}};
 function insert(key,point){
  let obj;try{obj=TablePlots(key);if(!obj.expressions)return}catch{return}
  if(body.classList.contains('board-on'))return FormulaBoard.insert(obj,point);
@@ -43,7 +59,7 @@ function insert(key,point){
 }
 function openProblem(id){
  const t=Problems.find(t=>t.id===id);if(!t)return;
- window.courseSheet();CourseAtlas.open(t.tags[0]);
+ window.courseSheet();CourseAtlas.open(t.tags[0]);CourseViews.hash('problem='+encodeURIComponent(t.id));
  chosen=t;list();problem();
  const listBox=$('choices'),selected=listBox.querySelector('[aria-pressed=true]');
  if(selected){
@@ -51,21 +67,21 @@ function openProblem(id){
   listBox.scrollTop+=a.top-b.top-6;listBox.scrollLeft+=a.left-b.left-6
  }
 }
-window.Lab={insert,openProblem,openEditor};
+window.Lab={insert,openProblem,openEditor,leaveStudio};
 window.addEventListener('show-node',e=>{
- currentTask=null;topic=e.detail.id;from=e.detail.from||'';
+ topic=e.detail.id;from=e.detail.from||'';
  $('node-title').innerHTML=e.detail.html;bench.hidden=false;$('bench-nav').hidden=false;
  $('number').value='';$('collection').value='topic';
  $('collection').options[0].textContent='По теме · '+topicItems().length;
  chosen=topicItems()[0];list();switchPane('tasks')
 });
-window.addEventListener('clear-node',close);
+window.addEventListener('clear-node',()=>{leaveStudio();close()});
 $('lab-mode').onclick=openEditor;
-for(const name of ['study-mode','brand','sheet-mode'])$(name).addEventListener('click',()=>{if(!bench.hidden)dismiss()},true);
+for(const name of ['study-mode','brand','sheet-mode'])$(name).addEventListener('click',()=>{if(body.matches('.studio'))leaveStudio();else if(!bench.hidden&&!body.matches('.board-on'))dismiss()},true);
 $('close-bench').onclick=dismiss;
-$('bench-nav').onclick=e=>{if(e.target.dataset.pane)switchPane(e.target.dataset.pane,true)};
+$('bench-nav').onclick=e=>{if(e.target.dataset.pane)switchPane(e.target.dataset.pane)};
 document.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||e.defaultPrevented||e.key!=='Escape'||bench.hidden||body.matches('.hb-open,.board-on')||!$('results').hidden||!$('extras-list').hidden)return;
+ if(document.querySelector('dialog[open]')||e.defaultPrevented||e.key!=='Escape'||bench.hidden||body.matches('.hb-open,.board-on,.studio,.studying,.bank-on')||!$('results').hidden||!$('extras-list').hidden)return;
  if(e.target.matches('input,textarea,select')){if(e.target.type!=='search')e.target.blur();return}
  e.preventDefault();if(document.body.scrollTop>0)window.SheetScreen.top();else dismiss()
 },true);
@@ -81,7 +97,7 @@ bench.ondrop=e=>{
 // number, position or text of the problems. Searches and mixed lists stay clear.
 const motifs={
  internal:'cross',energy:'glints',heatflux:'tulips',dissipation:'glints',temperature:'tulips',heatbalance:'cross',
- concentration:'ripple',diffusion:'drift',mixture:'ripple',species:'drift',fick:'ripple',diffusivity:'drift',
+ concentration:'pixels',diffusion:'drift',mixture:'drift',species:'drift',fick:'stem',diffusivity:'drift',
  'free-stress':'dew','free-motion':'bubbles',compressibility:'bubbles',volchange:'bubbles',pascal:'bubbles',
  trajectory:'chain',particle:'chain',position:'chain',lagrange:'chain',
  relative:'twins',neighbours:'twins',addition:'twins',barycenter:'twins',
@@ -128,7 +144,7 @@ $('choices').onclick=e=>{
 function loadChosen(){
  const t=chosen;
  GraphEditor.load(t.expressions,t.range,t.title,Sections.taskOptions(t.id));
- currentTask=t.id
+
 }
 function problem(){
  const t=chosen;if(!t)return;
