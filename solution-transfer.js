@@ -22,7 +22,7 @@ window.SolutionTransfer=(()=>{
   // handoff in this tab and never put the user's input into a URL.
   try{sessionStorage.setItem(handoff,JSON.stringify(entries))}
   catch{alert('Формулы остались в разборе. Для переноса на доску браузеру нужен доступ к хранилищу этой вкладки.');return}
-  location.assign('./?v=dew1#board')
+  location.assign('./?v=ink1#board')
  }
  function receive(){
   const entries=readOnce(handoff);
@@ -31,8 +31,8 @@ window.SolutionTransfer=(()=>{
  function returnTo(source){
   if(source.kind==='bank'||source.kind==='calc')return Bank.openSource(source);
   let url;
-  if(source.kind==='notebook')url='notebook.html?v=dew1#solve='+encodeURIComponent(source.id);
-  if(source.kind==='control')url='control.html?v=dew1#'+encodeURIComponent(source.mode)+'/'+encodeURIComponent(source.id)+'/control-feedback-'+Number(source.index);
+  if(source.kind==='notebook')url='notebook.html?v=ink1#solve='+encodeURIComponent(source.id);
+  if(source.kind==='control')url='control.html?v=ink1#'+encodeURIComponent(source.mode)+'/'+encodeURIComponent(source.id)+'/control-feedback-'+Number(source.index);
   if(!url)return false;
   try{sessionStorage.setItem(back,JSON.stringify(source))}catch{}
   location.assign(url);

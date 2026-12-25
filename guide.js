@@ -149,11 +149,29 @@ function footer(u){
  const next=units[units.indexOf(u)+1],prev=units[units.indexOf(u)-1];
  return '<div class="g-bridge"><div><strong>'+(next?'К соседней теме':'Если изменить одно условие')+'</strong><p>'+r(u.bridge)+'</p></div>'+
  '<div class="g-paging">'+(prev?data('read',prev.n,'&lt;... '+prev.short,'g-link'):'')+
+ '<span class="edge-run" aria-hidden="true"><ink-print src="prints/'+([3,7,12,16,21,24].includes(u.n)?'row':'bubbles')+'.webp" data-ink="'+(u.n%2?'aqua':'pink')+'"></ink-print></span>'+
  (next?data('read',next.n,next.short+' ...&gt;','g-primary'):data('problem','T14.23',nextProblem+' ...&gt;','g-primary'))+'</div></div>';
 }
 const flower='<button type="button" class="lily-art" data-lily-open aria-label="Оформление и фотография «Неоновая лилия»" title="Неоновая лилия · Настроить оформление"><img src="neon-lily.webp" alt="Розовая лилия с бирюзовыми листьями" fetchpriority="high"><lily-print aria-hidden="true"></lily-print></button>';
+// The first lecture keeps the original photograph. A single print takes
+// its place on the other lecture pages and in the connections view.
+const illustrations={
+ 3:'original',5:'digits',6:'breeze',7:'twins',8:'prism',10:'orchids',
+ 12:'drift',13:'ripple',14:'type',15:'glints',16:'chain',17:'stitch',
+ 19:'pixels',21:'dew',22:'cross',24:'tulips',25:'roses',26:'lily'
+};
+const connections={3:'chain',5:'ripple',6:'row',7:'bubbles',8:'twins',10:'bubbles',
+ 12:'pixels',13:'bubbles',14:'chain',15:'twins',16:'row',17:'flare',
+ 19:'ripple',21:'digits',22:'flare',24:'glints',25:'bubbles',26:'prism'};
+function lectureArt(n,related=false){
+ const art=(related?connections:illustrations)[n];
+ if(!art||art==='original')return flower;
+ const path='prints/'+art+(art==='drift'?'.jpg':'.webp');
+ return '<button type="button" class="lily-art g-print" data-lily-open aria-label="Настроить оформление" title="Настроить оформление">'+
+  '<ink-print aria-hidden="true" src="'+path+'"></ink-print></button>'
+}
 function reading(u){
- body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span class="g-lecture"'+unitTone(u.n)+'>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+
+ body.innerHTML='<header class="g-head">'+lectureArt(u.n)+'<div class="g-meta"><span class="g-lecture"'+unitTone(u.n)+'>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+
  '<div class="g-main">'+diagram(u)+'<div class="g-reason"><div class="g-intro"><h3>Ход рассуждения</h3>'+data('expand',1,'Развернуть все','g-link')+'</div>'+
  '<div id="g-steps">'+u.steps.map((s,i)=>step(u,s,i+1)).join('')+'</div>'+
  '<div class="g-take" id="g-take"><strong>Наблюдение</strong><p>'+r(u.take)+'</p></div>'+topics(u)+quiz(u)+'</div></div>'+footer(u);
@@ -202,7 +220,7 @@ function links(u){
  const edge=(id,why)=>data('links',id,'<strong'+unitTone(id)+'>'+label(id)+'</strong><p>'+r(why)+'</p>','g-edge');
  const left=incoming(n).map(([a,,why])=>edge(a,why)).join('')||'<div class="g-origin"><strong>Наблюдение</strong><p>Перемещение капли, деленное на время между двумя наблюдениями, дает ее среднюю скорость. Чем ближе друг к другу эти мгновения, тем точнее видна скорость в самой точке.</p></div>';
  const right=outgoing(n).map(([,b,why])=>edge(b,why)).join('')||'<div class="g-origin"><strong>Следующий опыт</strong><p>'+r(u.bridge)+'</p>'+data('problem','T14.23',nextProblem+' ...&gt;','g-link')+'</div>';
- body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span>Связи тем</span></div><h2>'+u.short+'</h2><p>'+r(u.lead)+'</p></header>'+
+ body.innerHTML='<header class="g-head">'+lectureArt(n,true)+'<div class="g-meta"><span>Связи тем</span></div><h2>'+u.short+'</h2><p>'+r(u.lead)+'</p></header>'+
  '<div class="g-trail" aria-label="Цепочка лекций">'+trail+'</div>'+
  '<div class="g-network"><section><h3>Предпосылки</h3>'+left+'</section>'+
  '<section><h3>В этой теме</h3><div class="g-center"><span'+unitTone(n)+'>'+label(n)+'</span><strong>'+r(u.title)+'</strong><div class="g-eq">'+(condition[n]?'<small>'+condition[n]+'</small>':'')+math(core[n])+'</div><p>'+r(u.take)+'</p>'+data('read',n,'К выводу формулы','g-primary')+'</div></section>'+

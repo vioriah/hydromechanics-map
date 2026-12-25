@@ -82,14 +82,55 @@
   const body=$('g-body');
   if(body)new MutationObserver(()=>{const img=body.querySelector('.lily-art img');if(img)attach(img)}).observe(body,{childList:true});
  }
+ // Keep the pale typed petals of the supplied "breeze" image in their
+ // original rows. The local paper tone varies from white to near black.
+ let petalMask;
+ function lettering(path){
+  if(!petalMask)petalMask=(async()=>{
+   const img=new Image();
+   img.src=path;
+   await img.decode();
+   const w=img.naturalWidth,h=img.naturalHeight, sheet=document.createElement('canvas');
+   sheet.width=w;sheet.height=h;
+   const ctx=sheet.getContext('2d',{willReadFrequently:true});
+   if(!ctx||!('filter' in ctx))return;
+   ctx.drawImage(img,0,0);
+   const layer=ctx.getImageData(0,0,w,h),data=layer.data;
+   ctx.filter='blur(3px)';
+   ctx.drawImage(img,0,0);
+   const base=ctx.getImageData(0,0,w,h).data;
+   for(let i=0;i<data.length;i+=4){
+    const local=Math.min(base[i],base[i+1],base[i+2]);
+    const pixel=Math.min(data[i],data[i+1],data[i+2]);
+    const neutral=Math.max(data[i],data[i+1],data[i+2])-pixel<78;
+    data[i+3]=neutral?(pixel-local-6)*10:0;
+    data[i]=data[i+1]=data[i+2]=255
+   }
+   ctx.putImageData(layer,0,0);
+   return sheet.toDataURL()
+  })().catch(()=>null);
+  return petalMask
+ }
+ const turquoise=new Set(['bubbles','ripple','drift','orchids','pixels','chain','prism','stem']);
+ const white=new Set(['digits','breeze','type','glints','row','lily','stitch']);
+ const lightOnDark=new Set(['cross','dew','type','pixels','orchids','roses','tulips','drift','prism','breeze','stitch']);
+ const crisp=new Set(['breeze','type','digits','stem','cross','pixels','stitch','roses','glints','ripple','row','chain','twins','bubbles','flare','lily','cluster']);
  // Only type the full ASCII version of a print while its margin is visible.
  class InkPrint extends HTMLElement {
   connectedCallback(){
    const path=this.getAttribute('src');
    if(!/^prints\/[a-z]+\.(?:webp|jpg)$/.test(path))return;
    this.style.setProperty('--print','url("'+path+'")');
+   const name=path.split('/')[1].split('.')[0];
+   this.setAttribute('aria-hidden','true');
+   if(!this.dataset.ink)this.dataset.ink=turquoise.has(name)?'aqua':white.has(name)?'white':'pink';
+   this.toggleAttribute('positive',lightOnDark.has(name));
+   this.toggleAttribute('crisp',crisp.has(name)||this.hasAttribute('ascii'));
+   if(name==='breeze')lettering(path).then(src=>{
+    if(this.isConnected&&src)this.style.setProperty('--print','url("'+src+'")')
+   });
    if(!this.hasAttribute('ascii')){
-    if(!this.firstElementChild)this.append(document.createElement('i'));
+    if(!this.hasAttribute('crisp')&&!this.firstElementChild)this.append(document.createElement('i'));
     return
    }
    this.resize=new ResizeObserver(([entry])=>{
@@ -137,7 +178,7 @@
      const ink=Math.max(0,sum/(255*sample*sample)-.025);
      line+=alphabet[Math.min(alphabet.length-1,Math.round(9.2*Math.pow(ink,.68)))]
     }
-    lines.push(line.trimEnd())
+    lines.push(line)
    }
    this.setAttribute('data-letters',lines.join('\n'));
    this.grid=key

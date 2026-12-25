@@ -102,8 +102,9 @@ function marginPrint(key){
  if(slot.firstElementChild?.getAttribute('src')===path)return;
  const print=document.createElement('ink-print');
  print.setAttribute('src',path);
- if(['cross','dew','type','pixels','orchids','roses','tulips','drift','prism','breeze','stitch'].includes(motif))print.setAttribute('positive','');
  if(motif==='chain')print.setAttribute('ascii','');
+ if(['velocity','massflow','relative','internal','flow-couette','fick','trajectory'].includes(key))print.dataset.ink='pink';
+ if(['power','heatbalance','concentration','species','position','trace'].includes(key))print.dataset.ink='aqua';
  slot.replaceChildren(print)
 }
 function list(){

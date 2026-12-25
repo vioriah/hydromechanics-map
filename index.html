@@ -18,9 +18,9 @@
 <script src="content.js?v=dew1" defer></script>
 <script src="problems.js?v=dew1" defer></script>
 <script src="diagrams.js?v=lily1" defer></script>
-<script src="atlas.js?v=dew1" defer></script>
+<script src="atlas.js?v=ink1" defer></script>
 <script src="katex/katex.min.js" defer></script>
-<script src="solution-transfer.js?v=dew1" defer></script>
+<script src="solution-transfer.js?v=ink1" defer></script>
 <script src="tables.js?v=keys1" defer></script>
 <script src="imports.js?v=lily1" defer></script>
 <script src="handbook.js?v=keys1" defer></script>
@@ -28,7 +28,7 @@
 <script src="lessons.js?v=dew1" defer></script>
 <script src="course.js?v=dew1" defer></script>
 <script src="figures.js?v=dew1" defer></script>
-<script src="guide.js?v=dew1" defer></script>
+<script src="guide.js?v=ink1" defer></script>
 <link rel="stylesheet" href="workbench.css?v=petals1">
 <script src="math-engine.js?v=keys1" defer></script>
 <script src="lily-plots.js?v=lily1" defer></script>
@@ -42,7 +42,7 @@
 <script src="slice3d.js?v=petals1" defer></script>
 <script src="graph-input.js?v=keys1" defer></script>
 <script src="sections.js?v=keys1" defer></script>
-<script src="workbench.js?v=dew1" defer></script>
+<script src="workbench.js?v=ink1" defer></script>
 <link rel="stylesheet" href="screen.css?v=lily1">
 <link rel="stylesheet" href="bank.css?v=sources1">
 <script src="screen.js?v=board1" defer></script>
@@ -51,7 +51,7 @@
 <script src="photo-ocr.js?v=keys1" defer></script>
 <script src="iterated.js?v=keys1" defer></script>
 <script src="bank-calc.js?v=keys1" defer></script>
-<script src="bank.js?v=dew1" defer></script>
+<script src="bank.js?v=ink1" defer></script>
 <link rel="stylesheet" href="guide.css?v=topics1">
 <link rel="stylesheet" href="lily.css?v=duo1">
 <link rel="stylesheet" href="lily-map.css?v=petals1">
@@ -69,8 +69,8 @@
 <link rel="preload" href="font-kit/handjet.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/atlas-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="font-kit/fonts.css?v=petals1">
-<link rel="stylesheet" href="bloom.css?v=dew1">
-<script src="bloom.js?v=dew1"></script>
+<link rel="stylesheet" href="bloom.css?v=ink1">
+<script src="bloom.js?v=ink1"></script>
 </head>
 <body class="atlas studying">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -185,8 +185,8 @@
 <a href="solutions.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Подготовка к контрольным <small>PDF</small></a>
 <a href="books/thermal.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Термодинамика <small>PDF</small></a>
 <hr>
-<a href="control.html?v=dew1"><svg class="ico"><use href="#stack"/></svg>Самопроверка</a>
-<a href="notebook.html?v=dew1"><svg class="ico"><use href="#folder"/></svg>Тетрадь</a>
+<a href="control.html?v=ink1"><svg class="ico"><use href="#stack"/></svg>Самопроверка</a>
+<a href="notebook.html?v=ink1"><svg class="ico"><use href="#folder"/></svg>Тетрадь</a>
 </div></div>
 </header>
 <input hidden type="file" id="scan-file" accept="image/*">
@@ -195,8 +195,10 @@
 <main id="bank" aria-label="Задачи и разборы" hidden>
  <div class="bk-heading">
   <div class="bk-title"><button id="bank-home" aria-label="К списку задач"><svg class="ico"><use href="#stack"/></svg>Задачи</button><span id="bk-crumb"></span></div>
+  <span aria-hidden="true" class="edge-run catalog-run"><ink-print src="prints/bubbles.webp" data-ink="aqua"></ink-print></span>
   <div class="bk-tools"><button data-photo class="bk-secondary"><svg class="ico"><use href="#camera"/></svg>По фото</button><button data-new class="bk-primary"><svg class="ico"><use href="#plus"/></svg>Новая задача</button></div>
  </div>
+ <div class="book-edge" aria-hidden="true"><ink-print src="prints/chain.webp" data-ink="pink"></ink-print></div>
  <div id="bank-content">
   <div class="bk-ornament" aria-hidden="true"><ink-print src="prints/cluster.webp"></ink-print></div>
   <section id="bk-catalog">
@@ -231,6 +233,7 @@
     <button id="bk-keep" class="bk-secondary" hidden>Сохранить в «Моих задачах»</button>
     <div id="bk-note" role="status"></div>
     <div id="bk-examples"></div>
+    <div class="margin-space" aria-hidden="true"><ink-print src="prints/stem.webp"></ink-print></div>
    </div>
    <article id="bk-result">
     <div id="bk-head"></div>
@@ -256,6 +259,7 @@
    <button data-view="links"><svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><text class="key-ink" x="12" y="12" dy=".33em" font-size="14" text-anchor="middle" fill="currentColor" stroke="none">o-o</text></svg>Связи тем</button>
    <button data-view="lab"><svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><text class="key-ink" x="12" y="12" dy=".33em" font-size="19" text-anchor="middle" fill="currentColor" stroke="none">~*</text></svg>Опыты</button>
   </nav>
+  <span aria-hidden="true" class="edge-run lesson-run"><ink-print src="prints/glints.webp" data-ink="white"></ink-print></span>
   <div class="g-status"><button id="capstone">Течение Куэтта</button></div>
  </div>
  <div id="guide-shell">
@@ -282,8 +286,10 @@
 <button data-view="boundaries"><svg class="map-flower" style="--dot:#007462" aria-hidden="true" focusable="false"><use href="#bloom-4"/></svg>Свойства и границы</button>
 <button data-view="workforce"><svg class="map-flower" style="--dot:#AD4C1C" aria-hidden="true" focusable="false"><use href="#bloom-5"/></svg>Работа</button>
 <button data-view="thermodynamics"><svg class="map-flower" style="--dot:#AD4C1C" aria-hidden="true" focusable="false"><use href="#bloom-6"/></svg>Термодинамика</button>
+<span aria-hidden="true" class="edge-run map-run"><ink-print src="prints/row.webp" data-ink="pink"></ink-print></span>
 </nav>
 <div id="board">
+ <div class="atlas-edge" aria-hidden="true"><ink-print src="prints/ripple.webp" data-ink="aqua"></ink-print></div>
  <svg id="scene" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-label="Карта. Стрелки перемещают карту. Плюс и минус меняют масштаб. Для поиска нажмите косую черту."><defs id="glyphs"></defs><g id="world"></g></svg>
  <div id="miniholder" class="float"><button id="mini-toggle" class="small" aria-expanded="true" title="Свернуть мини-карту" aria-label="Свернуть мини-карту"><svg class="ico"><use href="#shrink"/></svg></button>
  <svg id="mini" viewBox="0 0 8020 5530" role="group" aria-label="Мини-карта. Щелчок переносит к выбранной области."></svg></div>
@@ -303,6 +309,7 @@
 <section id="workbench" hidden aria-label="Материалы под картой">
  <div class="bench-head">
   <div id="node-title"></div>
+  <span aria-hidden="true" class="edge-run lab-run"><ink-print src="prints/row.webp" data-ink="aqua"></ink-print></span>
   <nav id="bench-nav" aria-label="Материалы понятия">
    <button data-pane="tasks">Задания</button><button data-pane="pictures">Рисунки</button><button data-pane="editor">Представь себе</button>
   </nav>
@@ -361,7 +368,7 @@
   </div>
   <section id="formula-board" aria-label="Доска с формулами" hidden>
    <div id="fb-viewport" tabindex="0" aria-label="Карточки и саму доску можно двигать. Масштаб меняется колесиком.">
-    <ink-print ascii src="prints/lily.webp" aria-hidden="true"></ink-print>
+    <ink-print ascii data-ink="aqua" src="prints/lily.webp" aria-hidden="true"></ink-print>
     <div id="fb-world"></div>
     <div id="fb-empty" hidden>Здесь можно собрать формулы из разборов.<br>Двойной щелчок или кнопка ƒx открывают чистую карточку.</div>
    </div>

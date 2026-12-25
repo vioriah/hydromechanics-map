@@ -84,9 +84,22 @@ function limit(o){
  }
  return o
 }
+// Keep the star strip in the unused end of the last wrapped legend line.
+const legend=$('shortcuts'),lastKey=legend.querySelector('button:last-of-type');
+function legendSpace(){
+ if(!legend.clientWidth)return;
+ const room=legend.clientWidth-lastKey.offsetLeft-lastKey.offsetWidth-22;
+ legend.style.setProperty('--row-space',Math.max(0,Math.min(185,room))+'px')
+}
+const legendObserver=new ResizeObserver(legendSpace);
+legendObserver.observe(legend);legendObserver.observe(lastKey);
+document.fonts.ready.then(legendSpace);
+const paperEdge=board.querySelector('.atlas-edge');
 function draw(){
  moveFrame=0;
  const {x,y,k}=camera;
+ // Only the part strictly left of the projected sheet may hold ink.
+ paperEdge.style.setProperty('--free-left',Math.max(0,Math.floor(width/2-x*k-12))+'px');
  world.setAttribute('transform','translate('+(width/2-x*k)+' '+(height/2-y*k)+') scale('+k+')');
  const w=$('window'),px=width/(2*k),py=height/(2*k),x1=Math.max(x-px,-2),y1=Math.max(y-py,-2);
  for(const [attr,val]of Object.entries({x:x1,y:y1,width:Math.min(x+px,W+2)-x1,height:Math.min(y+py,H+2)-y1}))w.setAttribute(attr,val);
