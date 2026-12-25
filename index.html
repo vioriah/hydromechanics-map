@@ -28,7 +28,7 @@
 <script src="lessons.js?v=lily1" defer></script>
 <script src="course.js?v=lily1" defer></script>
 <script src="figures.js?v=lily1" defer></script>
-<script src="guide.js?v=lily1" defer></script>
+<script src="guide.js?v=flow1" defer></script>
 <link rel="stylesheet" href="workbench.css?v=lily1">
 <script src="math-engine.js?v=lily1" defer></script>
 <script src="lily-plots.js?v=lily1" defer></script>
@@ -55,10 +55,29 @@
 <link rel="stylesheet" href="guide.css?v=lily1">
 <link rel="stylesheet" href="lily.css?v=lily1">
 <link rel="stylesheet" href="lily-map.css?v=lily1">
+<link rel="stylesheet" href="sequence.css?v=flow1">
+<link rel="stylesheet" href="lily-print.css?v=flow1">
+<script src="lily-print.js?v=flow1" defer></script>
 </head>
 <body class="atlas studying">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
+<g id="kitten">
+ <path fill="#9b668e" d="M2 1h4v1h2v1h1v1h6V3h1V2h2V1h4v8h1v6h-1v1h-1v1h-2v1h-3v1H8v-1H5v-1H3v-1H2v-1H1V9h1Z"/>
+ <path fill="#e5a7d6" d="M3 2h3v1h2v1h1v1h6V4h1V3h2V2h3v7h1v6h-2v1h-2v1h-3v1H9v-1H6v-1H4v-1H2V9h1Z"/>
+ <path fill="#ffd7eb" d="M3 2h2v1h2v2h3v1h4V5h3V3h2V2h2v7h1v4h-2v2h-3v1H7v-1H4v-2H2V9h1Z"/>
+ <path fill="#ee86b3" d="M4 4h1v1h1v1h1v1H4Zm16 0h-1v1h-1v1h-1v1h3ZM4 13h3v1H4Zm13 0h3v1h-3Z"/>
+ <path fill="#fff3f6" d="M7 7h3v1H7ZM5 8h2v1H5Z"/>
+</g>
+<g id="kitten-happy" fill="#452544">
+ <path d="M5 10h1V9h2v1h1v2H8v-1H6v1H5Zm10 0h1V9h2v1h1v2h-1v-1h-2v1h-1Zm-6 3h2v-1h2v1h2v1h-2v-1h-2v1H9Z"/>
+ <path fill="#ffcd60" d="M21 0h1v2h2v1h-2v2h-1V3h-2V2h2Z"/>
+</g>
+<g id="kitten-puzzled" fill="#452544">
+ <path d="M5 10h1V9h3v4H6v-1H5Zm10-1h3v1h1v2h-1v1h-3Zm-5 5h1v-1h2v1h1v1h-1v-1h-2v1h-1Z"/>
+ <path fill="#fff" d="M6 10h1v1H6Zm10 0h1v1h-1Z"/>
+ <path fill="#47c4d1" d="M20 8h1v2h1v3h-3v-3h1Z"/>
+</g>
 <symbol id="camera" viewBox="0 0 24 24"><path d="M3.8 6.5H7L9 3.6h6l2 2.9h3.2c1 0 1.8.8 1.8 1.8v10.2c0 1-.8 1.9-1.8 1.9H3.8c-1 0-1.8-.9-1.8-1.9V8.3c0-1 .8-1.8 1.8-1.8Z"/><circle cx="12" cy="13" r="4.2"/></symbol>
 <symbol id="stack" viewBox="0 0 24 24"><path d="M3 6.7 12 2l9 4.7-9 4.8L3 6.7Zm0 5.2 9 4.9 9-4.9M3 17l9 5 9-5"/></symbol>
 <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.1"/><path d="m16 16 5 5"/></symbol>

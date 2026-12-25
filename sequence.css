@@ -1,0 +1,137 @@
+/* Only mark actual content groups of three or more. Count steps separately
+   from the statement, answer and any adjacent navigation. */
+@media screen {
+  :where(
+    :is(#g-steps,.g-topics>div,.g-choices,#steps,.objects):has(> :nth-child(3)) > *,
+    .calculus:has(> .row:nth-last-of-type(3)) > .row,
+    #bk-steps:has(> .bk-step:nth-of-type(3)) > .bk-step,
+    :is(#bk-list,#bk-steps,#bk-similar):has(> :nth-child(3 of .bk-entry)) > .bk-entry,
+    #prompt > details:last-of-type:has(> p:nth-of-type(4)) > p:not(:last-of-type),
+    .hb-section tbody:has(> tr:nth-child(3)) > tr,
+    .control-form:has(> .control-card:nth-child(3)) > .control-card,
+    .numbered-task-list:has(> .practice-option:nth-child(3)) > .practice-option,
+    .practice-catalog-items:has(> li:nth-child(3)) > li,
+    :is(.method-block,.material-group) :is(ol,ul):has(> li:nth-child(3)) > li
+  ) {
+    &:nth-of-type(10n+1) { --seq:var(--cycle-1) }
+    &:nth-of-type(10n+2) { --seq:var(--cycle-2) }
+    &:nth-of-type(10n+3) { --seq:var(--cycle-3) }
+    &:nth-of-type(10n+4) { --seq:var(--cycle-4) }
+    &:nth-of-type(10n+5) { --seq:var(--cycle-5) }
+    &:nth-of-type(10n+6) { --seq:var(--cycle-6) }
+    &:nth-of-type(10n+7) { --seq:var(--cycle-7) }
+    &:nth-of-type(10n+8) { --seq:var(--cycle-8) }
+    &:nth-of-type(10n+9) { --seq:var(--cycle-9) }
+    &:nth-of-type(10n+10) { --seq:var(--cycle-10) }
+
+    &.bk-step > b {
+      box-sizing:border-box;
+      width:29px;
+      height:29px;
+      font:700 .8125rem/1 ui-monospace,Consolas,monospace;
+      color:var(--seq);
+      border:1px solid color-mix(in srgb,var(--seq) 48%,transparent);
+      background:color-mix(in srgb,var(--seq) 10%,var(--bg));
+    }
+    &.bk-entry .bk-meta {
+      color:color-mix(in srgb,var(--seq) 78%,var(--ink));
+      font-variant-numeric:tabular-nums;
+    }
+    &:is(p) > strong:first-child, & .hb-add svg { color:var(--seq) }
+    &::marker { color:var(--seq); font-weight:700 }
+
+    /* Leave the text, formulas and checked states untouched. */
+    &.control-card, &.practice-option, &.practice-catalog-entry > .practice-option {
+      border-inline-start:3px solid color-mix(in srgb,var(--seq) 72%,var(--line));
+    }
+  }
+}
+
+/* The chosen accent starts each series. Move the petal into its old slot
+   so that selecting another accent never produces duplicate numbers. */
+:root[data-lily] {
+  --coral:#ff9683;
+  --cycle-1:var(--accent); --cycle-2:var(--cyan); --cycle-3:var(--lilac);
+  --cycle-4:var(--gold); --cycle-5:var(--sage); --cycle-6:var(--coral);
+  --cycle-7:color-mix(in srgb,var(--cyan) 48%,var(--lilac));
+  --cycle-8:color-mix(in srgb,var(--pink) 55%,var(--lilac));
+  --cycle-9:color-mix(in srgb,var(--gold) 45%,var(--sage));
+  --cycle-10:color-mix(in srgb,var(--coral) 38%,var(--ink));
+  --digit-font:ui-monospace,"Liberation Mono",Consolas,monospace;
+}
+:root[data-lily=light] { --coral:#a63931 }
+:root[data-accent=lagoon] { --cycle-2:var(--pink) }
+:root[data-accent=iris] { --cycle-3:var(--pink) }
+:root[data-accent=saffron] { --cycle-4:var(--pink) }
+:root[data-accent=sage] { --cycle-5:var(--pink) }
+:root[data-accent=coral] { --cycle-6:var(--pink) }
+@media screen {
+  #g-steps:has(> :nth-child(3)) {
+    --index-size:29px;
+    & .g-step h4 > button { gap:12px }
+    & [data-stepno] > span:first-child {
+      width:var(--index-size); height:var(--index-size);
+      font:700 .8125rem/1 var(--digit-font); letter-spacing:-.025em;
+      background:color-mix(in srgb,var(--seq) 10%,var(--bg));
+      color:var(--seq);
+      border-color:color-mix(in srgb,var(--seq) 48%,transparent);
+    }
+    & .g-step:is(:hover,:focus-within,.is-open) [data-stepno] { color:var(--seq) }
+    & .g-step:is(:hover,:focus-within,.is-open) h4 .g-chevron { color:var(--seq) }
+    & .is-open [data-stepno] > span:first-child {
+      border-color:var(--seq);
+      background:var(--seq); color:var(--on-accent);
+    }
+    & .g-text > .g-eq {
+      background:color-mix(in srgb,var(--seq) 8%,var(--surface));
+    }
+    & button[data-advance] {
+      color:var(--seq); background:color-mix(in srgb,var(--seq) 9%,var(--surface));
+    }
+    & button[data-advance]:hover { background:color-mix(in srgb,var(--seq) 15%,var(--surface)) }
+  }
+
+  #syllabus button[data-unit][aria-current] span, .g-trail button, .g-deps b, #lesson .g-edge > span {
+    font-family:var(--digit-font); font-weight:700; letter-spacing:-.035em;
+    color:color-mix(in srgb,var(--seq) 88%,var(--ink));
+  }
+  #syllabus [data-unit] span { font-size:.825rem }
+  #syllabus [data-unit][aria-current=step] {
+    color:var(--ink); background:color-mix(in srgb,var(--seq) 11%,var(--surface));
+    box-shadow:inset 3px 0 var(--seq);
+  }
+  .g-trail button { background:color-mix(in srgb,var(--seq) 10%,var(--bg)) }
+  .g-trail button:hover { background:color-mix(in srgb,var(--seq) 17%,var(--bg)) }
+  #lesson .g-trail button[aria-current=step] { background:var(--seq);color:var(--on-accent) }
+  #lesson .g-deps b, #lesson .g-edge > span, #lesson .g-head .g-meta > span.g-lecture, #lesson .g-center > span { color:var(--seq) }
+  #lesson .g-choices button:not(.right,.wrong) b { color:var(--seq) }
+  #lesson .g-choices :is(.right,.wrong) b { color:inherit }
+  .g-topics > div:has(> :nth-child(3)) button:before, .calculus .row .tag:before {
+    content:"";display:inline-block;width:6px;height:6px;margin-right:8px;
+    vertical-align:.11em;background:var(--seq);border-radius:1px;
+  }
+  #lesson #steps button span { border-color:var(--seq) }
+  #lesson #steps :is(button.done,button[aria-current=step]) span {
+    background:var(--seq);
+    box-shadow:none;
+  }
+  #lesson #steps button[aria-current=step] span {box-shadow:0 0 0 4px color-mix(in srgb,var(--seq) 16%,transparent)}
+  #lesson #steps button[aria-current=step] { color:var(--seq) }
+  #lesson .objects:has(> :nth-child(3)) button svg { color:var(--seq) }
+  #lesson .objects:has(> :nth-child(3)) button[aria-pressed=true] {
+    --accent:var(--seq);--mist:color-mix(in srgb,var(--seq) 10%,var(--surface))
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .g-step [data-stepno] .g-chevron {transition:transform .19s ease,color .19s}
+  .g-step [data-stepno] > span {transition:color .16s,background .16s,border-color .16s}
+  .g-step.is-open > .g-text {animation:step-in .24s ease-out}
+  .g-step.is-open [data-stepno] > span {animation:step-wave .56s ease-out}
+}
+@keyframes step-in {
+  from {opacity:.58;transform:translateY(-4px)}
+}
+@keyframes step-wave {
+  from {box-shadow:0 0 0 0 color-mix(in srgb,var(--seq) 40%,transparent)}
+  to {box-shadow:0 0 0 8px transparent}
+}

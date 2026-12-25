@@ -1,0 +1,58 @@
+/* Leave the reading edge clear. Echo the grain of the photograph with
+   letterpress marks and a pair of fine, non-interactive flow paths. */
+lily-print, lily-print canvas, lily-print svg {
+  pointer-events:none; position:absolute; inset:0; display:block; width:100%; height:100%;
+}
+lily-print {
+  mask-image:linear-gradient(90deg,transparent 24%,#000 37%,#000 94%,transparent),
+             linear-gradient(0deg,transparent,#000 17%);
+  mask-composite:intersect;
+}
+lily-print canvas {transform:translate(-3%,1.25%);opacity:.91}
+lily-print svg {fill:none;stroke:#fff5e6;stroke-width:.85;stroke-linecap:round}
+lily-print path {opacity:.54}
+lily-print .lily-particle {
+  opacity:.95;stroke-width:4.5;stroke-dasharray:.03 101;stroke-dashoffset:var(--stop)
+}
+#lesson .g-head .lily-art:focus-visible{outline:2px solid var(--accent)}
+@container explain (max-width:739px) {
+  lily-print {mask-image:linear-gradient(90deg,transparent 10%,#000 41%),linear-gradient(0deg,transparent 2%,#000 40%)}
+  lily-print svg {display:none}
+  lily-print canvas {opacity:.87}
+}
+@media (min-width:1570px){
+  lily-print{mask-image:linear-gradient(90deg,transparent 24%,#000 37%,#000 73%,transparent),linear-gradient(0deg,transparent,#000 20%)}
+}
+@media (prefers-reduced-motion:no-preference){
+  lily-print canvas { animation:lily-imprint 1.1s cubic-bezier(.16,.69,.28,1) both }
+  lily-print .lily-particle { animation:lily-drift 1.85s cubic-bezier(.22,.7,.32,1) both }
+  .lily-art img {animation:lily-focus .9s cubic-bezier(.25,.64,.25,1) both}
+  @media (hover:hover) {
+    lily-print {transition:transform .65s cubic-bezier(.21,.75,.24,1)}
+    .lily-art:hover lily-print {transform:translateX(2.5%)}
+  }
+}
+@keyframes lily-imprint {
+  from {opacity:.08;transform:translate(-11%,2%)}
+  58% {opacity:1}
+}
+@keyframes lily-focus {
+  from {filter:blur(4px);transform:translateX(2.8%) scale(1.055)}
+  to {filter:none;transform:none}
+}
+@keyframes lily-drift {
+  from {stroke-dashoffset:-10;opacity:0}
+  24% {opacity:.98}
+  to {stroke-dashoffset:var(--stop)}
+}
+
+/* A single tiny expression accompanies the written answer. */
+#g-feedback .quiz-cat {
+  float:right;width:36px;height:30px;margin:0 0 5px 12px;
+  shape-rendering:crispEdges;pointer-events:none;
+}
+#g-feedback:not(:empty) {display:flow-root}
+@media (prefers-reduced-motion:no-preference) {
+  #g-feedback.right .quiz-cat {animation:kitten-hop .36s steps(5,end)}
+}
+@keyframes kitten-hop { 50% {transform:translateY(-4px)} }

@@ -5,6 +5,8 @@ const byN=n=>units.find(u=>u.n===n), lecture=n=>Hydro.lectures.find(l=>l.number.
 const group={3:'Кинематика',10:'Масса и вихри',14:'Силы и движение',22:'Энергия и тепло',26:'Итог'};
 const label=n=>n===26?'Сквозная задача':Hydro.lectureName(lecture(n));
 const num=n=>n===26?'Итог':lecture(n).number;
+// The same lecture keeps its colour in all navigation lists, including filtered prerequisites.
+const unitTone=n=>' style="--seq:var(--cycle-'+(1+units.findIndex(u=>u.n===n)%10)+')"';
 const math=s=>katex.renderToString(s,{displayMode:true,strict:'ignore',throwOnError:true});
 const r=Hydro.rich, icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const caret='<svg class="g-chevron" viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -22,7 +24,7 @@ function syllabus(){
    buttons+='<div class="g-group">'+group[n]+'</div>';
    select+=(select?'</optgroup>':'')+'<optgroup label="'+group[n]+'">';
   }
-  buttons+='<button data-unit="'+n+'"><span>'+num(n)+'</span>'+u.short+'<i></i></button>';
+  buttons+='<button data-unit="'+n+'"'+unitTone(n)+'><span>'+num(n)+'</span>'+u.short+'<i></i></button>';
   select+='<option value="'+n+'">'+num(n)+' · '+u.short+'</option>';
  }
  rail.innerHTML=buttons;menu.innerHTML=select+'</optgroup>';
@@ -74,13 +76,13 @@ function details(n,j){
 }
 function step(u,s,j){
  const n=s.n||u.n,t=Hydro.topics[s.key],p=s.p||t.page-lecture(n).page+1;
- return '<section class="g-step" id="g-s'+j+'"><h4><button data-stepno="'+j+'" aria-controls="g-text'+j+'"><span>'+j+'</span>'+r(s.name)+caret+'</button></h4>'+
+ return '<section class="g-step" id="g-s'+j+'"><h4><button data-stepno="'+j+'" aria-controls="g-text'+j+'"><span>'+String(j).padStart(2,'0')+'</span>'+r(s.name)+caret+'</button></h4>'+
  '<div id="g-text'+j+'" class="g-text"><p>'+r(s.why)+'</p><div class="g-eq">'+math(s.eq)+'</div><p>'+r(s.meaning)+'</p>'+memory(u.n,j)+details(u.n,j)+
  '<div class="g-actions">'+anchor(n,p)+data('topic',s.key,icon('map')+'На карте','g-source')+
  data('advance',j+1,j<u.steps.length?'Дальше':'К выводу','g-link')+'</div></div></section>';
 }
 function diagram(u){
- const deps=incoming(u.n).map(([n,,why])=>'<button data-read="'+n+'" title="'+why+'"><b>'+num(n)+'</b> '+byN(n).short+'</button>').join('');
+ const deps=incoming(u.n).map(([n,,why])=>'<button data-read="'+n+'" title="'+why+'"'+unitTone(n)+'><b>'+num(n)+'</b> '+byN(n).short+'</button>').join('');
  return '<aside class="g-model"><div class="g-illustration"><div class="g-visual"><svg class="drawing" id="g-art" viewBox="0 0 460 294" role="img" aria-label="'+u.short+'"></svg></div>'+
  '<div class="g-control"><div class="readout"><label for="g-input" id="g-name"></label><output for="g-input" id="g-value"></output></div><input type="range" min="0" max="100" id="g-input" value="'+position[u.n]+'"><div class="limits"><button data-set="0" id="g-min"></button><button data-set="100" id="g-max"></button></div></div>'+
  '<div class="g-caption">'+r(u.demo)+'</div></div>'+
@@ -110,7 +112,7 @@ function answer(i){
   b.setAttribute('aria-pressed',selected);
  }
  const msg=$('g-feedback');msg.className=correct?'right':'wrong';
- msg.innerHTML=i===null?'':'<strong>'+(correct?'Верно. ':'Проверьте ход мысли. ')+'</strong>'+r(q.explain)+(correct?'':' Попробуйте ещё раз.');
+ msg.innerHTML=i===null?'':'<svg class="quiz-cat" viewBox="0 0 24 20" aria-hidden="true"><use href="#kitten"/><use href="#'+(correct?'kitten-happy':'kitten-puzzled')+'"/></svg><strong>'+(correct?'Верно. ':'Проверьте ход мысли. ')+'</strong>'+r(q.explain)+(correct?'':' Попробуйте ещё раз.');
 }
 function topics(u){
  const list=Object.entries(Hydro.topics).filter(([id,t])=>u.n===26?u.steps.some(s=>s.key===id):t.lecture===num(u.n));
@@ -122,9 +124,9 @@ function footer(u){
  '<div class="g-paging">'+(prev?data('read',prev.n,'Назад · '+label(prev.n),'g-link'):'')+
  (next?data('read',next.n,label(next.n)+' · '+next.short,'g-primary'):data('problem','T14.23','Решить задачу 14.23','g-primary'))+'</div></div>';
 }
-const flower='<button type="button" class="lily-art" data-lily-open aria-label="Оформление и фотография «Неоновая лилия»" title="Неоновая лилия · Настроить оформление"><img src="neon-lily.webp" alt="Розовая лилия с бирюзовыми листьями" fetchpriority="high"></button>';
+const flower='<button type="button" class="lily-art" data-lily-open aria-label="Оформление и фотография «Неоновая лилия»" title="Неоновая лилия · Настроить оформление"><img src="neon-lily.webp" alt="Розовая лилия с бирюзовыми листьями" fetchpriority="high"><lily-print aria-hidden="true"></lily-print></button>';
 function reading(u){
- body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+
+ body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span class="g-lecture"'+unitTone(u.n)+'>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+
  '<div class="g-main">'+diagram(u)+'<div class="g-reason"><div class="g-intro"><h3>Ход рассуждения</h3>'+data('expand',1,'Развернуть всё','g-link')+'</div>'+
  '<div id="g-steps">'+u.steps.map((s,i)=>step(u,s,i+1)).join('')+'</div>'+
  '<div class="g-take" id="g-take"><strong>Главный вывод</strong><p>'+r(u.take)+'</p></div>'+topics(u)+quiz(u)+'</div></div>'+footer(u);
@@ -169,14 +171,14 @@ const core={
 };
 function links(u){
  const condition={3:'Движение вдоль одной оси',6:'Простой сдвиг',19:'Несжимаемая жидкость',21:'Условие прилипания',22:'Простой сдвиг',25:'Несжимаемая жидкость'};
- const n=u.n,trail=units.map(v=>'<button data-links="'+v.n+'" title="'+v.short+'" aria-current="'+(v.n===n?'step':'false')+'">'+num(v.n)+'</button>').join('');
- const edge=(id,why)=>data('links',id,'<span>'+label(id)+'</span><strong>'+byN(id).short+'</strong><p>'+r(why)+'</p>','g-edge');
+ const n=u.n,trail=units.map(v=>'<button data-links="'+v.n+'" title="'+v.short+'"'+unitTone(v.n)+' aria-current="'+(v.n===n?'step':'false')+'">'+num(v.n)+'</button>').join('');
+ const edge=(id,why)=>data('links',id,'<span'+unitTone(id)+'>'+label(id)+'</span><strong>'+byN(id).short+'</strong><p>'+r(why)+'</p>','g-edge');
  const left=incoming(n).map(([a,,why])=>edge(a,why)).join('')||'<div class="g-origin"><strong>Наблюдение</strong><p>Отметим частицу воды. В разное время она занимает разные положения. Сравнивая координаты и время, получаем скорость.</p></div>';
  const right=outgoing(n).map(([,b,why])=>edge(b,why)).join('')||'<div class="g-origin"><strong>Следующий опыт</strong><p>'+r(u.bridge)+'</p>'+data('problem','T14.23','К задаче 14.23','g-link')+'</div>';
  body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span>Связи лекций</span></div><h2>'+u.short+'</h2><p>Выберите связанную тему, чтобы увидеть, на чём она основана и где понадобится дальше.</p></header>'+
  '<div class="g-trail" aria-label="Цепочка лекций">'+trail+'</div>'+
  '<div class="g-network"><section><h3>Что уже знаем</h3>'+left+'</section>'+
- '<section><h3>Что выводим</h3><div class="g-center"><span>'+label(n)+'</span><strong>'+r(u.title)+'</strong><div class="g-eq">'+(condition[n]?'<small>'+condition[n]+'</small>':'')+math(core[n])+'</div><p>'+r(u.take)+'</p>'+data('read',n,'Разобрать по шагам','g-primary')+'</div></section>'+
+ '<section><h3>Что выводим</h3><div class="g-center"><span'+unitTone(n)+'>'+label(n)+'</span><strong>'+r(u.title)+'</strong><div class="g-eq">'+(condition[n]?'<small>'+condition[n]+'</small>':'')+math(core[n])+'</div><p>'+r(u.take)+'</p>'+data('read',n,'Разобрать по шагам','g-primary')+'</div></section>'+
  '<section><h3>Где применяем</h3>'+right+'</section></div>'+footer(u);
  const active=body.querySelector('.g-trail [aria-current=step]');
  active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.clientWidth/2;
