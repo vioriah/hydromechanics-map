@@ -67,6 +67,9 @@
 <script src="board-math.js?v=board1" defer></script>
 <script src="formula-board.js?v=cards1" defer></script>
 <link rel="stylesheet" href="solution-transfer.css?v=cards1">
+<link rel="stylesheet" href="font-kit/fonts.css?v=bloom1">
+<link rel="stylesheet" href="bloom.css?v=bloom1">
+<script src="bloom.js?v=bloom1"></script>
 </head>
 <body class="atlas studying">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -119,7 +122,7 @@
 <symbol id="expand" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><rect x="6" y="8" width="7" height="5" rx=".5"/></symbol>
 </defs></svg>
 <header class="bar">
-<button id="brand" title="К началу курса"><img src="atlas-logo.svg?v=lily" alt="" width="44" height="44"><span>Нейрокарта</span></button>
+<button id="brand" aria-label="Главная · Нейрокарта" title="На главную"><img src="atlas-logo.svg?v=lily" alt="" width="44" height="44"><span>Нейрокарта</span></button>
 <h1>Гидромеханика</h1>
 <nav class="modes" aria-label="Режим просмотра">
  <button id="study-mode" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="7" r="2.5"/><path d="M8 17h8a2.5 2.5 0 0 0 0-5H8a2.5 2.5 0 0 1 0-5h8"/></svg>Суть курса</button>
@@ -138,6 +141,7 @@
 <button data-handbook class="reference" aria-expanded="false" aria-label="Справочник"><svg class="ico"><use href="#book"/></svg><span>Справочник</span></button>
 <div id="extras"><button id="extras-btn" aria-expanded="false" aria-label="Конспект и другие материалы" class="square" title="Материалы"><svg class="ico"><use href="#more"/></svg></button>
 <div id="extras-list" class="float" hidden>
+<a href="#home" id="bl-home-link"><svg class="ico"><use href="#home"/></svg>Главная</a>
 <a href="formulas.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Лекции по гидромеханике <small>PDF</small></a>
 <details id="lecture-pick"><summary>Выбрать лекцию</summary><div id="lecture-menu"></div></details>
 <a href="atlas.pdf?v=25" target="_blank" rel="noopener"><svg class="ico"><use href="#map"/></svg>Лист А0 <small>PDF</small></a>
@@ -387,5 +391,38 @@
 <dialog id="compare-methods" aria-labelledby="compare-title">
  <div class="dialog-head"><h2 id="compare-title">Сравнение способов</h2><button class="square" aria-label="Закрыть сравнение" id="compare-close"><svg class="ico"><use href="#close"/></svg></button></div>
  <div class="dialog-body"></div>
+</dialog>
+<dialog id="bl-home" aria-labelledby="bl-heading">
+  <div class="bl-page">
+    <div class="bl-photo" aria-hidden="true">
+      <img src="neon-lily.webp" alt="" fetchpriority="high">
+      <lily-print></lily-print>
+    </div>
+    <div class="bl-orbits" aria-hidden="true"><i></i><i></i><i></i><b>✦</b><b>✧</b><b>✦</b></div>
+    <div class="bl-top">
+      <div class="bl-brand"><img src="atlas-logo.svg?v=lily" width="44" height="44" alt="">Нейрокарта</div>
+      <div class="bl-tools">
+        <button data-type-open type="button" aria-label="Шрифты" aria-haspopup="dialog"><b aria-hidden="true">Aa</b><span>Шрифты</span></button>
+        <button data-lily-open type="button" aria-label="Оформление" aria-haspopup="dialog"></button>
+        <button data-bl-night type="button" aria-label="Сменить тему"></button>
+      </div>
+    </div>
+    <div class="bl-lead">
+      <div class="bl-chapter"><i aria-hidden="true">✳</i><span>Интерактивный курс</span></div>
+      <h1 autofocus tabindex="-1" id="bl-heading">Гидромеханика</h1>
+      <p id="bl-question"></p>
+      <div class="bl-begin">
+        <a href="#lecture-3" id="bl-go"><svg class="ico" aria-hidden="true"><use href="#book"/></svg><span>Начать курс</span></a>
+        <div class="bl-progress"><span id="bl-count"></span><div aria-hidden="true" id="bl-track"></div></div>
+      </div>
+    </div>
+    <nav class="bl-deck" aria-label="Разделы курса"></nav>
+    <div class="bl-foot">
+      <a href="notebook.html?v=bloom1"><svg class="ico"><use href="#folder"/></svg>Личные материалы</a>
+      <a href="control.html?v=bloom1"><svg class="ico"><use href="#stack"/></svg>Контроль знаний</a>
+      <a href="formulas.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Лекции PDF</a>
+      <time></time>
+    </div>
+  </div>
 </dialog>
 </body></html>
