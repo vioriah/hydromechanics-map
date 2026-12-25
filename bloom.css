@@ -213,3 +213,143 @@ html[data-lily] .bar .query,.bar .reference{border-radius:9px}
 :root[data-lily=light] :is(.bl-photo,.lily-art,.ly-picture) .bl-raster{filter:brightness(.65) saturate(1.55)}
 
 @media(max-width:530px){#lesson .g-head h2{max-width:70%}#lesson .g-head .lily-art{width:36%}#lesson .g-head .g-source{background:var(--bg);padding-right:5px;border-radius:0 6px 6px 0}}
+
+/* Paper edges. The same cuts apply to the atlas, notebook and problem pages.
+   Explicit surface lists leave diagrams, handles, colour dots and orbits alone. */
+:root[data-lily] {
+  --corner-panel: 4px;
+  --corner-control: 2px;
+}
+:where(
+  .float, #choice, #route-bar, #mini, .g-illustration, .vector-plate, .g-eq,
+  #g-feedback:not(:empty), #bk-drawing, #bk-preview, #bk-upload, .bk-plate,
+  #bench-nav, #visual canvas, #tools .expr, .fb-bar, .fb-card, .fb-ghost, .fb-derived,
+  #fb-plot, #fb-status:not(:empty), #cut-top, #cut-zoom, #graph-modes, #graph-zoom,
+  #readout, #conditions, #methods-grid section, .lab-toggle, .hb-section table,
+  dialog:not(#bl-home,.solver), .st-ghost, .st-picker label, #lily-settings .ly-modes,
+  .network, .surface, .test-question, .course-toc, .material-group, .connection-card,
+  .reading-figure, .reading-figure img, .practice-work details, .relation-study,
+  .formula-preview, .editor-exercise, .reading-definition, .method-block,
+  .method-examples article, .exercise, .solver-statement, #solver-worksheet
+) { border-radius:var(--corner-panel) !important }
+:where(
+  .square, .small, .bar .reference, .bar .modes, .bar .modes button, .query, .query kbd,
+  .result, #scale, #route-bar nav button, #syllabus-toggle, #syllabus button, #steps button,
+  .g-choices button, .g-choices b, .g-trail button, .course-foot button, .together button, .experiments button,
+  #bank-home, #bank .bk-primary, #bank .bk-secondary, #return-solution, #bk-sources small,
+  .bk-search, #bank textarea, #bank input:not(#bk-find), #bank select, #bk-symbols button,
+  #bk-pages button, #bk-views button, .bk-entry .bk-kind, #workbench button:not(#animate-cut),
+  #workbench select, .filter-line > *, .math-lines code, .expr textarea, #fb-input, #fb-save,
+  #workbench input[type=number], #density, #practice-form input, #solve-status, #methods-grid button,
+  .hb-panel button, .ly-tools button, #lily-settings button, .ly-picture span:not(.bl-raster),
+  .st-launch, .st-picker button, .st-direct, .control-switch a, .filter, .example, .example-icon,
+  .primary, .secondary, .icon-btn, .panel-toggle, .panel-close, .layout-toggle, .levels, .levels button,
+  .concept-type, .formula, .signal, .relation, .rule, .exercise-close, .exercise-send,
+  .map-link-controls input, .reading-formula, .reading-flow li, .reading-tag, .reading-sources li,
+  .map-task-link, .equation-label, .definition-label, .practice-option, .practice-field textarea,
+  .search-field, .danger, .math-summary, .map-summary, .author-notice, .source-entry .lesson-note,
+  .edge-form input:not([type=checkbox]), .edge-form textarea, .study-graph-fields select,
+  body:not(.atlas) select, .node:not(.group) .node-label
+) { border-radius:var(--corner-control) !important }
+#lesson .objects, #lily-settings .ly-picture {border-radius:4px 4px 0 0}
+#lesson .plate, #lily-settings .ly-colors {border-radius:0 0 4px 4px}
+.reading-quote, .collection-note {border-radius:0 2px 2px 0}
+#scene .vertex > rect {rx:5px;ry:5px}
+#scene .vertex > rect.rim {rx:10px;ry:10px}
+@media (max-width:530px) {
+  #lesson .g-head .g-source {border-radius:0 2px 2px 0}
+}
+
+/* An open margin in place of a tinted box. Transparent borders keep the
+   original measures, scroll positions and targets unchanged. */
+@media screen {
+  #lesson .g-take, #bank .bk-answer, #lesson .g-network .g-center {
+    background:transparent;
+    border-color:transparent;
+    border-radius:0;
+    box-shadow:inset 2px 0 var(--accent);
+  }
+  #lesson .g-choices button:not(.right,.wrong) b {background:transparent}
+  #bank :is(#bk-list,#bk-similar,#bk-steps) .bk-entry {border-color:transparent}
+
+  /* Plain links and unmarked choices. Current tabs, submitted answers,
+     form inputs, citations over photographs and draggable cards stay separate. */
+  :root[data-lily] :is(
+    #lesson .g-topics>div button, #lesson .g-deps>button, #lesson .g-primary,
+    #lesson .g-link, #lesson .g-trail button:not([aria-current=step]),
+    #lesson .g-choices button:not(.right,.wrong), #lesson .g-actions .g-source,
+    #bank #bk-examples button, #bank .bk-tools button, #bank .bk-entry .bk-row-link,
+    #hb-panel .hb-nav button:not([aria-pressed=true]),
+    #workbench .topic-links button, #workbench #presets button, #workbench .fb-card .fb-return,
+    #extras-list>a, #lecture-menu>div>:is(a,button), .reading-tags :is(a,button).reading-tag,
+    .control-docs a, .course-toc button.quiet, .lesson-note button.quiet
+  ):not(:disabled,[aria-current=page],[aria-pressed=true]) {
+    background:transparent !important;
+    border-color:transparent !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+  }
+  #lesson .g-primary {color:var(--accent)}
+  #lesson .g-primary:hover {filter:none}
+  #bank .bk-tools button:is(.bk-primary,.bk-secondary) {color:var(--accent)}
+  #workbench .fb-card .fb-return {--reverse-tone:var(--card)}
+  #lesson .g-memory>summary {--reverse-tone:var(--cyan)}
+  #lesson .g-text:has(>details:nth-of-type(3)) .g-memory>summary {--reverse-tone:var(--seq,var(--cyan))}
+  #lesson .g-primary, #lesson .g-under .g-link {--reverse-tone:var(--accent)}
+  #bl-home .bl-contents a {
+    --reverse-tone:var(--tone);
+    padding-inline:.45em;
+    margin-inline:-.45em;
+  }
+  #extras-list > a, #lecture-pick > summary, #lecture-menu > div > :is(a,button) {
+    --reverse-tone:var(--entry-tone,var(--accent))
+  }
+
+  /* Exchange ink and paper, using the existing colour of each entry.
+     Focus and a touch press get the same treatment as pointer hover. */
+  :root[data-lily] :is(
+    #lesson .g-topics>div button, #lesson .g-deps>button, #lesson .g-primary,
+    #lesson .g-link, #lesson .g-trail button:not([aria-current=step]),
+    #lesson .g-choices button:not(.right,.wrong), #lesson .g-actions .g-source,
+    #lesson .g-memory>summary, #lesson .g-topics>summary, #syllabus button[data-unit],
+    #bank #bk-examples button, #bank .bk-tools button, #bank .bk-entry .bk-row-link,
+    #hb-panel .hb-nav button:not([aria-pressed=true]),
+    #workbench .topic-links button, #workbench #presets button, #workbench .fb-card .fb-return,
+    #extras-list>a, #lecture-pick>summary, #lecture-menu>div>:is(a,button),
+    .reading-tags :is(a,button).reading-tag, .control-docs a, .course-toc button.quiet,
+    .lesson-note button.quiet, #bl-home .bl-contents a
+  ):not(:disabled,[aria-current=page],[aria-pressed=true]) {
+    --reverse-fill:var(--reverse-tone,var(--seq,var(--accent)));
+    /* Ink and paper must change together on exit as well as entry. */
+    transition:none;
+    &:is(:focus-visible,:active) {
+      --link-fill:var(--reverse-fill);
+      --link-text:var(--bg);
+    }
+    @media (hover:hover) {
+      &:hover {
+        --link-fill:var(--reverse-fill);
+        --link-text:var(--bg);
+      }
+    }
+    &:is(:hover,:focus-visible,:active) {
+      background-color:var(--link-fill,transparent) !important;
+      color:var(--link-text,var(--reverse-fill)) !important;
+      text-decoration:none;
+      text-shadow:none;
+      & :is(svg, .ico, strong, small, i, b, .bk-kind, .fb-return span, .bk-meta) {
+        color:inherit !important;
+        text-decoration:none;
+      }
+      & :is(.bk-kind, .bk-row-link strong, .fb-return span) {
+        border-color:currentColor !important;
+        background:transparent !important;
+      }
+      &:is(#syllabus button) span, &:is(#lecture-menu a) b { background:currentColor;box-shadow:none }
+    }
+    &:focus-visible {outline:2px solid var(--reverse-fill);outline-offset:2px}
+  }
+  #bl-home .bl-contents a:is(:hover,:focus-visible,:active)::after {
+    background:linear-gradient(90deg,currentColor,transparent);
+  }
+}
