@@ -529,14 +529,14 @@ function numeric(obj,rows,mode,extent,params){
   cache.set(t,bands);return bands
  }
  const outer=scan(t=>hasLength(slice(t)),tMin,tMax,72,19);
- if(!outer.length)return {parts:[],slice,line,clipped,approximate:true,warning:'В окне не найдено сечений положительной площади. Проверьте неравенства и предел осей.'};
+ if(!outer.length)return {parts:[],slice,line,clipped,approximate:true,warning:'В этом окне нет сечений положительной площади. Можно расширить пределы осей или уточнить неравенства.'};
  const [a,b,c]=sph?['\\varphi','\\theta','\\rho']:cyl?['\\varphi','r','z']:[...mode];
  const manyMiddle=[...cache.values()].some(s=>s.length>1);
  const last={lo:(t,s)=>line(t,s)[0]?.[0]??NaN,hi:(t,s)=>line(t,s)[0]?.[1]??NaN,loTex:c+(split?'_{j,-}(':'_{-}(')+a+','+b+')',hiTex:c+(split?'_{j,+}(':'_{+}(')+a+','+b+')'};
  const middle={lo:t=>slice(t)[0]?.[0]??NaN,hi:t=>slice(t)[0]?.[1]??NaN,loTex:b+(manyMiddle?'_{i,-}(':'_{-}(')+a+')',hiTex:b+(manyMiddle?'_{i,+}(':'_{+}(')+a+')',inner:[last]};
  const parts=outer.map(([l,h])=>part(l,h,[middle]));
  const notes=['Пределы найдены численно по сечениям. Узкие участки могут быть пропущены.'];
- if(clipped)notes.unshift('Тело выходит за предел осей. Увеличьте окно или добавьте ограничения.');
+ if(clipped)notes.unshift('Часть тела за краем окна. Можно расширить пределы осей или добавить ограничение.');
  if(split||manyMiddle)notes.push('Для нескольких отрезков учитывается сумма по всем частям сечения.');
  return {parts,approximate:true,clipped,slice,line,warning:notes.join(' '),split:split||manyMiddle}
 }
@@ -672,10 +672,10 @@ function exactResult(solution,source,params,v,error){
 function integrate(solution,{source='1',params={},mode=solution.mode}={}){
  if(!solution.parts.length||solution.clipped)throw new Error(solution.warning||'Не удалось получить замкнутое тело.');
  const state={...LabMath.parameters,...models.get(solution)?.params,...params};
- if(mode!==solution.mode)throw new Error('Сначала перестройте пределы в выбранной системе координат.');
+ if(mode!==solution.mode)throw new Error('В новых координатах нужны другие пределы интегрирования.');
  const f=LabMath.compile('0=('+source+')');
  const bands=(p,t)=>solution.approximate?solution.slice(t):p.bands.map(b=>[b.lo(t),b.hi(t)]);
- if(f.type!=='equation'||f.hasLimits)throw new Error('Введите функцию трёх переменных.');
+ if(f.type!=='equation'||f.hasLimits)throw new Error('Здесь нужна функция трёх переменных.');
  function value(t,s,u){
   [state.x,state.y,state.z]=cart(mode,t,s,u);
   const v=-f.distance(state)*(mode==='cyl'?s:mode==='sph'?u*u*Math.sin(s):1);
@@ -753,7 +753,7 @@ function integrate(solution,{source='1',params={},mode=solution.mode}={}){
  }
  try{const cert=exactResult(solution,source,params,v,error);if(cert)return cert}catch{}
  const steps=['При фиксированных двух внешних переменных суммируем вклады всех отрезков внутри тела.','Интегрируем полученную величину по сечению и затем по внешней переменной.'];
- const warning=error>1e-4*Math.max(1,abs(v))?'Уточнение сетки заметно меняет результат. Проверьте границы и возможные особенности функции.':solution.approximate?'Оценка зависит от численного поиска границ.':undefined;
+ const warning=error>1e-4*Math.max(1,abs(v))?'На более мелкой сетке результат заметно меняется. Причина может быть в границах области или в особенностях функции.':solution.approximate?'Оценка зависит от численного поиска границ.':undefined;
  return {value:v,error,steps,warning}
 }
 // For bounded linear systems the same half-spaces give an exact outline.

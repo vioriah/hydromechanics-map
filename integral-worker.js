@@ -1,6 +1,6 @@
 // Keep repeated quadrature off the main thread while the user moves a slice.
 self.window=self;
-importScripts('math-engine.js','plane-sections.js','solid-sections.js','quadrature.js');
+importScripts('math-engine.js?v=notes1','plane-sections.js?v=notes1','solid-sections.js?v=notes1','quadrature.js?v=notes1');
 self.onmessage=({data})=>{
  const {is3,config,density}=data;
  try{

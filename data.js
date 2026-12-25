@@ -26,7 +26,7 @@ function validLink(url) {
 }
 function validatePaper(raw) {
   const model=blankPaper(), ids=new Set();
-  function check(value){if(!value) throw new Error('Проверьте формат файла карты и связи между записями.');}
+  function check(value){if(!value) throw new Error('Формат карты или связи между записями не совпадают с ожидаемыми.');}
   check(raw?.version===1);
   for(const [kind,keys] of Object.entries(fieldsByKind)){
     check(Array.isArray(raw[kind]));

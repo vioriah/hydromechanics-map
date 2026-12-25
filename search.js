@@ -6,7 +6,7 @@ const searchKindLabels = new Map(Object.entries({
   theorem:'Теорема', proof:'Доказательство', formula:'Формула', fragment:'Фрагмент карточки',
   relation:'Связь', task:'Задача', solution:'Решение задачи', step:'Шаг решения',
   method:'Метод', course:'Курс', lecture:'Занятие', route:'Маршрут', chapter:'Глава',
-  assessment:'Контроль знаний', source:'Источник', experiment:'Опыт'
+  assessment:'Самопроверка', source:'Источник', experiment:'Опыт'
 }));
 let renderSearch;
 
@@ -141,7 +141,7 @@ function setUpSearch() {
     suggestions.hidden = true;
 
     if (!query && reset.hidden) {
-      status.textContent = entries.length ? 'Введите запрос или выберите фильтр.' : 'Карта пока пуста. Добавьте понятие или учебный материал.';
+      status.textContent = entries.length ? 'Искать можно по названию или по типу записи.' : 'На карте пока нет записей.';
     } else if (matches.length) {
       status.textContent = matches.length + ' ' + plural(matches.length, ['результат','результата','результатов']);
     } else {
@@ -157,7 +157,7 @@ function setUpSearch() {
         });
         suggestions.append(hint);
       } else if (reset.hidden) {
-        suggestions.textContent = 'Попробуйте более короткий запрос или название понятия.';
+        suggestions.textContent = 'Иногда достаточно одного слова из названия.';
       }
       suggestions.hidden = !suggestions.textContent;
     }

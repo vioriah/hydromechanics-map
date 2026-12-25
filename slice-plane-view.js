@@ -62,11 +62,11 @@ window.PlaneDrawing=(canvas,onPick)=>{
    if(r<0||!(Number.isFinite(r+lo+hi)))return;
    g.beginPath();g.setLineDash(d);g.arc(X,Y,r*scale,-lo,-hi,true);g.lineWidth=w;g.strokeStyle=col;g.stroke();g.setLineDash([])
   }
-  const text=(s,x,y,col=theme.ticks,font='13px Inter, sans-serif',align='center')=>{
+  const text=(s,x,y,col=theme.ticks,font='13px Golos Text, sans-serif',align='center')=>{
    g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;g.fillText(s,x,y)
   };
   function tag(str,x,y,col,white=false){
-   const font='600 '+(compact?12:14)+'px Inter, sans-serif';g.font=font;
+   const font='600 '+(compact?12:14)+'px Golos Text, sans-serif';g.font=font;
    const w=g.measureText(str).width+15,h=compact?21:25;
    x=clamp(x,5+w/2,W-w/2-5);y=clamp(y,5+h/2,H-h/2-5);
    g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,6);g.fillStyle=white?paper+'f5':col;g.fill();
@@ -80,7 +80,7 @@ window.PlaneDrawing=(canvas,onPick)=>{
   const unit=(compact?38:57)/scale,magnitude=10**Math.floor(Math.log10(unit)),step=[1,2,2.5,5,10].map(n=>n*magnitude).find(n=>n>=unit)||magnitude*10;
   const xl=Math.ceil(-X/(scale*step)),xh=Math.floor((W-X)/(scale*step)),yl=Math.ceil((Y-H)/(scale*step)),yh=Math.floor(Y/(scale*step));
   const outer=Math.max(...[[0,0],[0,H],[W,H],[W,0]].map(([x,y])=>Math.hypot(x-X,y-Y)))/scale;
-  const numfont=(compact?'11':'13')+'px Inter, sans-serif';
+  const numfont=(compact?'11':'13')+'px Golos Text, sans-serif';
   if(grid){
    if(round){
     for(let i=1;i<=Math.min(200,outer/step);i++)arc(i*step,0,tau,pale,1);

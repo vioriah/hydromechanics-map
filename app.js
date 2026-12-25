@@ -1367,8 +1367,8 @@ setUpAuthoring();
 if (nodes.length) {
   viewport.dataset.detail = detail;
   selectConcept(selected);
-  $('status').textContent = nodes.length === 1 ? 'Добавьте ещё одно понятие, чтобы создать связь.' :
-    edges.length ? 'Нажмите на узел или линию, чтобы изучить карту.' : 'Выберите два понятия в редакторе связей.';
+  $('status').textContent = nodes.length === 1 ? 'Для связи нужно ещё одно понятие.' :
+    edges.length ? 'Узел открывает заметку, линия — связь между понятиями.' : 'В редакторе можно связать два понятия.';
 }
 new ResizeObserver(resizeGraph).observe(viewport);
 resizeGraph();

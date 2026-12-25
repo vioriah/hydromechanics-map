@@ -117,7 +117,7 @@ function practiceSourceDisclosure(draft, entries, task = null) {
 }
 
 function practiceGoal(draft) {
-  return practiceField(draft, 'goal', 'Учебная цель', 'Какой способ я хочу освоить?', 2);
+  return practiceField(draft, 'goal', 'Вопрос к задаче', 'Что здесь хочется понять?', 2);
 }
 
 function exerciseMethodBacklinks(id) {
@@ -132,10 +132,10 @@ function buildPractice(task, full = false) {
   const section = document.createElement('div');
   section.className = 'practice-work';
   section.append(practiceGoal(draft),
-    practiceField(draft, 'attempt', 'Моя проба', 'С чего начать? Запишите ход решения.', full ? 6 : 3));
+    practiceField(draft, 'attempt', 'Черновик', 'Первая мысль, набросок решения или вопрос', full ? 6 : 3));
 
   const [, , , , needs, terms, , references] = articles[task.to];
-  const support = practiceDisclosure('Нужна опора', draft, 'support');
+  const support = practiceDisclosure('Что может пригодиться', draft, 'support');
   support.append(practiceConceptLinks(full ? [task.to, ...needs] : needs, terms));
   if (full) {
     support.append(exerciseMethodBacklinks(task.id));
@@ -169,10 +169,10 @@ function buildPractice(task, full = false) {
 
   const review = practiceDisclosure('Сверить ход решения', draft, 'reviewed');
   if (task.pdf) review.append(externalLink(task.pdf.label, task.pdf.href, 'source-link'));
-  review.append(practiceParagraph(task.explanation || 'Сопоставьте свой ответ с определением и условиями задачи.', 'practice-review-answer'),
-    practiceParagraph(task.check || 'Назовите решающий шаг. Проверьте, какие условия задачи позволяют его сделать.', 'practice-review-check'),
-    practiceField(draft, 'reflection', 'Что удалось освоить?',
-      'Как изменился мой способ? В какой другой задаче я его применю?', 3));
+  review.append(practiceParagraph(task.explanation || 'Для сверки можно вернуться к определению и подставить результат в условие.', 'practice-review-answer'),
+    practiceParagraph(task.check || 'В каком месте нам понадобилось каждое из условий?', 'practice-review-check'),
+    practiceField(draft, 'reflection', 'На полях',
+      'Что хочется запомнить для похожей задачи?', 3));
 
   section.append(support);
   if (sources) section.append(sources);
@@ -219,10 +219,10 @@ function exercisesForRelation(edge) {
   const transfer = edge.transferPart || nearby.find(node => node.part !== from.part && node.part !== to.part)?.part ||
     groups.parts.find(part => part.part !== from.part && part.part !== to.part)?.part || to.part;
   return [
-    edge.studyPrompt || 'Объясните на примере, как понятие «' + from.title + '» связано с понятием «' + to.title + '». Какие условия для этого нужны?',
+    edge.studyPrompt || '«' + from.title + '» и «' + to.title + '». В каком примере хорошо видна эта связь?',
     transfer,
-    edge.transferPrompt || 'Придумайте другую ситуацию для этой связи. Какие данные изменятся и как проверить результат?',
-    edge.transferCheck || 'Сопоставьте исходные условия и результат с формулировкой связи.'
+    edge.transferPrompt || 'Если изменить исходные данные, при каких условиях связь сохранится?',
+    edge.transferCheck || 'Сравним новый пример с формулировкой связи. Предпосылки всё ещё выполняются?'
   ];
 }
 
@@ -239,7 +239,7 @@ function showRelationExercise(edge) {
 }
 
 function relationPracticeSupport(edge, draft, full = false) {
-  const support = practiceDisclosure('Нужна опора', draft, 'support');
+  const support = practiceDisclosure('Что может пригодиться', draft, 'support');
   const notes = studiedRelationNotes(edge.id);
   const ids = [edge.from, ...(notes?.needs ?? []), ...articles[edge.from][4]];
   support.append(practiceConceptLinks([...new Set(ids)].slice(0, 4)));
@@ -266,19 +266,19 @@ function relationPracticeTransfer(draft, part, prompt, check) {
   const region = document.createElement('div');
   region.className = 'practice-work';
   const heading = document.createElement('h3');
-  heading.textContent = 'Перенос способа';
+  heading.textContent = 'Тот же приём в другой задаче';
   const result = document.createElement('div');
   result.className = 'transfer-result';
   result.hidden = draft.transferReviewed !== true;
-  result.append(practiceParagraph(check || 'Проверьте условия и сравните полученное с формулировкой.'),
-    practiceField(draft, 'reflection', 'Какой способ перенесён?',
-      'Отметьте, что сработало и где этот способ пригодится дальше.', 2));
-  const review = relationPracticeReview('Сверить применение', draft, 'transfer', 'transferReviewed', () => {
+  result.append(practiceParagraph(check || 'Вернёмся к формулировке и сравним её условия с теми, что получились в примере.'),
+    practiceField(draft, 'reflection', 'На полях',
+      'Что удалось сохранить из первого решения?', 2));
+  const review = relationPracticeReview('Сверить рассуждение', draft, 'transfer', 'transferReviewed', () => {
     result.hidden = false;
     result.querySelector('textarea').focus({ preventScroll:true });
   });
   region.append(heading, practiceParagraph(partTitles[part-1], 'transfer-subject'), practiceParagraph(prompt),
-    practiceField(draft, 'transfer', 'Моё применение', 'Покажите, как работает найденный способ.', 3,
+    practiceField(draft, 'transfer', 'Другой пример', 'Новые условия и ход решения', 3,
       text => { review.disabled = !text.trim(); }), review, result);
   return region;
 }
@@ -333,7 +333,7 @@ function buildFullscreenRelationPractice(edge) {
     solution.append(list);
   }
   SolutionTransfer.bind(solution,[['step',solution]],{
-    kind:'notebook',id:'relation:'+edge.id,name:edge.title||'Задача на связи'
+    kind:'notebook',id:'relation:'+edge.id,name:edge.title||'Связь понятий'
   },edge.equation);
   solution.append(relationPracticeTransfer(draft, part, transferQuestion, check));
 
@@ -342,7 +342,7 @@ function buildFullscreenRelationPractice(edge) {
     heading.focus({ preventScroll:true });
   });
   section.append(practiceGoal(draft),
-    practiceField(draft, 'attempt', 'Моя проба', 'Запишите расчёт, идею или возникшее затруднение.', 6,
+    practiceField(draft, 'attempt', 'Черновик', 'Набросок, расчёт или вопрос', 6,
       text => { reveal.disabled = !text.trim(); }), support);
   if (sources) section.append(sources);
   section.append(related, reveal, solution);
@@ -358,7 +358,7 @@ function mountRelationPractice(edge, setRevealed) {
   probe.replaceChildren();
   application.replaceChildren();
   const heading = document.createElement('h3');
-  heading.textContent = 'Задача на связи';
+  heading.textContent = 'Связь понятий';
   const reveal = relationPracticeReview('Открыть формулировку', draft, 'attempt', 'revealed', () => {
     application.hidden = false;
     setRevealed(true);
@@ -367,7 +367,7 @@ function mountRelationPractice(edge, setRevealed) {
   reveal.className = 'primary';
   const full = solverLaunch('relation:' + edge.id);
   probe.append(heading, practiceParagraph(question), full, practiceGoal(draft),
-    practiceField(draft, 'attempt', 'Моя проба', 'Запишите расчёт, идею или возникшее затруднение.', 3,
+    practiceField(draft, 'attempt', 'Черновик', 'Набросок, расчёт или вопрос', 3,
       text => { reveal.disabled = !text.trim(); }), relationPracticeSupport(edge, draft), reveal);
 
   const alternatives = relationPracticeAlternatives(edge);

@@ -1,70 +1,13 @@
-// A choice of display type without changing the fonts used for KaTeX or plot geometry.
+// The same type throughout the notebook. Typography is independent of the colour mode.
 (()=>{
  'use strict';
  const root=document.documentElement,$=id=>document.getElementById(id);
- const fontKey='hydro.type.v1',placeKey='hydro.reading.v1';
- const choices=[
-  ['pixel','Handjet','Golos Text','IBM Plex Mono'],
-  ['air','Manrope','Manrope','IBM Plex Mono'],
-  ['grid','Golos Text','Golos Text','JetBrains Mono'],
-  ['book','Cormorant Garamond','Manrope','IBM Plex Mono']
- ];
+ const placeKey='hydro.reading.v1';
  const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
  const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
- const find=v=>choices.find(c=>c[0]===v);
- const requested=new URL(location.href).searchParams.get('font');
- let chosen=(find(requested)||find(read(fontKey))||choices[0])[0];
- root.dataset.type=chosen;
  if((location.pathname.endsWith('/')||location.pathname.endsWith('index.html'))&&(!location.hash||location.hash==='#home')){
   root.classList.add('bl-starting');
   setTimeout(()=>root.classList.remove('bl-starting'),3000)
- }
- function typeSelector(){
-  const settings=$('lily-settings');
-  const link=document.createElement('button');
-  link.type='button';link.className='bl-font-link';link.setAttribute('data-type-open','');
-  link.setAttribute('aria-haspopup','dialog');
-  link.innerHTML='<b>Aa</b> Шрифты <span></span>';
-  settings?.querySelector('.ly-credit')?.after(link);
-  const dialog=document.createElement('dialog');
-  dialog.id='bl-fonts';dialog.setAttribute('aria-labelledby','bl-font-title');
-  dialog.innerHTML='<div class="bl-font-header"><h2 id="bl-font-title">Шрифты</h2><button type="button" aria-label="Закрыть выбор шрифта" data-back>×</button></div>'+
-   '<div class="bl-samples" role="group" aria-label="Сочетания шрифтов">'+choices.map(([id,title,text,mono])=>
-    '<button type="button" data-type="'+id+'"><small>'+(title===text?title:title+' + '+text)+' + '+mono+'</small>'+
-    '<strong>Движение частицы</strong><span>По полю скоростей восстановим путь частицы.</span><i aria-hidden="true">✓</i></button>'
-   ).join('')+'</div><div class="bl-font-end"><button type="button" data-back>Отмена</button><button type="button" data-use>Применить</button></div>';
-  document.body.append(dialog);
-  const refresh=()=>{
-   for(const b of dialog.querySelectorAll('[data-type]'))b.setAttribute('aria-pressed',String(b.dataset.type===root.dataset.type));
-   link.querySelector('span').textContent=find(root.dataset.type)[1];
-  };
-  function change(id,persist){
-   root.dataset.type=chosen=id;refresh();
-   if(persist){
-    save(fontKey,id);
-    const url=new URL(location.href);
-    if(url.searchParams.has('font')){
-     url.searchParams.delete('font');history.replaceState(history.state,'',url)
-    }
-   }
-  }
-  document.addEventListener('click',e=>{
-   if(e.target.closest('[data-type-open]')&&!dialog.open){
-    refresh();dialog.showModal();dialog.querySelector('[aria-pressed=true]').focus({preventScroll:true})
-   }
-   if(e.target.closest('#lily-settings [data-reset]'))change(choices[0][0],true)
-  });
-  dialog.addEventListener('click',e=>{
-   const b=e.target.closest('button');
-   if(!b)return;
-   if(b.dataset.type){root.dataset.type=b.dataset.type;refresh();return}
-   if(b.hasAttribute('data-use'))change(root.dataset.type,true);
-   dialog.close()
-  });
-  dialog.addEventListener('close',()=>{root.dataset.type=chosen;refresh()});
-  dialog.addEventListener('keydown',e=>e.stopPropagation());
-  addEventListener('storage',e=>{if(e.key===fontKey&&find(e.newValue))change(e.newValue,false)});
-  refresh()
  }
  // The image supplies every glyph's location, colour and density. The text
  // stays in the browser. Only a low-res, offscreen sampling grid is read.
@@ -84,7 +27,7 @@
    }
    if(remember)save(key,String(value))
   }
-  function range(target,method){
+  function range(target){
    if(!target)return;
    const label=document.createElement('label');
    label.className='bl-mix';
@@ -92,10 +35,9 @@
    const input=label.querySelector('input');
    input.oninput=()=>update(+input.value);
    input.onchange=()=>update(+input.value,true);
-   controls.push(input);target[method](label)
+   controls.push(input);target.after(label)
   }
-  range(document.querySelector('.bl-lead'),'append');
-  range(document.querySelector('#lily-settings .ly-colors'),'after');
+  range(document.querySelector('#lily-settings .ly-colors'));
   document.querySelector('#lily-settings [data-reset]')?.addEventListener('click',()=>update(36,true));
   addEventListener('storage',e=>{if(e.key===key&&e.newValue!==null)update(+e.newValue)});
   update(amount);
@@ -141,53 +83,30 @@
   if(body)new MutationObserver(()=>{const img=body.querySelector('.lily-art img');if(img)attach(img)}).observe(body,{childList:true});
  }
  function home(panel){
-  const units=CourseGuide.units;
-  const section=(id,route,title,detail)=>{
-   const a=document.createElement('a');
-   a.href='#'+route;
-   const symbol=$(id+'-mode').querySelector('svg').cloneNode(true);
-   symbol.setAttribute('aria-hidden','true');
-   a.append(symbol);
-   const main=document.createElement('strong'),sub=document.createElement('span');
-   main.textContent=title;sub.textContent=detail;
-   a.append(main,sub);return a
-  };
-  const deck=panel.querySelector('.bl-deck');
-  deck.append(
-   section('study','lecture-3','Суть курса','Лекции и опыты'),
-   section('sheet','atlas','Карта А0','Связи понятий'),
-   section('lab','editor','Редактор 3D','Модели течений'),
-   section('bank','bank','Банк задач',Problems.length+' разборов'),
-   section('board','board','Доска','Мои формулы')
-  );
+  const reading=panel.querySelector('[data-entry="study"]');
+  for(const entry of panel.querySelectorAll('[data-entry]')){
+   const mark=$(entry.dataset.entry+'-mode').querySelector('svg').cloneNode(true);
+   mark.setAttribute('aria-hidden','true');entry.prepend(mark)
+  }
   const mode=panel.querySelector('[data-bl-night]'),swap=document.querySelector('.ly-tools [data-swap]');
   const appearance=panel.querySelector('[data-lily-open]');
   appearance.innerHTML=document.querySelector('.ly-tools [data-lily-open]').innerHTML;
+  // At narrow widths the palette sits with the other menu items.
+  const compact=appearance.cloneNode(true);
+  compact.id='bl-colours';
+  compact.append('Оформление');
+  $('bl-home-link').after(compact);
   function modeIcon(){
    const icon=swap.querySelectorAll('svg')[root.dataset.lily==='dark'?0:1];
    mode.replaceChildren(icon.cloneNode(true));mode.title=swap.title;mode.setAttribute('aria-label',swap.title)
   }
   mode.onclick=()=>swap.click();
   addEventListener('lilychange',modeIcon);modeIcon();
-  const time=panel.querySelector('time');
-  const clock=()=>{time.textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};
-  let timer;
-  function update(){
-   const record=(read(placeKey)||'').match(/^(lecture-(\d+)|couette)(?:-(\d+))?$/);
-   const last=record&&units.find(u=>u.n===(record[1]==='couette'?26:+record[2]));
-   const u=last||units[0];
-   const route=last?record[0]:'lecture-3';
-   $('bl-question').textContent=u.title;
-   $('bl-go').href='#'+route;
-   $('bl-go').querySelector('span').textContent=last?'Продолжить':'Начать курс';
-   const done=new Set(Array.from($('syllabus').querySelectorAll('button[data-unit]')).filter(el=>el.querySelector('i')?.textContent).map(el=>Number(el.dataset.unit)));
-   $('bl-count').textContent='Решено '+done.size+' из '+units.length;
-   $('bl-track').replaceChildren(...units.map(u=>{
-    const bit=document.createElement('i');
-    if(done.has(u.n))bit.className='solved';
-    return bit
-   }));
-   deck.firstElementChild.href='#'+route
+  function bookmark(){
+   const page=read(placeKey)||'';
+   const topic=page.match(/^(lecture-(\d+)|couette)(?:-(\d+))?$/);
+   const valid=topic&&CourseGuide.units.some(u=>u.n===(topic[1]==='couette'?26:+topic[2]));
+   reading.hash=valid?page:'lecture-3'
   }
   const start=()=>!location.hash||location.hash==='#home';
   function record(){
@@ -195,8 +114,8 @@
   }
   function sync(){
    if(start()){
-    update();clock();
-    if(!panel.open){panel.showModal();timer=setInterval(clock,15000)}
+    bookmark();
+    if(!panel.open)panel.showModal();
     panel.scrollTop=0
    }else{
     if(panel.open)panel.close();
@@ -204,8 +123,7 @@
    }
    root.classList.remove('bl-starting')
   }
-  panel.addEventListener('close',()=>clearInterval(timer));
-  panel.addEventListener('cancel',e=>{e.preventDefault();location.hash=$('bl-go').hash});
+  panel.addEventListener('cancel',e=>{e.preventDefault();location.hash=reading.hash});
   panel.addEventListener('keydown',e=>e.stopPropagation());
   // Preserve direct links to every view. Remember only a lecture and its step,
   // never the text of personal tasks, notes or formulas.
@@ -223,6 +141,6 @@
   sync()
  }
  document.addEventListener('DOMContentLoaded',()=>{
-  typeSelector();if($('bl-home'))home($('bl-home'));flowerMix()
+  if($('bl-home'))home($('bl-home'));flowerMix()
  },{once:true});
 })();

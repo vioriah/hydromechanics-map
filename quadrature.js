@@ -27,7 +27,7 @@ function parse(src){
    if(funcs.has(name))tokens.push(name);
    else if(name==='pi'||name==='e')tokens.push(variable(name));
    else for(const v of name){
-    if(!'xyztuv'.includes(v)&&!Object.hasOwn(LabMath.parameters,v))err('Проверьте обозначения в формуле');
+    if(!'xyztuv'.includes(v)&&!Object.hasOwn(LabMath.parameters,v))err('Неизвестное обозначение «'+name+'»');
     tokens.push(variable(v))
    }
    continue
@@ -38,7 +38,7 @@ function parse(src){
  let at=0;
  const pri={'+':1,'-':1,'*':2,'/':2,'^':4};
  function expression(min=0,depth=0){
-  if(depth>64)err('Упростите запись формулы');
+  if(depth>64)err('Слишком много вложенных выражений');
   const t=tokens[at++];let a;
   if(typeof t==='object')a=t;
   else if(t==='+'||t==='-'){
@@ -46,15 +46,15 @@ function parse(src){
    a=t==='+'?u:{kind:'neg',a:u}
   }else if(t==='('){
    a=expression(0,depth+1);
-   if(tokens[at++]!==')')err('Закройте скобку')
+   if(tokens[at++]!==')')err('Не хватает закрывающей скобки')
   }else if(funcs.has(t)){
-   if(tokens[at++]!=='(')err('Укажите аргумент функции в скобках');
+   if(tokens[at++]!=='(')err('Аргументы функции записываются в скобках');
    const args=[expression(0,depth+1)];
    while(tokens[at]===','){at++;args.push(expression(0,depth+1))}
-   if(tokens[at++]!==')')err('Проверьте скобки функции');
-   if(t!=='min'&&t!=='max'&&args.length!==(['atan2','pow'].includes(t)?2:1))err('Проверьте число аргументов функции');
+   if(tokens[at++]!==')')err('После аргументов функции нужна закрывающая скобка');
+   if(t!=='min'&&t!=='max'&&args.length!==(['atan2','pow'].includes(t)?2:1))err('Для '+t+' '+(['atan2','pow'].includes(t)?'нужны два аргумента':'нужен один аргумент'));
    a=t==='pow'?bin('^',...args):{kind:'call',name:t,args}
-  }else err('Введите число или переменную');
+  }else err('Не хватает числа или переменной');
   while(at<tokens.length&&tokens[at]!==','&&tokens[at]!==')'){
    const token=tokens[at],op=typeof token==='string'&&Object.hasOwn(pri,token)?token:'*';
    const p=pri[op];if(p<min)break;
@@ -64,7 +64,7 @@ function parse(src){
   return a
  }
  const root=expression();
- if(at!==tokens.length)err('Проверьте скобки и запятые');
+ if(at!==tokens.length)err('В записи лишняя скобка или запятая');
  return root
 }
 const phi='\\varphi',angC='\\cos\\varphi',angS='\\sin\\varphi';
@@ -151,7 +151,7 @@ function partition(a,b,angle){
  list.push(b);
  return list
 }
-const badInput='Функция не определена на части области. Проверьте знаменатель, корни и логарифмы.';
+const badInput='На части области функция не определена. Причина может быть в знаменателе, под корнем или под знаком логарифма.';
 function quadrature(sol,mode,f,n,budget){
  let value=0,mass=0,compensate=0;
  const table=rule(n);
@@ -167,7 +167,7 @@ function quadrature(sol,mode,f,n,budget){
    const start=bounds[j-1],finish=bounds[j],half=(finish-start)/2,mid=start+half;
    if(half<=0)continue;
    for(const [point,w]of table){
-    if(--budget.slices<0)err('Слишком много участков для надёжного расчёта. Попробуйте другой порядок или систему координат.');
+    if(--budget.slices<0)err('Участков слишком много для надёжного расчёта. Иногда их меньше при другом порядке интегрирования или в других координатах.');
     const outer=mid+point*half;
     const intervals=(sol.approximate||!part.bands?.length)&&sol.slice?sol.slice(outer):
      part.bands.map(b=>[b.lo(outer),b.hi(outer)]);
@@ -177,7 +177,7 @@ function quadrature(sol,mode,f,n,budget){
      if(hi<=lo)continue;
      const limits=partition(lo,hi,radial);
      for(let k=1;k<limits.length;k++){
-      if((budget.points-=n)<0)err('Слишком много сечений для надёжного расчёта. Попробуйте другой порядок.');
+      if((budget.points-=n)<0)err('Сечений слишком много для надёжного расчёта. При другом порядке интегрирования их может оказаться меньше.');
       const h=(limits[k]-limits[k-1])/2,center=limits[k-1]+h;
       const scale=w*half*h;
       for(const [v,weight]of table){
@@ -199,7 +199,7 @@ function quadrature(sol,mode,f,n,budget){
 function numeric(sol,mode,f){
  const budget={points:550000,slices:5000};
  let previous,answer;
- const caution='При сгущении сетки результат меняется. Проверьте разрывы и сравните с другим порядком интегрирования.';
+ const caution='На более мелкой сетке результат меняется. Возможно, есть разрыв. Полезно сравнить с другим порядком интегрирования.';
  for(const n of [10,22,44,88,132]){
   let sample;
   try{sample=quadrature(sol,mode,f,n,budget)}
@@ -219,7 +219,7 @@ function numeric(sol,mode,f){
   previous=sample
  }
  // Don't display a seemingly meaningful finite value for a likely pole.
- if(answer.error>.005*previous.mass)err('Устойчивое значение не найдено. Проверьте, нет ли разрыва или расходящегося интеграла.');
+ if(answer.error>.005*previous.mass)err('Результат пока неустойчив. Возможно, у функции есть разрыв или интеграл расходится.');
  return {...answer,warning:caution}
 }
 
@@ -551,11 +551,11 @@ function symbolic(sol,tree,params,mode){
  }catch{return partial.length&&partial.every(s=>s.length<360)?{partial}:null}
 }
 function integrate(solution,{source='1',params={},mode=solution.mode||'xy'}={}){
- if(!['xy','yx','polar','radial'].includes(mode))err('Выберите порядок двойного интегрирования');
+ if(!['xy','yx','polar','radial'].includes(mode))err('Для расчёта нужен порядок двойного интегрирования');
  if(!solution.parts?.length)return {value:NaN,error:NaN,warning:'Нет сечений положительной длины.'};
  const parsed=parse(source);
  const expr=LabMath.compile('('+source.replaceAll('π','(pi)')+')=0');
- if(expr.usesZ)err('Для двойного интеграла укажите функцию от x и y');
+ if(expr.usesZ)err('Для двойного интеграла здесь нужна функция от x и y');
  const v={...LabMath.parameters,...params,x:0,y:0};
  const f=(x,y)=>{v.x=x;v.y=y;return expr.distance(v)};
  let result;

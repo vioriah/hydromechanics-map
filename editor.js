@@ -72,7 +72,7 @@ function drawTopicFields(entry,base){
     suggest();
   }));
   suggest();
-  field(host,'description','Определение или заметка',entry?.description,{rows:3,hint:'Объясните понятие своими словами'});
+  field(host,'description','Определение или заметка',entry?.description,{rows:3,hint:'Что здесь важно и как это представить'});
   field(host,'formula','Формула',entry?.formula,{max:750,hint:'Можно использовать LaTeX'});
   const extra=inputSection('Подпись, свойства и пример',!!entry);
   const labels=pair(extra);
@@ -90,7 +90,7 @@ function addQuestion(host,value={},test){
   const heading=materialQuestionTitle(test,value);
   if(heading)block.append(make('strong',heading));
   field(block,'question','Условие',value.prompt,{rows:2,required:true});
-  field(block,'criteria','Критерии самопроверки',value.criteria,{rows:2,required:true});
+  field(block,'criteria','Разбор для самопроверки',value.criteria,{rows:2,required:true});
   block.append(remove);host.append(block);
   function updateRemoveActions(){
     for(const row of host.children)row.querySelector('button').hidden=host.children.length===1;
@@ -108,7 +108,7 @@ let editingEntry;
 function openAuthor(kind,entry=null,notice=''){
   if(kind==='links') return openConnectionEditor(entry);
   if(kind==='tasks'&&!nodes.length){
-    return openAuthor('topics',null,'Задача привязывается к понятию. После сохранения понятия откроется редактор задачи.');
+    return openAuthor('topics',null,'Для задачи нужно понятие на карте. Когда оно появится, откроется запись задачи.');
   }
   const data=entry?libraryItems(kind).find(record=>record.id===entry.id):null;
   const host=$('author-inputs');
@@ -124,7 +124,7 @@ function openAuthor(kind,entry=null,notice=''){
   if(kind==='topics'){
     drawTopicFields(data,base);
   }else{
-    const topic=field(host,'to','Понятие',data?.to??base?.id,{required:kind==='tasks',choices:choices(nodes,kind==='tasks'?'Выберите понятие':'Без привязки')});
+    const topic=field(host,'to','Понятие',data?.to??base?.id,{required:kind==='tasks',choices:choices(nodes,kind==='tasks'?'Понятие на карте':'Без привязки')});
     if(kind==='tasks' && !topic.value && nodes.length) topic.value=nodes[0].id;
   }
   if(kind==='tasks'){
@@ -155,7 +155,7 @@ function openAuthor(kind,entry=null,notice=''){
     field(host,'steps','Шаги решения по одному в строке',data?.steps,{rows:4,required:true});
     const details=inputSection('Условия, примеры и связи',!!entry);
     field(details,'conditions','Условия по одному в строке',data?.conditions,{rows:2});
-    field(details,'mistake','Типичная ошибка',data?.mistake,{rows:2});
+    field(details,'mistake','Где легко ошибиться',data?.mistake,{rows:2});
     field(details,'transfer','Где ещё работает',data?.transfer,{rows:2});
     field(details,'limit','Ограничение или контрпример',data?.limit,{rows:2});
     field(details,'example','Пример',data?.example,{rows:3});
@@ -207,15 +207,15 @@ function saveEntry(event){
     item.questions=fd.getAll('question').map((q,i)=>({prompt:cleanText(q),criteria:cleanText(criteria[i])}));
   }
   const error=msg=>{$('author-error').textContent=msg;$('author-error').scrollIntoView({block:'nearest'});};
-  if([...form.querySelectorAll('[required]')].some(el=>!el.value.trim()))return error('Заполните обязательные поля.');
-  if(!validLink(item.url)||!validLink(item.image))return error('Введите ссылку, начинающуюся с https:// или http://');
-  if(kind==='sources'&&!item.url&&!item.body&&!item.cues&&!item.image&&!item.question)return error('Добавьте текст материала или ссылку.');
-  if(kind==='topics'&&paper.topics.some(n=>n.id!==id&&groupKey(n.domain,n.section,n.cluster,n.title)===groupKey(item.domain,item.section,item.cluster,item.title)))return error('Такое понятие уже есть в этой группе. Выберите другое название или группу.');
+  if([...form.querySelectorAll('[required]')].some(el=>!el.value.trim()))return error('Остались пустые поля со звёздочкой.');
+  if(!validLink(item.url)||!validLink(item.image))return error('Адрес должен начинаться с https:// или http://');
+  if(kind==='sources'&&!item.url&&!item.body&&!item.cues&&!item.image&&!item.question)return error('Для записи нужен текст материала или ссылка.');
+  if(kind==='topics'&&paper.topics.some(n=>n.id!==id&&groupKey(n.domain,n.section,n.cluster,n.title)===groupKey(item.domain,item.section,item.cluster,item.title)))return error('В этой группе уже есть понятие с таким названием. Можно изменить название или группу.');
   const next=structuredClone(paper);
   if(id)next[kind][next[kind].findIndex(n=>n.id===id)]=item;
   else next[kind].push(item);
   if(kind==='tests' && id && JSON.stringify(paper.tests.find(test=>test.id===id)?.questions)!==JSON.stringify(item.questions) && !confirm('Изменение вопросов сбросит ответы на эту работу. Продолжить?'))return;
-  if(!savePaper(next))return error('Не удалось сохранить запись. Проверьте свободное место и разрешение на хранение данных в браузере.');
+  if(!savePaper(next))return error('Запись не сохранилась. Возможно, в браузере мало места или отключено хранение данных.');
   if(kind==='tests'){
     if(id && JSON.stringify(paper.tests.find(test=>test.id===id)?.questions)!==JSON.stringify(item.questions)) clearAnswers([id],true);
     location.assign('control.html#'+item.mode+'/'+item.id);
@@ -293,12 +293,12 @@ function showLibrary(){
     if(kind==='links')edit.addEventListener('click',()=>$('map-library').close(),true);
     row.append(open,edit);host.append(row);
   }
-  if(!list.length)host.append(make('p',query?'Совпадений нет.':'Здесь пока нет записей. Нажмите «Добавить», чтобы создать первую.'));
+  if(!list.length)host.append(make('p',query?'Совпадений нет.':'Здесь пока нет записей.'));
 }
 function openSources(id,reveal=false){
   const dialog=$('source-catalog');
   const list=$('material-groups');list.replaceChildren();
-  if(!paper.sources.length)list.append(make('p','Добавьте конспект, ссылку на лекцию или свой учебный маршрут. Их можно привязать к понятиям карты.'));
+  if(!paper.sources.length)list.append(make('p','К любому понятию на карте можно прикрепить конспект, ссылку на лекцию или план чтения.'));
   let selectedDoc;
   const content=new Map(),nav=$('course-list');
   nav.replaceChildren();
@@ -358,7 +358,7 @@ function openSources(id,reveal=false){
       plan.append(points);details.append(plan);
     }
     if(doc.question||doc.answer){
-      details.append(make('h4','Проверьте себя'));
+      details.append(make('h4','Для самопроверки'));
       if(doc.question)details.append(practiceParagraph(doc.question));
       if(doc.answer){
         const answer=make('details',null,'lesson-note');answer.open=doc.id===id && !!reveal;
@@ -413,7 +413,7 @@ async function importPaper(file){
   if(!file)return;
   try{
     const data=JSON.parse(await file.text());
-    if(data.format!=='neurokarta-v1')throw new Error('Выберите JSON-файл, скачанный через «Моя карта».');
+    if(data.format!=='neurokarta-v1')throw new Error('Для загрузки нужна сохранённая копия карты в формате JSON.');
     const map=validatePaper(data.map);
     const next={map,layout:{},panels:{},practice:{},control:{}};
     for(const topic of map.topics){
@@ -429,7 +429,7 @@ async function importPaper(file){
     }
     const replace=loadProblem||Object.keys(fieldsByKind).some(k=>paper[k].length);
     if(!confirm('Загрузить карту из файла? Понятий — '+map.topics.length+', связей — '+map.links.length+', задач — '+map.tasks.length+'.'+
-      (replace?' Текущая карта и ответы в этом браузере будут заменены. Сохраните их копию перед загрузкой.':'')))return;
+      (replace?' Текущая карта и ответы в этом браузере будут заменены. Перед загрузкой стоит сохранить их копию.':'')))return;
     const before=Object.values(paperKeys).map(key=>[key,localStorage.getItem(key)]);
     try{
       for(const [key] of before)localStorage.removeItem(key);
@@ -440,7 +440,7 @@ async function importPaper(file){
       throw new Error('Недостаточно места в браузере для загрузки этой карты.');
     }
     reloadMap();
-  }catch(error){alert('Не удалось загрузить карту. '+(error instanceof SyntaxError?'Проверьте формат файла JSON.':error.message));}
+  }catch(error){alert('Не удалось загрузить карту. '+(error instanceof SyntaxError?'Файл не удалось прочитать как JSON.':error.message));}
 }
 function updateAuthorState(){
   const empty=!nodes.length;
@@ -454,10 +454,10 @@ function updateAuthorState(){
   for(const btn of levelButtons)btn.disabled=empty;
   if(empty){
     for(const name of panelNames)setPanel(name,false);
-    $('status').textContent=loadProblem?'Не удалось прочитать данные браузера. Загрузите сохранённую копию.':'Изменения сохраняются в этом браузере.';
+    $('status').textContent=loadProblem?'Не удалось прочитать данные браузера. Если есть копия карты, её можно загрузить из файла.':'Изменения сохраняются в этом браузере.';
     $('stats').textContent='0 понятий';
   }
-  $('new-relation').title=nodes.length<2?'Сначала добавьте два понятия':'';
+  $('new-relation').title=nodes.length<2?'Для связи нужны два понятия':'';
   $('relation-pick').disabled=!edges.length;
 }
 function setUpAuthoring(){

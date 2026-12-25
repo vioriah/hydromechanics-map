@@ -42,7 +42,7 @@ function save(){
   const raw=JSON.stringify({cards,camera,folded});
   if(raw!==lastSaved){localStorage.setItem(key,raw);lastSaved=raw}
  }
- catch{if(!storageWarning){storageWarning=true;notify('Браузер не смог сохранить доску')}}
+ catch{if(!storageWarning){storageWarning=true;notify('Изменения на доске не сохранились')}}
 }
 function queueSave(){clearTimeout(saveDelay);saveDelay=setTimeout(save,180)}
 function updateButtons(){
@@ -267,7 +267,7 @@ function render(){
 }
 function handle(){
  const btn=document.createElement('button');btn.type='button';btn.className='fb-grip';
- btn.innerHTML=grip;btn.title='Перетащите на доску или нажмите, чтобы добавить';
+ btn.innerHTML=grip;btn.title='Формулу можно перетащить на доску или добавить одним нажатием';
  btn.setAttribute('aria-label','Перенести формулу на доску');return btn
 }
 function decorate(){
@@ -280,7 +280,7 @@ function decorate(){
   if(el.closest('button')){
    if(el.closest('.int-line')){
     const mark=document.createElement('span');mark.className='fb-grip';mark.innerHTML=grip;
-    mark.title='Перетащите интеграл на доску';
+    mark.title='Интеграл можно перенести на доску';
     el.classList.add('fb-derived');el.prepend(mark)
    }
    continue
@@ -475,7 +475,7 @@ world.addEventListener('click',e=>{
  if(action==='remove')remove(c);
  if(action==='copy')duplicate(c);
  if(action==='edit')edit(c);
- if(action==='return'&&c.source&&!SolutionTransfer.returnTo(c.source))notify('Разбор этой задачи недоступен')
+ if(action==='return'&&c.source&&!SolutionTransfer.returnTo(c.source))notify('Не удалось открыть разбор этой задачи')
 });
 paper.addEventListener('keydown',e=>{
  if(e.target.closest('button')||drag)return;

@@ -50,7 +50,7 @@ function setup(){
  $('glyphs').innerHTML=Object.entries(glyphs).map(([id,d])=>'<path id="'+id+'" d="'+d+'"/>').join('')+
  Object.values(colors).map(cl=>'<marker markerUnits="strokeWidth" id="tip'+cl.slice(1)+'" refX="4" refY="4" markerWidth="5" markerHeight="8" viewBox="0 0 5 8" orient="auto"><path fill="none" stroke="'+cl+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d="M.8 .8L4 4L.8 7.2"/></marker>').join('');
  const wires=edges.map((e,i)=>'<path d="'+e.path+'" stroke-width="'+(Math.max(3.25,e.weight)+6)+'" stroke="#fbfcfd" class="wire"/>'+path(e,i,'class="wire" id="wire'+i+'" stroke="'+c(e)+'" stroke-width="'+Math.max(3.25,e.weight)+'" opacity=".94" marker-end="url(#tip'+c(e).slice(1)+')"')).join('');
- const badge='<g fill="#19384d"><text x="69" y="61" font-size="20" font-weight="700" fill="#225979">НЕЙРОКАРТА</text><text x="68" y="132" font-size="54" font-weight="700">Гидромеханика</text><text x="1200" y="100" font-size="24">Подпись на стрелке объясняет связь между понятиями. Выберите узел, чтобы открыть задачу и рисунок.</text><text x="7940" y="103" text-anchor="end" font-size="26" font-weight="700">'+nodes.length+' понятий · '+edges.length+' связей</text><path d="M65 177H7950M65 5473H7950" stroke="#c7d7df" stroke-width="2"/><text x="70" y="5510" font-size="18">Обозначения курса. Вектор вихря равен половине ротора скорости. Для теорем Гаусса и Стокса поле гладкое в рассматриваемой области.</text><text x="7940" y="5510" font-size="18" text-anchor="end">ρ — плотность · v — скорость · p — давление · T — температура</text></g>';
+ const badge='<g fill="#19384d"><text class="atlas-wordmark" x="69" y="61" font-size="20" font-weight="700" fill="#225979">Нейрокарта</text><text class="atlas-heading" x="68" y="132" font-size="54" font-weight="700">Гидромеханика</text><text x="1200" y="100" font-size="24">По стрелкам можно проследить связь между понятиями. У каждого узла есть свой рисунок и задача.</text><text x="7940" y="103" text-anchor="end" font-size="26" font-weight="700">'+nodes.length+' понятий · '+edges.length+' связей</text><path d="M65 177H7950M65 5473H7950" stroke="#c7d7df" stroke-width="2"/><text x="70" y="5510" font-size="18">Здесь вектор вихря равен половине ротора скорости. В теоремах Гаусса и Стокса считаем поле гладким во всей области.</text><text x="7940" y="5510" font-size="18" text-anchor="end">ρ — плотность · v — скорость · p — давление · T — температура</text></g>';
  world.innerHTML=badge+wires+edges.map((e,i)=>path(e,i,'class="edge-hit"')).join('')+edges.map(annotation).join('')+nodes.map(vertex).join('');
  mini.innerHTML=edges.map(e=>'<path d="'+e.path+'" stroke="'+c(e)+'" fill="none" stroke-width="10" opacity=".22"/>').join('')+nodes.map(n=>'<rect x="'+(n.x-n.w/2)+'" y="'+(n.y-n.h/2)+'" width="'+n.w+'" height="'+n.h+'" rx="18" fill="'+c(n)+'" opacity="'+(['law','summary'].includes(n.kind)?1:.35)+'"/>').join('')+'<rect id="window" fill="#10645f10" stroke="#10645f" rx="65" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
  const adjust=()=>{const changes=Array.from(world.querySelectorAll('text[data-span]')).map(el=>[el,Number(el.dataset.span)/el.getComputedTextLength()]);for(const [el,k] of changes)if(k<1)el.setAttribute('transform','scale('+k+' 1)')};
@@ -328,7 +328,7 @@ function refresh(){
  if(term)for(const l of Hydro.lectures){
   const title=window.CourseGuide?.units.find(u=>u.n===parseInt(l.number))?.short||l.title;
   const keywords=norm(title+' '+l.title+' лекция лекции');
-  list.push(['guide:'+l.number,title+' · Суть курса','#bc5a25',keywords],
+  list.push(['guide:'+l.number,title+' · Лекция','#bc5a25',keywords],
             ['lecture:'+l.number,l.title+' · PDF','#087668',norm(l.title+' '+title+' лекция лекции PDF')]);
  }
  matches=(term?list.filter(e=>term.split(/\s+/).every(w=>e[3].includes(w))).sort((a,b)=>(a[3].includes(term)?a[3].indexOf(term):1000)-(b[3].includes(term)?b[3].indexOf(term):1000)):['lagrange','material','strain','continuity','flow-couette','cauchy','ns','fourier','heatbalance'].map(k=>list.find(n=>n[0]===k))).slice(0,60);
@@ -343,10 +343,10 @@ function refresh(){
  if(lectureQuery){
   const no=lectureQuery[1],hits=Hydro.lectures.filter(l=>!no||l.number.split('–').includes(no));
   matches=hits.map(l=>['lecture:'+l.number,l.title+' · PDF','#087668']);
-  if(hits.length===1 && window.Guide)matches.unshift(['guide:'+hits[0].number,hits[0].title+' · Суть курса','#bc5a25']);
+  if(hits.length===1 && window.Guide)matches.unshift(['guide:'+hits[0].number,hits[0].title+' · Лекция','#bc5a25']);
   if(hits.length===1)matches.push(...list.filter(v=>Hydro.topics[v[0]]?.lecture===hits[0].number));
  }else if(window.Bank)matches=Bank.suggestions(input,matches);
- res.innerHTML=matches.length?matches.map(([id,t,color],j)=>'<div id="opt'+j+'" class="result" role="option" data-pos="'+j+'" aria-selected="'+(j===0)+'"><i style="--dot:'+color+'"></i>'+enc(t)+'</div>').join(''):'<p>Ничего не найдено</p>';
+ res.innerHTML=matches.length?matches.map(([id,t,color],j)=>'<div id="opt'+j+'" class="result" role="option" data-pos="'+j+'" aria-selected="'+(j===0)+'"><i style="--dot:'+color+'"></i>'+enc(t)+'</div>').join(''):'<p>На карте нет совпадений. Можно поискать по части названия.</p>';
  res.hidden=false;res.scrollTop=0;find.classList.add('search-open');q.setAttribute('aria-expanded','true');q.setAttribute('aria-activedescendant',matches.length?'opt0':'')
 }
 function hideFind(){

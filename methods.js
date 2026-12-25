@@ -97,7 +97,7 @@ function updateMethodMatches() {
   $('methods-results').replaceChildren();
   $('method-search-status').textContent = methods.length
     ? methods.length + ' ' + plural(methods.length, ['метод', 'метода', 'методов'])
-    : methodEntries.length ? 'Ничего не найдено. Попробуйте изменить формулировку.' : 'Здесь появятся ваши способы решения и примеры.';
+    : methodEntries.length ? 'Совпадений нет. Можно поискать по одному слову.' : 'Здесь можно сохранить способ решения вместе с примером.';
   for (const method of methods) {
     const link = methodLink({ kind:'method', id:method.id }, '', 'practice-option method-result');
     const name = document.createElement('strong');
@@ -130,7 +130,7 @@ function renderMethod(method) {
     makeMethodBlock('Как распознать', method.recognize),
     makeMethodBlock('Условия', method.conditions, 'ul'),
     makeMethodBlock('Шаги', method.steps, 'ol'),
-    makeMethodBlock('Типичная ошибка', method.mistake),
+    makeMethodBlock('Где легко ошибиться', method.mistake),
     makeMethodBlock('Где ещё работает', method.transfer),
     makeMethodBlock('Ограничение или контрпример', method.limit)
   );

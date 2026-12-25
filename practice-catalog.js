@@ -1,7 +1,7 @@
 const practiceKinds = new Map([
   ['numbered', 'Задачи из сборников'],
   ['concept', 'Упражнения к понятиям'],
-  ['relations', 'Задачи на связях'],
+  ['relations', 'Связи понятий'],
   ['tickets', 'Билеты коллоквиума'],
   ['colloquium', 'Вопросы коллоквиума'],
   ['control', 'Контрольные']
@@ -80,7 +80,7 @@ function setUpPracticeCatalog() {
   const status = $('practice-results-status');
   const sourceNames = new Map(Object.entries({
     ...taskSources,
-    tests:'Мои контрольные',
+    tests:'Самопроверка',
     relations: 'Связи карты'
   }));
   addOption(kinds, 'all', 'Все типы');
@@ -113,7 +113,7 @@ function setUpPracticeCatalog() {
     const count = matching.length;
     status.textContent = count
       ? count + ' ' + plural(count, ['материал', 'материала', 'материалов'])
-      : entries.length ? 'По этим условиям ничего не найдено.' : 'Задач пока нет. Добавьте упражнение к понятию или создайте контрольную работу.';
+      : entries.length ? 'По этим условиям ничего не найдено.' : 'Здесь пока нет задач. Первую можно связать с понятием на карте.';
     for (const [id, label] of practiceKinds) {
       const sectionEntries = matching.filter(entry => entry.kind === id);
       if (!sectionEntries.length) continue;

@@ -14,7 +14,7 @@ const arrow=(x,y,u,v,c=teal,w=2,k=7)=>{
  const a=Math.atan2(v-y,u-x),p=d=>[u-k*Math.cos(a+d),v-k*Math.sin(a+d)].join(' ');
  return line(x,y,u,v,c,w)+path('M'+p(.49)+'L'+u+' '+v+'L'+p(-.49),c,w)
 };
-const label=(x,y,s,c=dark,anchor='middle',z=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" style="font:600 '+z+'px Inter,Arial,sans-serif;letter-spacing:-.25px" stroke-linejoin="round">'+s+'</text>';
+const label=(x,y,s,c=dark,anchor='middle',z=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" style="font:600 '+z+'px Golos Text,Arial,sans-serif;letter-spacing:-.25px" stroke-linejoin="round">'+s+'</text>';
 const curve=(fn,a=0,b=1,n=100)=>'M'+Array.from({length:n+1},(_,i)=>fn(a+(b-a)*i/n).join(' ')).join('L');
 const dash='stroke-dasharray="5 6"';
 function channel(i,f,mass){
@@ -189,7 +189,7 @@ function draw(scroll=true){
  const tabs=items.map(([name,key,formula],j)=>'<button data-item="'+j+'" aria-pressed="'+(j===i)+'"><svg viewBox="-53 -46 106 92" aria-hidden="true">'+AtlasArt.plot(key)+'</svg><span>'+name+'</span><i>'+math(formula)+'</i></button>').join('');
  const controls='<div class="adjust"><div class="readout"><label id="control-label" for="adjust"></label><output id="measure" for="adjust"></output></div><input type="range" id="adjust" min="0" max="100" value="'+params[page][i]+'"><div class="limits"><button id="low"></button><button id="high"></button></div></div>';
  const rows=[5,7,9].map(j=>'<div class="row"><div class="tag">'+item[j]+'</div><div class="cm">'+math(item[j+1],true)+'</div></div>').join('');
- root.innerHTML='<div class="question"><h2>'+title+'</h2><p>'+sub+'</p></div><div class="objects" style="--n:'+items.length+'" role="group" aria-label="Варианты">'+tabs+'</div><div class="plate"><div class="demonstration"><div id="drawing"></div>'+controls+'</div><div class="calculus" id="applied"><h3>'+item[3]+'</h3><p>'+item[4]+'</p>'+rows+'</div></div><div class="remark">'+item[11]+' '+lecture+'</div><div class="course-foot"><button id="locate">'+icon('map')+'Показать на карте</button><button id="course-limits">Редактор 3D</button><button class="continue" id="continue">'+(page<Concepts.length-1?'Далее · '+Concepts[page+1][0]:'К задачам')+'</button></div>';
+ root.innerHTML='<div class="question"><h2>'+title+'</h2><p>'+sub+'</p></div><div class="objects" style="--n:'+items.length+'" role="group" aria-label="Варианты">'+tabs+'</div><div class="plate"><div class="demonstration"><div id="drawing"></div>'+controls+'</div><div class="calculus" id="applied"><h3>'+item[3]+'</h3><p>'+item[4]+'</p>'+rows+'</div></div><div class="remark">'+item[11]+' '+lecture+'</div><div class="course-foot"><button id="locate">'+icon('map')+'Показать на карте</button><button id="course-limits">Модели 3D</button><button class="continue" id="continue">'+(page<Concepts.length-1?Concepts[page+1][0]+' →':'К задачам')+'</button></div>';
  $('adjust').oninput=update;update();
  $('low').onclick=()=>{$('adjust').value=0;update()};$('high').onclick=()=>{$('adjust').value=100;update()};
  $('locate').onclick=()=>{sheet();CourseAtlas.focus(Hydro.topics[item[1]].group);CourseAtlas.locate(item[1])};

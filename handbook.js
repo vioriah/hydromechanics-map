@@ -63,10 +63,10 @@ function show(i){
  if(tab>=0)scrollY[tab]=scroll.scrollTop;
  tab=i;
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
- scroll.innerHTML='<div class="hb-tip">Значок графика добавляет объект в редактор</div>'+sections[i].map(({heading,columns,rows,foot},j)=>'<section class="hb-section"><h3>'+heading+'</h3><table aria-label="'+heading+'"><thead><tr>'+columns.map(c=>'<th scope="col">'+c+'</th>').join('')+
- '</tr></thead><tbody>'+rows.map(([a,b,pic],k)=>'<tr><td>'+(pic?figure(pic):'')+tex(a)+'</td><td>'+tex(b)+'<button type="button" draggable="true" data-plot="'+[i,j,k].join(':')+'" class="hb-add" aria-label="Добавить в редактор · '+(a[0]==='@'?a.slice(1):heading+' '+(k+1))+'" title="Добавить в редактор или перетащить на график"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v17h17M6 16c3 0 2-6 5-6s3 5 9 5M17 2v8m-4-4h8"/></svg></button></td></tr>').join('')+
+ scroll.innerHTML='<div class="hb-tip"></div>'+sections[i].map(({heading,columns,rows,foot},j)=>'<section class="hb-section"><h3>'+heading+'</h3><table aria-label="'+heading+'"><thead><tr>'+columns.map(c=>'<th scope="col">'+c+'</th>').join('')+
+ '</tr></thead><tbody>'+rows.map(([a,b,pic],k)=>'<tr><td>'+(pic?figure(pic):'')+tex(a)+'</td><td>'+tex(b)+'<button type="button" draggable="true" data-plot="'+[i,j,k].join(':')+'" class="hb-add" data-label="'+(a[0]==='@'?a.slice(1):heading)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v17h17M6 16c3 0 2-6 5-6s3 5 9 5M17 2v8m-4-4h8"/></svg></button></td></tr>').join('')+
  '</tbody></table>'+(foot?'<p>'+foot+'</p>':'')+'</section>').join('');
- fitMath();scroll.scrollTop=scrollY[i];document.fonts.ready.then(fitMath);
+ showDestination();fitMath();scroll.scrollTop=scrollY[i];document.fonts.ready.then(fitMath);
 }
 scroll.addEventListener('click',e=>{
  const key=e.target.closest('[data-plot]')?.dataset.plot;
@@ -99,11 +99,23 @@ const hideBehind=()=>{
  }
 };
 narrow.addEventListener('change',hideBehind);
+function showDestination(){
+ const board=el.classList.contains('board-on');
+ if(aside.hidden||!scroll.querySelector('.hb-tip'))return;
+ scroll.querySelector('.hb-tip').textContent=board?'Значок у формулы переносит её на доску.':'Значок у формулы открывает модель.';
+ for(const button of scroll.querySelectorAll('[data-plot]')){
+  const label=button.dataset.label;
+  button.setAttribute('aria-label',(board?'На доску':'К модели')+' · '+label);
+  button.title=board?'На доску':'Открыть модель';
+ }
+}
+// The chart buttons change destination if the board opens beside the tables.
+new MutationObserver(showDestination).observe(el,{attributes:true,attributeFilter:['class']});
 function open(flag){
  aside.hidden=!flag;el.classList.toggle('hb-open',flag);
  opener.setAttribute('aria-expanded',flag);hideBehind();
  if(flag){
-  if(tab<0)show(0);else fitMath();
+  if(tab<0)show(0);else {showDestination();fitMath()}
   document.fonts.ready.then(fitMath);
   dismiss.focus({preventScroll:true});
  }else opener.focus({preventScroll:true});

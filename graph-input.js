@@ -39,7 +39,7 @@ function sync(){
  $('editor').querySelectorAll('[data-toggle]').forEach(btn=>btn.setAttribute('aria-pressed',current[btn.dataset.toggle]));
  $('editor').querySelectorAll('[data-dim]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.dim===current.dim));
  const slice=current.dim===2&&get3d(current);
- $('plot-note').textContent=slice?'Уравнения при z = 0 · проекция кривых и стрелок на xy':current.dim===3&&!current.pan?'Вращайте мышью · Shift для сдвига':'Перетащите для сдвига';
+ $('plot-note').textContent=slice?'Уравнения при z = 0 · проекция кривых и стрелок на xy':current.dim===3&&!current.pan?'Мышь — поворот · Shift и мышь — сдвиг':'Сдвиг перетаскиванием';
  $('undo').disabled=!history.length;
  $('scene-label').textContent=current.label;
  for(const name of ranges)if(document.activeElement!==$(name))$(name).value=current[name]
@@ -67,8 +67,8 @@ function build(auto=false,light=false){
   try{
    const geo=LabMath.geometry(obj,{...s,resolution:light?25:42});
    if(geo.count)s.drawings.push({rowId:row.id,color:row.color,customColor:row.customColor,geo});
-   else{msg.className='bad';msg.textContent='Нет точек в окне. Проверьте пределы и параметры.'}
-  }catch{msg.className='bad';msg.textContent='Проверьте формулу и границы.'}
+   else{msg.className='bad';msg.textContent='При этих параметрах в окне нет точек. Можно расширить пределы осей.'}
+  }catch{msg.className='bad';msg.textContent='По этой формуле и границам график не строится.'}
  }
  if(s.density)try{for(const k of LabMath.compile('('+s.density+')=0').keys)keys.add(k)}catch{}
  parameters([...keys]);sync();view.draw();if(!light)save();

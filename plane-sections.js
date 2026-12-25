@@ -411,7 +411,7 @@ function crossings(fn,lo,hi,n,domain=false){
 }
 function solve({source,params={},extent=3.2,mode='xy'}={}){
  const model=LabMath.compile(source);
- if(model.type!=='region'||model.usesZ)throw Error('Задайте плоскую область неравенствами по x и y.');
+ if(model.type!=='region'||model.usesZ)throw Error('Плоскую область здесь задают неравенства по x и y.');
  const ray=mode==='polar',radial=mode==='radial',xy=mode==='xy',round=ray||radial;
  if(!round&&!xy&&mode!=='yx')throw Error('Неизвестный порядок интегрирования.');
  const vars={...LabMath.parameters,...params,x:0,y:0};
@@ -610,11 +610,11 @@ function solve({source,params={},extent=3.2,mode='xy'}={}){
  }
  const result=trial(L);
  if(!result.parts.length){
-  return {...result,approximate:true,warning:'В этом окне не найдено области положительной площади. Проверьте неравенства или увеличьте предел осей.'}
+  return {...result,approximate:true,warning:'В этом окне не видно области положительной площади. Можно расширить пределы осей или уточнить неравенства.'}
  }
  result.approximate=!!(generic.length||flag.inexact||result.clipped);
  const notes=[];
- if(result.clipped)notes.push('Область выходит за пределы окна. Добавьте ограничивающие неравенства или увеличьте предел осей.');
+ if(result.clipped)notes.push('Часть области за краем окна. Можно расширить пределы осей или добавить ограничение.');
  if(generic.length)notes.push('Часть границ найдена численно. Обозначения g указывают на точки пересечения сечения с контуром.');
  else if(flag.inexact)notes.push('Десятичные пределы округлены.');
  result.warning=notes.join(' ');

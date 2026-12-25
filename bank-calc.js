@@ -41,9 +41,9 @@ const order={xy:'xy',yx:'yx',polar:'φr',radial:'rφ',cyl:'φrz',sph:'φθρ',xy
 const symbol=c=>({'φ':'\\varphi','ρ':'\\rho','θ':'\\theta'})[c]||c;
 function solveRegion({region,density,mode}){
  const source=LabMath.normalize(clean(region));
- if(source.length>550||density.length>200)throw Error('Выделите только одну область и одну функцию.');
+ if(source.length>550||density.length>200)throw Error('В записи области помещается до 550 знаков, в записи функции — до 200.');
  const shape=LabMath.compile(source);
- if(shape.type!=='region')throw Error('Укажите границы неравенствами. Например, x^2+y^2<=4; y>=0.');
+ if(shape.type!=='region')throw Error('Для области нужны неравенства. Например, x² + y² ≤ 4 и y ≥ 0 описывают верхнюю половину круга.');
  const solid=shape.usesZ,engine=solid?SolidSections:PlaneSections;
  if(!mode&&/x(?:\^2|²)\+y(?:\^2|²)/.test(source.replace(/\s+/g,''))){
   if(!solid)mode='polar';
@@ -53,18 +53,18 @@ function solveRegion({region,density,mode}){
  const params={...LabMath.parameters},letters=order[mode];
  const unknown=[...new Set((source+' '+density).replace(/(?:sqrt|tan|cos|sin|ln|log|exp|abs|pi)/g,'').match(/[a-zA-Z]/g)||[])].filter(k=>Object.hasOwn(params,k));
  const integrand=clean(density.trim()||'1');
- if(!solid&&/z/.test(integrand))throw Error('Функция содержит z. Укажите границы по z или уберите эту переменную.');
+ if(!solid&&/z/.test(integrand))throw Error('В функции есть z, а в описании области — только x и y. Для объёмной задачи нужны ещё границы по z.');
  let sol,extent;
  for(extent of [3.2,12,48,192]){
   sol=engine.solve({source,mode,params,extent});
   if(sol.parts?.length&&!sol.clipped)break;
  }
- if(!sol.parts?.length||sol.clipped)throw Error('Не удалось замкнуть область. Проверьте все знаки неравенств и границы.');
- if(sol.parts.length>28)throw Error('Слишком много частей. Уточните границы области.');
+ if(!sol.parts?.length||sol.clipped)throw Error('По этим неравенствам не удалось выделить ограниченную область. Возможно, одна из границ пропущена или знак обращён в другую сторону.');
+ if(sol.parts.length>28)throw Error('В области больше 28 частей. Их можно рассмотреть по отдельности.');
  const val=(solid?SolidSections:Quadrature).integrate(sol,{source:integrand,mode,params});
- if(!Number.isFinite(val.value))throw Error(val.warning||'Не удалось вычислить интеграл. Проверьте подынтегральную функцию.');
+ if(!Number.isFinite(val.value))throw Error(val.warning||'Значение интеграла найти не удалось. Возможно, на части области функция не определена.');
  const volume=integrand==='1',title=volume?(solid?'Объём тела':'Площадь области'):(solid?'Тройной интеграл':'Двойной интеграл');
- const steps=[{title:'Область интегрирования',body:'Берём пересечение условий '+region+'.'+(unknown.length?' Параметры для расчёта и рисунка: '+unknown.map(k=>k+' = '+params[k]).join(', ')+'.':'')}];
+ const steps=[{title:'Область интегрирования',body:'Нам нужны все точки, где одновременно выполняются условия '+region+'.'+(unknown.length?' Для расчёта и рисунка возьмём '+unknown.map(k=>k+' = '+params[k]).join(', ')+'.':'')}];
  const jac={polar:'r',radial:'r',cyl:'r',sph:'\\rho^2\\sin\\theta'}[mode];
  if(jac)steps.push({title:'Замена переменных',body:'Вместе с координатами меняем элемент '+(solid?'объёма':'площади')+'.',tex:mode==='sph'?'x=\\rho\\sin\\theta\\cos\\varphi,\\quad y=\\rho\\sin\\theta\\sin\\varphi,\\quad z=\\rho\\cos\\theta':'x=r\\cos\\varphi,\\quad y=r\\sin\\varphi'});
  const diff=[...letters].reverse().map(k=>'d'+symbol(k)).join('\\,');
@@ -80,13 +80,13 @@ function solveRegion({region,density,mode}){
    terms.push({bounds:list.map(interval).join(',\\quad '),formula:list.map(int).join('')+' '+fn+'\\,'+diff});
   }
  }
- steps.push({title:'Проекция и сечения',body:'Сначала находим диапазон '+letters[0]+'. При каждом фиксированном '+letters[0]+' границы пересекают сечение и дают пределы для '+letters[1]+(solid?'. В каждой точке проекции определяем границы для '+letters[2]:'')+'. '+(terms.length>1?'В местах смены границы разбиваем область на части.':'')});
+ steps.push({title:'Проекция и сечения',body:'Посмотрим, в каких пределах меняется '+letters[0]+'. Для каждого значения '+letters[0]+' сечение даёт пределы по '+letters[1]+'.'+(solid?' В каждой точке проекции остаётся найти пределы по '+letters[2]+'.':'')+(terms.length>1?' Там, где меняется граница, разделим область на части.':'')});
  for(const [i,t] of terms.entries()){
   steps.push({title:terms.length>1?'Пределы для части '+(i+1):'Пределы интегрирования',tex:t.bounds});
   steps.push({title:terms.length>1?'Слагаемое '+(i+1):'Повторный интеграл',tex:t.formula});
  }
  for(const s of val.steps||[])if(s)steps.push({title:'Вычисление',...(solid?{body:s}:{tex:s})});
- if(!val.exactTex)steps.push({title:'Численное интегрирование',body:'Вычисляем внутренний интеграл на каждом сечении, затем суммируем их по внешним переменным.'+(Number.isFinite(val.error)?' Оценка ошибки квадратуры ≈ '+val.error.toExponential(2)+'.':'')});
+ if(!val.exactTex)steps.push({title:'Численное интегрирование',body:'Сначала вычислим интеграл по каждому сечению. Затем проинтегрируем полученные значения по оставшимся переменным.'+(Number.isFinite(val.error)?' Оценка ошибки квадратуры ≈ '+val.error.toExponential(2)+'.':'')});
  if(val.warning||sol.warning)steps.push({title:'Точность',body:val.warning||sol.warning});
  const exact=val.exactTex&&!sol.approximate;
  const ans=(volume?(solid?'V':'S'):'I')+(exact?'='+val.exactTex:'\\approx '+String(+val.value.toPrecision(9)).replace(/e([+-]?\d+)/,'\\cdot10^{$1}'));
@@ -97,15 +97,15 @@ function solve({text,region='',density='',mode='',explicit=false}){
  if(!explicit&&/поток|циркуляц|ротор|дивергенц|градиент|(?:div|grad|rot)\s|[Ff]\s*=\s*\(/i.test(raw)){
   const field=window.OpenFlux?.solve(raw)||window.FieldSolve?.solve(raw);
   if(field)return field;
-  throw Error('Уточните компоненты поля, поверхность и ориентацию нормали. Для циркуляции укажите контур и направление обхода.');
+  throw Error('В записи поля нужны его компоненты. Для потока важны поверхность и направление нормали, для циркуляции — контур и направление обхода.');
  }
  if(!explicit&&!region){
   const symbolic=window.ExplainMath?.solve(raw);
   if(symbolic)return symbolic;
  }
- if(region&&!explicit&&density==='1'&&/плотност|\bρ\b|масс[уы]|момент инерц|поверхностн|криволинейн|[∬∭]/i.test(raw)&&!/(?:∬|∭)\s*(?:_?\{?[DVGД]\}?)?\s*1?\s*d\s*[xyz]/i.test(raw))throw Error('Проверьте тип интеграла. Для массы или интеграла по области введите подынтегральную функцию в поле «Функция».');
+ if(region&&!explicit&&density==='1'&&/плотност|\bρ\b|масс[уы]|момент инерц|поверхностн|криволинейн|[∬∭]/i.test(raw)&&!/(?:∬|∭)\s*(?:_?\{?[DVGД]\}?)?\s*1?\s*d\s*[xyz]/i.test(raw))throw Error('Подынтегральное выражение можно записать отдельно в поле «Функция». Для массы это плотность.');
  if(region)return solveRegion({region,density:density||'1',mode});
- throw Error('Не удалось однозначно прочитать задачу. Проверьте выражение, задайте область и функцию отдельно или выберите подходящий пример.');
+ throw Error('Условие пока не удалось разобрать. Область и функцию можно записать отдельно. В примерах есть и другие способы записи.');
 }
 return {read,solve,solveRegion};
 })();

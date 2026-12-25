@@ -77,30 +77,31 @@ function renderControlQuestion(question, index, state, updateStatus) {
   const field = controlElement('label', 'Мой ответ', 'practice-field');
   const input = controlElement('textarea');
   input.rows = 4;
+  input.placeholder = 'Достаточно наброска, чтобы открыть разбор.';
   input.maxLength = 4500;
   input.value = state.answer ?? '';
   field.append(input);
 
-  const review = controlElement('button', 'Показать критерии', 'primary');
+  const review = controlElement('button', 'Открыть разбор', 'primary');
   review.type = 'button';
   const feedback = controlElement('section', '', 'control-feedback');
   feedback.id = 'control-feedback-' + index;
   review.setAttribute('aria-controls', feedback.id);
   const criteria = controlElement('p');
   renderMathText(criteria, question.criteria);
-  feedback.append(controlElement('h4','Критерии самопроверки'), criteria);
+  feedback.append(controlElement('h4','Ход рассуждения'), criteria);
   const checkLabel = controlElement('label');
   const check = controlElement('input');
   check.type = 'checkbox';
   check.checked = Boolean(state.checked);
-  checkLabel.append(check, document.createTextNode(' Сверил ответ'));
+  checkLabel.append(check, document.createTextNode(' Ответ сверен'));
   feedback.append(checkLabel);
 
   function updateReview() {
     const answered = Boolean(input.value.trim());
     review.disabled = !answered;
     feedback.hidden = !answered || !state.shown;
-    review.textContent = feedback.hidden ? 'Показать критерии' : 'Скрыть критерии';
+    review.textContent = feedback.hidden ? 'Открыть разбор' : 'Свернуть разбор';
     review.setAttribute('aria-expanded', String(!feedback.hidden));
   }
   updateReview();
@@ -152,7 +153,7 @@ function renderControlVariant() {
   function updateStatus() {
     const answered = states.filter(state => String(state.answer ?? '').trim()).length;
     const checked = states.filter(state => state.checked).length;
-    controlStatus.textContent = 'Ответов ' + answered + ' из ' + states.length + ' · сверено ' + checked;
+    controlStatus.textContent = answered ? 'Записано ' + answered + ' из ' + states.length + (checked ? ' · сверено ' + checked : '') : '';
   }
   controlForm.replaceChildren(...variant.questions.map((question,index)=>{
     const card=renderControlQuestion(question,index,states[index],updateStatus);
@@ -168,7 +169,7 @@ function renderControlVariant() {
 function showControlMode(focus = false) {
   const [key, selectedVariant, fragment] = window.location.hash.slice(1).split('/');
   if(!availableTests.length) {
-    document.getElementById('control-heading').textContent='Контрольных пока нет. Создайте работу в разделе «Практика и контроль» на карте.';
+    document.getElementById('control-heading').textContent='Здесь пока нет вопросов. Свои можно добавить в тетради.';
     return;
   }
   const [mode, title] = availableTests.find(([item]) => item === key) ?? availableTests[0];

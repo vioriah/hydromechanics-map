@@ -27,11 +27,11 @@ function split(s,sep){
   if(lev>24)fail('Слишком много вложенных скобок');
   if(!lev&&s[j]===sep){list.push(s.slice(idx,j));idx=j+1}
  }
- if(lev)fail('Закройте скобку');list.push(s.slice(idx));return list
+ if(lev)fail('Не хватает закрывающей скобки');list.push(s.slice(idx));return list
 }
 function compile(source){
  if(source.length>300)fail('Одна строка может содержать до 300 знаков');
- let s=clean(normalize(source));if(!s)fail('Введите формулу');
+ let s=clean(normalize(source));if(!s)fail('Здесь нужна формула');
  const keys=new Set(),symbols=new Set();
  function scalar(str){
   const tokens=[];
@@ -57,11 +57,11 @@ function compile(source){
    if(typeof t==='number')left=()=>t;
    else if(Object.hasOwn(constants,t))left=()=>constants[t];
    else if(t==='-'||t==='+'){const n=exp(3);left=t==='-'?v=>-n(v):n}
-   else if(t==='('){left=exp();if(tokens[pos++]!==')')fail('Проверьте скобки')}
+   else if(t==='('){left=exp();if(tokens[pos++]!==')')fail('Скобки не образуют пару')}
    else if(Object.hasOwn(fn,t)){
-    if(tokens[pos++]!=='(')fail('Пишите '+t+'(x)');
+    if(tokens[pos++]!=='(')fail('Аргументы '+t+' записываются в скобках');
     const args=[exp()];while(tokens[pos]===','){pos++;args.push(exp())}
-    if(tokens[pos++]!==')')fail('Проверьте аргументы '+t);
+    if(tokens[pos++]!==')')fail('После аргументов '+t+' нужна закрывающая скобка');
     const f=fn[t],u=args[0],v=args[1];
     if(['min','max'].includes(t))left=a=>f(...args.map(g=>g(a)));
     else if(['pow','atan2'].includes(t)){if(args.length!==2)fail('Нужны два аргумента');left=a=>f(u(a),v(a))}
@@ -91,20 +91,20 @@ function compile(source){
  }
  for(const clause of clauses){
   const pieces=clause.split(/(<=|>=|=|>|<)/);
-  if(pieces.length<3)fail('Запишите ограничение со знаком <, > или =');
+  if(pieces.length<3)fail('В ограничении нужен знак <, > или =');
   const functions=pieces.filter((_,i)=>!(i%2)).map(scalar);
   for(let j=0;j<functions.length-1;j++){
    const a=functions[j],b=functions[j+1],op=pieces[2*j+1];
    if(op==='='){
-    if(zero||coords)fail('Для второго уравнения добавьте строку');
+    if(zero||coords)fail('Для второго уравнения нужна отдельная строка');
     zero=v=>a(v)-b(v);
     if(pieces[0]==='y'&&!pieces[2].includes('y'))explicit=b;
    }else tests.push(op.startsWith('<')?v=>a(v)-b(v):v=>b(v)-a(v))
   }
  }
- if(!coords&&['t','u','v'].some(t=>symbols.has(t)))fail('Для параметров используйте (x(t), y(t), z(t))');
- if(coords&&!field&&['x','y','z'].some(t=>symbols.has(t)))fail('В параметрической записи используйте t или u, v');
- if(field&&['t','u','v'].some(t=>symbols.has(t)))fail('В поле используйте координаты x, y, z');
+ if(!coords&&['t','u','v'].some(t=>symbols.has(t)))fail('Кривая с параметром t записывается как (x(t), y(t), z(t))');
+ if(coords&&!field&&['x','y','z'].some(t=>symbols.has(t)))fail('Параметр кривой — t, параметры поверхности — u и v');
+ if(field&&['t','u','v'].some(t=>symbols.has(t)))fail('Поле задаётся через координаты x, y, z');
  const type=field?'field':coords?(symbols.has('v')||symbols.has('u')?'patch':symbols.has('t')?'curve':'point'):zero?'equation':'region';
  const distance=zero||((v)=>{let m=-Infinity;for(const check of tests)m=Math.max(m,check(v));return m});
  return {type,coords,explicit,usesZ:symbols.has('z')||coords?.length===3,keys:[...keys],distance,

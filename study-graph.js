@@ -52,20 +52,20 @@ function makeStudyPrerequisites(target, dependencies) {
 
 function makeStudyPaths(source, target, dependencies) {
   if (!target || source === target) {
-    $('study-status').textContent = target ? 'Выберите два разных понятия.' : 'Выберите конечное понятие.';
+    $('study-status').textContent = target ? 'Путь связывает два разных понятия.' : 'К какому понятию хочется прийти?';
     return [];
   }
   const categories = new Set([...document.querySelectorAll('[data-study-category]:checked')]
     .map(element => element.dataset.studyCategory));
   if (!categories.size) {
-    $('study-status').textContent = 'Путь не найден. Включите хотя бы один вид связи.';
+    $('study-status').textContent = 'Сейчас все виды связей скрыты. Для поиска пути нужен хотя бы один.';
     return [];
   }
   const ranked = studyPaths(source, target, studyLinkData(dependencies), categories);
   // Avoid long detours presented as alternatives to a short teaching route.
   const paths = ranked.filter(path => path.length <= ranked[0].length + 2);
   const guide = paths.some(path => path.some(step => step.reversed))
-    ? ' Обратный обход показывает связь между темами. Вывод о причинах требует отдельного обоснования.'
+    ? ' По стрелке можно пройти и в обратную сторону. Из этого ещё не следует, что причина и следствие меняются местами.'
     : '';
   $('study-status').textContent = paths.length
     ? studyCount(paths.length, ['путь', 'пути', 'путей']) + '.' + guide
@@ -191,7 +191,7 @@ function setUpStudyGraph() {
   const target = $('study-target');
   const toggle = $('study-arrows');
   const options = [...nodes].sort((a, b) => a.title.localeCompare(b.title, 'ru'));
-  addOption(target, '', 'Выберите понятие');
+  addOption(target, '', 'Понятие');
   for (const node of options) {
     addOption(source, node.id, displayName(node));
     addOption(target, node.id, displayName(node));

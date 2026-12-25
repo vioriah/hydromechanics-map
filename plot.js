@@ -10,7 +10,7 @@ window.PlotView=(canvas,get,save)=>{
   drawLine(a,b,color,w);const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
   for(const a of [angle-Math.PI/4,angle+Math.PI/4])drawLine(b,[b[0]-k*Math.cos(a),b[1]-k*Math.sin(a)],color,w)
  }
- const text=(s,x,y,col=theme.ticks,size=12)=>{g.font='500 '+size+'px Inter, sans-serif';g.fillStyle=col;g.fillText(s,x,y)};
+ const text=(s,x,y,col=theme.ticks,size=12)=>{g.font='500 '+size+'px Golos Text, sans-serif';g.fillStyle=col;g.fillText(s,x,y)};
  function paint(){
   raf=0;
   if(!canvas.clientWidth||!canvas.clientHeight)return;

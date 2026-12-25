@@ -113,7 +113,7 @@ const question=(prompt,criteria,title)=>({prompt,criteria,title});
 exams.tickets.forEach(([first,second],i)=>{
  const f=Object.values(topics).find(a=>a.tickets?.includes(i+1));
  const nums=ticketQ[i],theory=nums.map(j=>exams.colloquium[j-1].a);
- const item=add('B',i+1,[f.id,...nums.map(j=>qTags[j-1])].join(' '),theoryTitles[i]+' · '+f.title,first+'\n\n'+second,[...theory,...f.steps],f.intro,4+i,{theory:theory.length,hint:'Сначала сформулируйте определение. Затем запишите поле скорости и проверьте, зависит ли оно от времени.'});
+ const item=add('B',i+1,[f.id,...nums.map(j=>qTags[j-1])].join(' '),theoryTitles[i]+' · '+f.title,first+'\n\n'+second,[...theory,...f.steps],f.intro,4+i,{theory:theory.length,hint:'Начнём с определения. Рядом запишем поле скорости и посмотрим, меняется ли оно со временем.'});
  tests.push({id:'test-b'+(i+1),mode:'tickets',pdf:item.pdf,title:item.title,to:'topic-'+f.id,questions:[question(first,theory.join(' '),theoryTitles[i]),question(second,f.steps.join(' '),f.title)]})
 });
 for(const [key,code,labels,page,name] of [['colloquium','Q',qTags,1,'Коллоквиум'],['kr1','K',kTags,2,'Кинематика и законы сохранения'],['kr2','L',lTags,3,'Динамика жидкости и теплопередача']]){

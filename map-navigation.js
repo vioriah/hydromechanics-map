@@ -99,14 +99,14 @@ async function copyMapLink(copy) {
     fallback.value = url;
     fallback.focus();
     fallback.select();
-    feedback.textContent = 'Скопируйте выделенный адрес.';
+    feedback.textContent = 'Выделенный адрес можно скопировать вручную.';
   }
 }
 
 function showMissingMapLink(reference) {
   const text = $('map-link-missing-text');
   text.textContent = isLocalMapReference(reference)
-    ? 'В этой карте нет такой записи. Проверьте ссылку или загрузите сохранённую карту.'
+    ? 'В этой карте такой записи нет. Возможно, она осталась в сохранённой копии.'
     : 'Объект по этой ссылке не найден. Его можно поискать по названию.';
   $('map-link-missing').hidden = false;
   text.focus({ preventScroll:true });

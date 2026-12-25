@@ -7,7 +7,7 @@ function isSolverReference(reference) {
 
 function solverLaunch(id) {
   const action = button('secondary solver-launch');
-  action.textContent = 'Решать на весь экран';
+  action.textContent = 'На весь экран';
   action.addEventListener('click', () => openSolver(id));
   return action;
 }
@@ -40,7 +40,7 @@ function showSolver(id, problem, restored = null) {
   const initiative = relationTask ? problem.initiative : !problem.number && node.initiative;
   setTone(dialog, initiative ? { initiative:true } : (node.initiative && problem.number ? domain : node));
   $('solver-title').textContent = markedName({ initiative }, problem.title);
-  const kind = relationTask ? 'Задача на связи' : problem.number ? taskCitation(problem) : 'Упражнение к понятию';
+  const kind = relationTask ? 'Связь понятий' : problem.number ? taskCitation(problem) : 'Упражнение к понятию';
   $('solver-discipline').textContent = domain.title + ' · ' + kind + (initiative ? ' · Авторское дополнение' : '');
   const prompt = relationTask ? exercisesForRelation(problem)[0] : problem.prompt;
   renderMathText($('solver-prompt'), prompt);
@@ -62,7 +62,7 @@ function showSolver(id, problem, restored = null) {
     }
   }));
   const note = document.createElement('small');
-  note.textContent = 'Эксперимент с распространением сигнала по графу.';
+  note.textContent = 'Можно проследить, к каким понятиям дойдёт сигнал.';
   $('solver-actions').replaceChildren(signal, note);
   if (!dialog.open) dialog.showModal();
   queueSolverFormulaLayout();

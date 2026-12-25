@@ -51,8 +51,8 @@
    .replace(/(∫∫[^\n]*?d[xy] d[xy][.,]?)\n[({]5\)(?=\nесли S )/gi,'$1\n(S)');
  }
  async function decode(blob){
-  if(!(blob instanceof Blob)||!blob.size)throw Error('Выберите фотографию или снимок экрана.');
-  if(blob.size>32*1024*1024)throw Error('Файл больше 32 МБ. Обрежьте снимок до одной задачи.');
+  if(!(blob instanceof Blob)||!blob.size)throw Error('Для распознавания нужна фотография или снимок экрана.');
+  if(blob.size>32*1024*1024)throw Error('Снимок больше 32 МБ. Можно оставить в рамке только одну задачу.');
   let image,url;
   try{
    if(window.createImageBitmap)image=await createImageBitmap(blob,{imageOrientation:'from-image'}).catch(()=>null);
@@ -71,13 +71,13 @@
    canvas.width=canvas.height=1;
    return {rgba:data.data.buffer,w:data.width,h:data.height};
   }catch{
-   throw Error('Не удалось прочитать снимок. Выберите чёткое изображение в PNG, JPEG или WebP.');
+   throw Error('Снимок не открылся. Подойдёт изображение в PNG, JPEG или WebP.');
   }finally{
    if(url)URL.revokeObjectURL(url);image?.close?.();
   }
  }
  async function read(file,progress=()=>{},signal){
-  if(!window.Worker||!window.WebAssembly)throw Error('В этом браузере нет поддержки распознавания. Введите условие вручную.');
+  if(!window.Worker||!window.WebAssembly)throw Error('Браузер не поддерживает распознавание. Условие можно записать вручную.');
   progress(.01,'Подготовка изображения');
   const pixels=await decode(file);
   return new Promise((resolve,reject)=>{
@@ -90,13 +90,13 @@
    if(signal?.aborted)return cancel();
    try{task=new Worker(base)}catch{return finish(null,Error('Не удалось запустить распознавание в браузере.'))}
    signal?.addEventListener('abort',cancel,{once:true});
-   timer=setTimeout(()=>finish(null,Error('Не удалось прочитать снимок за две минуты. Обрежьте фото до одной задачи.')),120000);
-   task.onerror=()=>finish(null,Error('Не удалось запустить модуль распознавания. Обновите страницу или введите условие вручную.'));
+   timer=setTimeout(()=>finish(null,Error('За две минуты прочитать снимок не удалось. Можно обвести рамкой только одну задачу.')),120000);
+   task.onerror=()=>finish(null,Error('Распознавание не запустилось. Можно обновить страницу или записать условие вручную.'));
    task.onmessage=({data})=>{
     if(data.error)return finish(null,Error(data.error));
     if(data.progress!=null)return progress(data.progress,data.status);
     const text=normalize(data.text);
-    if(!/[\p{L}\p{N}]/u.test(text))return finish(null,Error('Не удалось различить условие. Обрежьте фото до одной задачи или введите текст вручную.'));
+    if(!/[\p{L}\p{N}]/u.test(text))return finish(null,Error('Условие плохо различимо. Можно обвести рамкой одну задачу или записать текст вручную.'));
     finish(text);
    };
    task.postMessage(pixels,[pixels.rgba]);

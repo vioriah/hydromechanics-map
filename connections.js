@@ -284,7 +284,7 @@ function showConnectionInspector(edge) {
   });
   tools.append(reveal, edit);
   const practice = button('secondary');
-  practice.textContent = 'Задача связи';
+  practice.textContent = 'Связь понятий';
   practice.addEventListener('click', () => openRelationExercise(edge));
   tools.append(practice, solverLaunch('relation:' + edge.id));
   if (groupLink?.edges.length > 1) {
@@ -308,7 +308,7 @@ function addOption(select, value, title, selected = false) {
 function updateConnectionPicker() {
   const picker = $('relation-pick');
   picker.replaceChildren();
-  addOption(picker, '', 'Выберите связь', !activeEdge);
+  addOption(picker, '', 'Связь на карте', !activeEdge);
   for (const edge of [...edges].sort((a, b) => a.title.localeCompare(b.title, 'ru'))) {
     addOption(picker, edge.id, edge.title, edge === activeEdge);
   }
@@ -316,7 +316,7 @@ function updateConnectionPicker() {
 }
 
 function openConnectionEditor(edge = null) {
-  if(nodes.length<2) return openAuthor('topics',null,'Для связи нужны два понятия. Добавьте '+(nodes.length?'второе.':'первое.'));
+  if(nodes.length<2) return openAuthor('topics',null,nodes.length?'Для связи нужно ещё одно понятие.':'Для связи нужны два понятия.');
   $('editor-restore').hidden = !previousEdges;
   editingId = edge?.id ?? null;
   $('editor-title').textContent = edge ? 'Редактировать связь' : 'Добавить связь';
@@ -377,11 +377,11 @@ function setUpConnectionControls() {
   const nodesInOrder = [...nodes].sort((a,b) => a.title.localeCompare(b.title, 'ru'));
   for (const name of ['editor-from', 'editor-to']) {
     const select = $(name);
-    addOption(select, '', 'Выберите понятие');
+    addOption(select, '', 'Понятие');
     for (const node of nodesInOrder) addOption(select, node.id, displayName(node));
   }
   for (const kind of connectionKinds) addOption($('editor-kind'), kind, kind);
-  addOption($('editor-transfer-part'), '', 'Выберите раздел');
+  addOption($('editor-transfer-part'), '', 'Раздел');
   for (const part of groups.parts) addOption($('editor-transfer-part'), part.part, part.label);
   $('edge-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -405,7 +405,7 @@ function setUpConnectionControls() {
       transferCheck: $('editor-transfer-check').value
     });
     if (!edge) {
-      $('editor-error').textContent = 'Выберите два разных понятия и заполните название, формулировку и параметры.';
+      $('editor-error').textContent = 'Для связи нужны два разных понятия, название, формулировка и параметры.';
       return;
     }
     previousEdges = edges.slice();
