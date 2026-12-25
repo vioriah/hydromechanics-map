@@ -5,20 +5,32 @@
 
 /* Text, marginalia, titles and the wordmark. Maths keeps its own metrics. */
 :root{
- --bl-face:"Handjet",sans-serif;
- --bl-body:"Golos Text",system-ui,sans-serif;
- --bl-code:"IBM Plex Mono",monospace;
- --bl-name:"JetBrains Mono",monospace;
-
+ --bl-code:"Cascadia Mono",ui-monospace,monospace;
+ --bl-face:var(--bl-code);
+ --bl-name:var(--bl-code);
+ --bl-body:Inter,system-ui,sans-serif;
 }
 html[data-lily] body,body.atlas .bar,body .topbar,html body :is(button,input,select,textarea),.hb-panel,.hb-section h3,
-#lily-settings,.ly-picture span,.control-form,.practice-work,#bank :is(textarea,input,select),#workbench .filter-line>*,
-html body :is(.st-launch,.st-picker,.st-picker button),#scene #world text{font-family:var(--bl-body)}
+#lily-settings,.ly-picture span,.control-form,.practice-work,#bank :is(textarea,select,input:not(#bk-find)),#workbench .filter-line>*,
+:root[data-lily] :is(#bank, #workbench, .practice-work, .control-feedback) .st-launch,
+html body :is(.st-picker,.st-picker button),#scene #world text{font-family:var(--bl-code)}
+/* Continuous prose. Formulas keep KaTeX metrics, including in paragraphs. */
+html[data-lily] :is(p, blockquote, .g-caption, .remark, .bk-statement, .reading-quote,
+ .reading-definition, .exercise-task, .solver-statement, .control-card textarea),
+#bank textarea#bk-input, #g-feedback, #scene #world text.atlas-note {
+ font-family:var(--bl-body);
+}
+:root[data-lily] :is(nav, .bar, .topbar, .bl-contents, .bl-mark) {
+ font-variant-ligatures:none;
+}
+:root[data-lily] :is(h1,h2,h3,h4,h5,h6,summary,button,input,select,kbd,pre,code) {
+ font-family:var(--bl-code)
+}
 :root[data-lily] :is(.g-group,.g-source,.g-lecture,.g-limits,.limits,.g-meta>span,.g-step h4 button>span,.g-control output,#bk-sources small,#bk-crumb,.bk-step>b,.bk-pdf,#fb-percent,.fb-card header strong,.query kbd,.control-status,.fb-return b,.st-picker h3,.ly-credit,#lily-settings small,.g-eq small,.fb-equation.fb-plain,#fb-input,.expr textarea,code){
  font-family:var(--bl-code);font-variant-numeric:tabular-nums
 }
 :root[data-lily] :is(.bl-brand,.bar #brand,.bar #brand span,.topbar .brand,.topbar .brand>span),#scene #world text.atlas-wordmark{
- font-family:var(--bl-name);font-weight:800;letter-spacing:-.055em
+ font-family:var(--bl-name);font-weight:700;letter-spacing:-.045em
 }
 .bar #brand{white-space:nowrap;gap:10px;font-size:1.24rem}
 #scene #world text.atlas-heading{font-family:var(--bl-face);font-size:64px;letter-spacing:-.015em;font-weight:600}
@@ -26,12 +38,12 @@ html body :is(.st-launch,.st-picker,.st-picker button),#scene #world text{font-f
 #control-heading,#solver-title,.control-head h1,.st-picker header h2,.hb-top h2,.dialog-head h2,body:not(.atlas) main h1,
 #atlas-main #choice h2,#bl-heading,#workbench #fb-title,.bar h1,#workbench #prompt h2,body:not(.atlas) .empty-state h2,
 body:not(.atlas) #inspector h2,body:not(.atlas) .empty-board h2,.atlas #bench-title,.atlas #bk-title{
- font-family:var(--bl-face);font-weight:560;letter-spacing:-.012em;line-height:1.08
+ font-family:var(--bl-face);font-weight:600;letter-spacing:-.035em;line-height:1.15
 }
-#lesson .g-head h2{font-size:clamp(2.08rem,3.03cqw,3.1rem);text-wrap:balance}
-#bank #bk-head h2{font-size:2.25rem}
-#bank #bank-home,#workbench .fb-sidebar-head h2{font-size:1.7rem}
-#lily-settings h2,.hb-top h2,#control-heading,.dialog-head h2,.st-picker header h2,#solver-title{font-size:1.86rem}
+#lesson .g-head h2{font-size:clamp(1.65rem,2.68cqw,2.65rem);text-wrap:balance}
+#bank #bk-head h2{font-size:clamp(1.48rem,2.2vw,2.05rem);overflow-wrap:anywhere}
+#bank #bank-home,#workbench .fb-sidebar-head h2{font-size:1.42rem}
+#lily-settings h2,.hb-top h2,#control-heading,.dialog-head h2,.st-picker header h2,#solver-title{font-size:1.5rem}
 #lesson .g-group{letter-spacing:.075em;font-weight:500}
 #lesson :is(.g-meta,.g-under) .g-source{font-size:.88rem}
 #lesson .g-head p,.g-text p,#bank p{line-height:1.6}
@@ -52,11 +64,11 @@ html[data-lily] .bar .query,.bar .reference{border-radius:9px}
 #lesson .g-lecture,#lesson .g-source{font-weight:400}
 #lesson #syllabus .g-group{font-size:.82rem}
 #bank .bk-tools #bk-new,#bank .bk-tools .bk-primary{color:var(--accent);background:var(--tint);font-weight:500}
-#workbench .fb-tip{font-size:.875rem;gap:4px;flex-wrap:wrap}
-#workbench .fb-tip .ico{flex:none}
+#workbench .fb-tip{font-size:.875rem;gap:5px;align-items:flex-start;text-wrap:pretty}
+#workbench .fb-tip .ico{flex:none;margin-top:1px}
 #workbench #prompt>h3,#workbench .bench-head h2,#workbench #scene-label strong,#formula-board + #stage h2,
 #fb-dialog h2,body:not(.atlas) .empty h2,body:not(.atlas) .page-head h1,.atlas #topic-title{
- font:560 1.76rem/1.12 var(--bl-face);letter-spacing:-.014em
+ font:600 1.42rem/1.16 var(--bl-face);letter-spacing:-.014em
 }
 @media(min-width:1230px){
  html[data-lily] .bar #brand>span{display:inline}
@@ -82,12 +94,12 @@ html[data-lily] .bar .query,.bar .reference{border-radius:9px}
 #workbench #fb-empty{max-width:min(36rem,90%);text-wrap:balance;line-height:1.65;letter-spacing:normal}
 #lily-settings .ly-picture span:not(.bl-raster){font-family:var(--bl-code)}
 @container explain (max-width:739px){
- #lesson .g-head h2{font-size:clamp(1.72rem,5.6cqw,2.2rem)}
+ #lesson .g-head h2{font-size:clamp(1.28rem,5.45cqw,1.8rem)}
  #lesson .g-head .g-meta>span{font-size:.87rem}
 }
 @media(max-width:560px){
- #bank #bk-head h2{font-size:1.74rem}
- #bank #bank-home{font-size:1.44rem}
+ #bank #bk-head h2{font-size:1.36rem}
+ #bank #bank-home{font-size:1.22rem}
  #lesson .g-head h2{max-width:79%}
  #lesson .g-head .g-meta>span{font-size:.82rem}
 }
@@ -98,7 +110,7 @@ html[data-lily] .bar .query,.bar .reference{border-radius:9px}
 #bl-home{
  position:fixed;inset:0;width:100%;height:100%;max-height:none;max-width:none;
  padding:0;margin:0;overflow:auto;overscroll-behavior:contain;border:none;
- color:var(--ink);background:var(--bl-base);font-family:var(--bl-body);scrollbar-width:thin
+ color:var(--ink);background:var(--bl-base);font-family:var(--bl-code);scrollbar-width:thin
 }
 #bl-home::backdrop{background:var(--bl-base)}
 
@@ -120,25 +132,52 @@ html[data-lily] .bar .query,.bar .reference{border-radius:9px}
 .bl-tools [data-lily-open]{color:var(--cyan)}
 .bl-lead{align-self:center;justify-self:start;position:relative;margin-block:clamp(54px,9vh,152px) clamp(76px,15vh,213px);max-width:100%}
 #bl-heading{
- font-size:min(9.15vw,10rem);font-weight:520;letter-spacing:-.026em;line-height:1.04;
- margin:0 0 .21em -.038em;color:var(--ink);text-shadow:0 1px 15px var(--bl-base);outline:none
+ font-size:min(6.55vw,7.5rem);font-weight:400;letter-spacing:-.048em;line-height:1.15;
+ margin:0 0 .31em -.038em;color:var(--ink);text-shadow:0 1px 15px var(--bl-base);outline:none
 }
 .bl-lead p{font-size:clamp(1.06rem,1.42vw,1.38rem);line-height:1.56;letter-spacing:-.012em;max-width:24em;width:38vw;text-wrap:pretty;color:color-mix(in srgb,var(--ink) 77%,var(--muted));margin:0}
 .bl-contents{display:grid;justify-items:start;gap:clamp(1px,.6vh,8px);margin-top:clamp(32px,6.2vh,80px)}
 .bl-contents a{
  --tone:var(--cycle-1,var(--pink));
  gap:18px;min-height:44px;position:relative;color:var(--ink);
- font-size:clamp(1.12rem,1.47vw,1.43rem);font-weight:430;letter-spacing:-.018em;
+ font-size:clamp(1.12rem,1.47vw,1.43rem);font-weight:350;letter-spacing:-.018em;
  line-height:1.45;text-decoration:none;transition:color .24s
 }
 .bl-contents a:nth-child(2){--tone:var(--cycle-2,var(--cyan))}
 .bl-contents a:nth-child(3){--tone:var(--lilac)}
 .bl-contents a:nth-child(4){--tone:var(--gold)}
 .bl-contents a:nth-child(5){--tone:var(--sage)}
-.bl-contents svg{width:1.12em;height:1.12em;color:var(--tone);stroke-width:1.52}
+.bl-mark {
+ display:inline-block;flex:none;min-width:3ch;text-align:center;
+ font:400 1em/1 var(--bl-code);letter-spacing:0;white-space:pre;
+ color:var(--seq,var(--tone));font-variant-ligatures:none;user-select:none;
+}
+.bl-contents .bl-mark {color:var(--tone)}
+html[data-lily] .bar .modes button {font-weight:350;letter-spacing:-.022em}
+html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:600}
+#lesson #syllabus button:not([aria-current=step]),#bank .bk-row-link strong {font-weight:350}
+#lesson .g-head h2,#lesson .g-step h4 button,#lesson #syllabus button {overflow-wrap:anywhere}
+#lesson .g-step h4 button {letter-spacing:-.02em}
+#lesson .g-lecture {font-weight:350}
+@media(max-width:750px) {
+ .bar .modes .bl-mark {display:none}
+}
+@media(min-width:751px) and (max-width:1100px) {
+ html[data-lily] .bar .modes button {gap:5px;padding-inline:5px}
+}
+@media(min-width:941px) and (max-width:1330px) {
+ .bar #finder:not(.search-open) .query {padding-inline:6px;gap:4px}
+ .bar #finder:not(.search-open) .query input {font-size:.875rem}
+}
+@media(min-width:1151px) and (max-width:1310px) {
+ html[data-lily] .bar .modes button {padding-inline:7px}
+}
+@media(max-width:560px) {
+ #lesson .g-head h2 {hyphens:auto}
+}
 .bl-contents a:is(:hover,:focus-visible){color:var(--tone)}
 .bl-contents a:after{
- content:"...>" / "";width:2.9em;font:600 .9em/1 var(--bl-code);
+ content:"...>" / "";width:2.9em;font:600 .9em/1 var(--bl-code);font-variant-ligatures:none;
  opacity:0;transform:translateX(-.25em);transition:opacity .14s,transform .14s
 }
 .bl-contents a:is(:hover,:focus-visible,:active):after{transform:none;opacity:1}
@@ -173,7 +212,7 @@ html[data-lily] .bar .query,.bar .reference{border-radius:9px}
 @media(max-width:940px){
  .bl-page{--gutter:6.3vw}
  .bl-lead p{width:44vw}
- #bl-heading{font-size:10.7vw}
+ #bl-heading{font-size:7.48vw}
 }
 @media(max-width:700px){
  .bl-page{--gutter:7vw;grid-template-rows:auto 1fr}
@@ -184,7 +223,7 @@ html[data-lily] .bar .query,.bar .reference{border-radius:9px}
  .bl-photo{width:100%;height:95%;top:8%;right:-22%;mask-image:linear-gradient(to right,transparent 4%,#0003 29%,#000 75%),linear-gradient(0deg,transparent 0%,#000 36%,#000 53%,transparent 92%)}
  .bl-orbits{width:76%;height:35%;right:-22%;top:44%}
  .bl-lead{margin-block:clamp(54px,11svh,105px) clamp(60px,14svh,156px)}
- #bl-heading{font-size:16.7vw;margin-bottom:.4em}
+ #bl-heading{font-size:11.7vw;margin-bottom:.4em}
  .bl-lead p{width:min(79vw,22em);font-size:1.02rem;line-height:1.55;text-shadow:0 0 10px var(--bl-base);text-wrap:balance}
  .bl-contents{gap:5px;margin-top:clamp(36px,7svh,76px)}
  .bl-contents a{gap:13px;font-size:1.13rem;text-shadow:0 0 7px var(--bl-base),0 1px 11px var(--bl-base)}

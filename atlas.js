@@ -10,7 +10,7 @@ const text=(x,y,t,z,opts='')=>'<text x="'+x+'" y="'+(y+z*.35)+'" text-anchor="mi
 const rect=(w,h,r,opts='')=>'<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+r+'" '+opts+'/>';
 function formula(obj,y,z,maxW,maxH){
  if(!obj)return '';
- if(typeof obj==='string')return text(0,y,obj,Math.min(z*.75,maxW/(obj.length*.54)));
+ if(typeof obj==='string')return text(0,y,obj,Math.min(z*.75,maxW/(obj.length*.586)));
  const [l,t,w,h]=obj.box,k=Math.min(z/384,maxW/w,maxH/h);
  return '<g transform="translate(0 '+y+') scale('+k+') translate('+(-l-w/2)+' '+(-t-h/2)+')">'+obj.art+'</g>'
 }
@@ -50,10 +50,21 @@ function setup(){
  $('glyphs').innerHTML=Object.entries(glyphs).map(([id,d])=>'<path id="'+id+'" d="'+d+'"/>').join('')+
  Object.values(colors).map(cl=>'<marker markerUnits="strokeWidth" id="tip'+cl.slice(1)+'" refX="4" refY="4" markerWidth="5" markerHeight="8" viewBox="0 0 5 8" orient="auto"><path fill="none" stroke="'+cl+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d="M.8 .8L4 4L.8 7.2"/></marker>').join('');
  const wires=edges.map((e,i)=>'<path d="'+e.path+'" stroke-width="'+(Math.max(3.25,e.weight)+6)+'" stroke="#fbfcfd" class="wire"/>'+path(e,i,'class="wire" id="wire'+i+'" stroke="'+c(e)+'" stroke-width="'+Math.max(3.25,e.weight)+'" opacity=".94" marker-end="url(#tip'+c(e).slice(1)+')"')).join('');
- const badge='<g fill="#19384d"><text class="atlas-wordmark" x="69" y="61" font-size="20" font-weight="700" fill="#225979">Нейрокарта</text><text class="atlas-heading" x="68" y="132" font-size="54" font-weight="700">Гидромеханика</text><text x="1200" y="100" font-size="24">По стрелкам можно проследить связь между понятиями. У каждого узла есть свой рисунок и задача.</text><text x="7940" y="103" text-anchor="end" font-size="26" font-weight="700">'+nodes.length+' понятий · '+edges.length+' связей</text><path d="M65 177H7950M65 5473H7950" stroke="#c7d7df" stroke-width="2"/><text x="70" y="5510" font-size="18">Здесь вектор вихря равен половине ротора скорости. В теоремах Гаусса и Стокса считаем поле гладким во всей области.</text><text x="7940" y="5510" font-size="18" text-anchor="end">ρ — плотность · v — скорость · p — давление · T — температура</text></g>';
+ const badge='<g fill="#19384d"><text class="atlas-wordmark" x="69" y="61" font-size="20" font-weight="700" fill="#225979">Нейрокарта</text><text class="atlas-heading" x="68" y="132" font-size="54" font-weight="700">Гидромеханика</text><text class="atlas-note" x="1200" y="100" font-size="24">По стрелкам можно проследить связь между понятиями. У каждого узла есть свой рисунок и задача.</text><text x="7940" y="103" text-anchor="end" font-size="26" font-weight="700">'+nodes.length+' понятий · '+edges.length+' связей</text><path d="M65 177H7950M65 5473H7950" stroke="#c7d7df" stroke-width="2"/><text class="atlas-note" x="70" y="5510" font-size="18">Здесь вектор вихря равен половине ротора скорости. В теоремах Гаусса и Стокса считаем поле гладким во всей области.</text><text x="7940" y="5510" font-size="18" text-anchor="end">ρ — плотность · v — скорость · p — давление · T — температура</text></g>';
  world.innerHTML=badge+wires+edges.map((e,i)=>path(e,i,'class="edge-hit"')).join('')+edges.map(annotation).join('')+nodes.map(vertex).join('');
  mini.innerHTML=edges.map(e=>'<path d="'+e.path+'" stroke="'+c(e)+'" fill="none" stroke-width="10" opacity=".22"/>').join('')+nodes.map(n=>'<rect x="'+(n.x-n.w/2)+'" y="'+(n.y-n.h/2)+'" width="'+n.w+'" height="'+n.h+'" rx="18" fill="'+c(n)+'" opacity="'+(['law','summary'].includes(n.kind)?1:.35)+'"/>').join('')+'<rect id="window" fill="#10645f10" stroke="#10645f" rx="65" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
- const adjust=()=>{const changes=Array.from(world.querySelectorAll('text[data-span]')).map(el=>[el,Number(el.dataset.span)/el.getComputedTextLength()]);for(const [el,k] of changes)if(k<1)el.setAttribute('transform','scale('+k+' 1)')};
+ // Measure the loaded font at the intended size. Fit long labels without
+ // stretching the letters or moving their baselines away from the drawings.
+ const adjust=()=>{
+  const items=Array.from(world.querySelectorAll('text[data-span]'),el=>{
+   const w=el.getComputedTextLength();
+   return [el,w ? Math.min(1,Number(el.dataset.span)/w) : 1,el.getAttribute('y')];
+  });
+  for(const [el,k,y] of items){
+   if(k<1)el.setAttribute('transform','translate(0 '+(y*(1-k))+') scale('+k+')');
+   else el.removeAttribute('transform');
+  }
+ };
  document.fonts.ready.then(adjust);
  const observeDisplay=new ResizeObserver(()=>{
   if(board.clientWidth){adjust();observeDisplay.disconnect()}

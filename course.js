@@ -14,7 +14,7 @@ const arrow=(x,y,u,v,c=teal,w=2,k=7)=>{
  const a=Math.atan2(v-y,u-x),p=d=>[u-k*Math.cos(a+d),v-k*Math.sin(a+d)].join(' ');
  return line(x,y,u,v,c,w)+path('M'+p(.49)+'L'+u+' '+v+'L'+p(-.49),c,w)
 };
-const label=(x,y,s,c=dark,anchor='middle',z=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" style="font:600 '+z+'px Golos Text,Arial,sans-serif;letter-spacing:-.25px" stroke-linejoin="round">'+s+'</text>';
+const label=(x,y,s,c=dark,anchor='middle',z=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" style="font:600 '+z+'px Cascadia Mono,monospace;letter-spacing:-.25px" stroke-linejoin="round">'+s+'</text>';
 const curve=(fn,a=0,b=1,n=100)=>'M'+Array.from({length:n+1},(_,i)=>fn(a+(b-a)*i/n).join(' ')).join('L');
 const dash='stroke-dasharray="5 6"';
 function channel(i,f,mass){

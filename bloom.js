@@ -85,7 +85,7 @@
  function home(panel){
   const reading=panel.querySelector('[data-entry="study"]');
   for(const entry of panel.querySelectorAll('[data-entry]')){
-   const mark=$(entry.dataset.entry+'-mode').querySelector('svg').cloneNode(true);
+   const mark=$(entry.dataset.entry+'-mode').querySelector('.bl-mark').cloneNode(true);
    mark.setAttribute('aria-hidden','true');entry.prepend(mark)
   }
   const mode=panel.querySelector('[data-bl-night]'),swap=document.querySelector('.ly-tools [data-swap]');
