@@ -167,7 +167,7 @@ function quadrature(sol,mode,f,n,budget){
    const start=bounds[j-1],finish=bounds[j],half=(finish-start)/2,mid=start+half;
    if(half<=0)continue;
    for(const [point,w]of table){
-    if(--budget.slices<0)err('Участков слишком много для надёжного расчёта. Иногда их меньше при другом порядке интегрирования или в других координатах.');
+    if(--budget.slices<0)err('Участков слишком много для надежного расчета. Иногда их меньше при другом порядке интегрирования или в других координатах.');
     const outer=mid+point*half;
     const intervals=(sol.approximate||!part.bands?.length)&&sol.slice?sol.slice(outer):
      part.bands.map(b=>[b.lo(outer),b.hi(outer)]);
@@ -177,7 +177,7 @@ function quadrature(sol,mode,f,n,budget){
      if(hi<=lo)continue;
      const limits=partition(lo,hi,radial);
      for(let k=1;k<limits.length;k++){
-      if((budget.points-=n)<0)err('Сечений слишком много для надёжного расчёта. При другом порядке интегрирования их может оказаться меньше.');
+      if((budget.points-=n)<0)err('Сечений слишком много для надежного расчета. При другом порядке интегрирования их может оказаться меньше.');
       const h=(limits[k]-limits[k-1])/2,center=limits[k-1]+h;
       const scale=w*half*h;
       for(const [v,weight]of table){
@@ -214,7 +214,7 @@ function numeric(sol,mode,f){
    answer={value,error};
    if(error<=1e-8*Math.max(abs(value),mass*.01,1e-10)&&massChange<.002)return answer;
    if(n>=88&&massChange>.035&&mass>previous.mass&&abs(value)<.0001*mass)
-    err('Модуль функции даёт неустойчивый интеграл. Нельзя считать, что положительная и отрицательная части сокращаются.');
+    err('Модуль функции дает неустойчивый интеграл. Нельзя считать, что положительная и отрицательная части сокращаются.');
   }
   previous=sample
  }
@@ -551,7 +551,7 @@ function symbolic(sol,tree,params,mode){
  }catch{return partial.length&&partial.every(s=>s.length<360)?{partial}:null}
 }
 function integrate(solution,{source='1',params={},mode=solution.mode||'xy'}={}){
- if(!['xy','yx','polar','radial'].includes(mode))err('Для расчёта нужен порядок двойного интегрирования');
+ if(!['xy','yx','polar','radial'].includes(mode))err('Для расчета нужен порядок двойного интегрирования');
  if(!solution.parts?.length)return {value:NaN,error:NaN,warning:'Нет сечений положительной длины.'};
  const parsed=parse(source);
  const expr=LabMath.compile('('+source.replaceAll('π','(pi)')+')=0');

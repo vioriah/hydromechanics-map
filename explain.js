@@ -146,7 +146,7 @@ function derive(f,steps){
    if(!depends(a)||!depends(b)){
     title='Постоянный множитель';body='Выносим постоянный множитель за знак производной.'
    }else{
-    title='Произведение';body='Берём производную первого множителя, затем второго и складываем оба произведения.'
+    title='Произведение';body='Берем производную первого множителя, затем второго и складываем оба произведения.'
    }
   }else if(k==='/'){
    out=depends(b)?div(sub(mul(u,b),mul(a,v)),square(b)):div(u,b);
@@ -176,7 +176,7 @@ function derive(f,steps){
    const name=({tg:'tan',ctg:'cot',log:'ln',arcsin:'asin',arccos:'acos',arctan:'atan'})[t.name]||t.name;
    out=mul(outer[name](),u);
    title=a.v==='x'?'Табличная производная':'Правило цепочки';
-   body=a.v==='x'?'Используем производную этой элементарной функции.':'Сначала дифференцируем внешнюю функцию, затем умножаем на производную её аргумента.'
+   body=a.v==='x'?'Используем производную этой элементарной функции.':'Сначала дифференцируем внешнюю функцию, затем умножаем на производную ее аргумента.'
   }else stop();
   const p=polynomial(out);if(p)out=polyNode(p);
   if(steps&&steps.length<12)steps.push(step(title,body,raw`${par(tex(t))}'=${tex(out)}`));
@@ -188,7 +188,7 @@ function derivative(f){
  const steps=[step('Записываем функцию','Ищем скорость изменения функции по x.',raw`f(x)=${tex(f)}`)];
  const g=derive(f,steps),answerTex=raw`f'(x)=${tex(g)}`;
  if(steps.length===1)steps.push(step('Базовая производная',depends(f)?'Производная x равна единице.':'Производная постоянной равна нулю.',answerTex));
- steps.push(step('Сравниваем графики','Первая кривая показывает функцию, вторая — производную. Положительная производная соответствует росту функции, отрицательная — убыванию. Формула действует там, где все её составляющие и исходная функция определены.',answerTex));
+ steps.push(step('Сравниваем графики','Первая кривая показывает функцию, вторая — производную. Положительная производная соответствует росту функции, отрицательная — убыванию. Формула действует там, где все ее составляющие и исходная функция определены.',answerTex));
  return {title:'Производная функции',tags:['part','der'],steps,answer:"f′(x) = "+write(g),answerTex,expressions:['y='+write(f),'y='+write(g)],range:4}
 }
 // Try a symbolic rule only when its substitution is accounted for. Compare
@@ -240,7 +240,7 @@ function primitive(t,steps){
   if(!depends(a)&&b.name==='sqrt'){
    const r=polynomial(b.args[0]);
    if(r?.length===3&&r[0]===1&&r[1]===0&&r[2]===-1)
-    return done(mul(a,fn('asin',X)),'Интеграл арксинуса','Берём первообразную на интервале от −1 до 1.');
+    return done(mul(a,fn('asin',X)),'Интеграл арксинуса','Берем первообразную на интервале от −1 до 1.');
   }
   const logAnswer=known(b,fn('ln',fn('abs',b)),a);
   if(logAnswer)return logAnswer;
@@ -286,7 +286,7 @@ function primitive(t,steps){
     else if(g.name==='exp'||(g.kind==='^'&&g.a.v==='e'))H=g;
     if(H){
      const v=div(F,rational(r[1])),tail=mul(rational(p[1]/(r[1]*r[1])),H);
-     steps.push(step('Интегрирование по частям','Линейный множитель берём за u, остальное за dv. После дифференцирования u остаётся постоянная.',raw`u=${tex(w)},\quad dv=${tex(g)}\,dx,\quad v=${tex(v)}`));
+     steps.push(step('Интегрирование по частям','Линейный множитель берем за u, остальное за dv. После дифференцирования u остается постоянная.',raw`u=${tex(w)},\quad dv=${tex(g)}\,dx,\quad v=${tex(v)}`));
      return done(sub(mul(w,v),tail),'Собираем результат','Из произведения u и v вычитаем интеграл v du.',raw`\int u\,dv=uv-\int v\,du`)
     }
    }
@@ -400,7 +400,7 @@ function integral(f,A,B){
    range=Math.min(1000,Math.max(1,Math.max(Math.abs(lo),Math.abs(hi))*1.3,Math.min(maxY*1.12,Math.max(4,(hi-lo)*3))))
   }
  }
- return {title:limits?'Определённый интеграл':'Неопределённый интеграл',tags:limits?['one','NL']:['anti'],steps,answer,answerTex,expressions,range}
+ return {title:limits?'Определенный интеграл':'Неопределенный интеграл',tags:limits?['one','NL']:['anti'],steps,answer,answerTex,expressions,range}
 }
 
 function equation(lhs,rhs){
@@ -408,7 +408,7 @@ function equation(lhs,rhs){
  const p=polynomial(sub(lhs,rhs));if(!p||p.length>3)stop();
  const [c,b=0,a=0]=p,f=polyNode(p);
  const expressions=['y='+write(f),'y=0'];
- const steps=[step('Собираем подобные','Переносим всё в левую часть. Решения — абсциссы пересечений графика с осью x.',tex(f)+'=0')];
+ const steps=[step('Собираем подобные','Переносим все в левую часть. Решения — абсциссы пересечений графика с осью x.',tex(f)+'=0')];
  let answer,answerTex,roots=[];
  if(a){
   const d=b*b-4*a*c;
@@ -452,7 +452,7 @@ function clean(s){
   .replace(/\\(?:cdot|times)/g,'*').replace(/\\int(?=[^a-zA-Z]|$)/g,'∫')
   .replace(/\\(sin|cos|tan|cot|ln|log|exp|sqrt|arctan|arcsin|arccos|pi)\b/g,'$1')
   .replace(/\\mathrm\{d\}/g,'d').replace(/[·⋅×]/g,'*').replace(/÷/g,'/')
-  .replace(/[‐‑‒–—−]/g,'-').replace(/(?<![а-яё])х(?![а-яё])/g,'x').replace(/(?<![а-яё])у(?![а-яё])/g,'y')
+  .replace(/[‐‑‒–—−]/g,'-').replace(/(?<![а-я\u0451])х(?![а-я\u0451])/g,'x').replace(/(?<![а-я\u0451])у(?![а-я\u0451])/g,'y')
   .replace(/([₀-₉]+)/gu,m=>'_'+digits(m,'₀₁₂₃₄₅₆₇₈₉'))
   .replace(/([⁻]?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/gu,(_,sign,d)=>'^'+(sign?'-':'')+digits(d,'⁰¹²³⁴⁵⁶⁷⁸⁹'))
   .replace(/√/g,'sqrt').replace(/\s+/g,' ')
@@ -491,7 +491,7 @@ function dispatch(text){
  let t=clean(text);
  if(!t||/[∮∯∬∭∂]|∫.*∫|[<>≤≥]|d\s*[yz]/.test(t))stop();
  t=t.replace(/^(?:вычисли(?:ть|те)?|реши(?:ть|те)?|най(?:ти|ди(?:те)?)|взять|определить)\s*[:.]?\s*/,'')
-  .replace(/^(?:(?:не)?определ[её]нный |следующий )?интеграл(?:\s+от(?=\s+∫))?\s*[:.]?\s*∫?\s*/,'∫')
+  .replace(/^(?:(?:не)?определ[е\u0451]нный |следующий )?интеграл(?:\s+от(?=\s+∫))?\s*[:.]?\s*∫?\s*/,'∫')
   .replace(/^(?:i\s*=\s*)?(?:int(?=[ _^])|∫)\s*/,'∫')
   .replace(/^∫\s*от\s+(?!.*до\s*)/,'∫');
  // Keep a differential equation distinct from a request to differentiate.

@@ -9,7 +9,7 @@ const nextProblem='Течение Куэтта у теплоизолирован
 const unitTone=n=>' style="--seq:var(--cycle-'+window.HydroTones.lecture(units.findIndex(u=>u.n===n))+')"';
 const math=s=>katex.renderToString(s,{displayMode:true,strict:'ignore',throwOnError:true});
 const r=Hydro.rich, icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
-const caret='<svg class="g-chevron" viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const caret='<svg class="g-chevron" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><text class="key-ink" x="12" y="12" dy=".33em" font-size="21" text-anchor="middle" fill="currentColor" stroke="none">v</text></svg>';
 const scroll=$('g-scroll'),body=$('g-body'),rail=$('syllabus'),menu=$('g-select');
 const position={3:49,5:32,6:65,7:43,8:53,10:50,12:25,13:50,14:75,15:75,16:60,17:25,19:50,21:0,22:33,24:35,25:50,26:100};
 const state={},passed=new Set(),key='hydro.course.quizzes.v1';
@@ -32,7 +32,7 @@ function syllabus(){
 function progress(){
  rail.querySelectorAll('button').forEach(b=>{
   const n=+b.dataset.unit,done=passed.has(n);
-  b.querySelector('i').textContent=done?'✓':'';
+  b.querySelector('i').textContent=done?'+':'';
   b.title=(n===26?label(n):lecture(n).title)+(done?' · Ответ отмечен':'');
   b.setAttribute('aria-current',n===current?'step':'false');
  });
@@ -148,13 +148,13 @@ function topics(u){
 function footer(u){
  const next=units[units.indexOf(u)+1],prev=units[units.indexOf(u)-1];
  return '<div class="g-bridge"><div><strong>'+(next?'К соседней теме':'Если изменить одно условие')+'</strong><p>'+r(u.bridge)+'</p></div>'+
- '<div class="g-paging">'+(prev?data('read',prev.n,'← '+prev.short,'g-link'):'')+
- (next?data('read',next.n,next.short+' →','g-primary'):data('problem','T14.23',nextProblem+' →','g-primary'))+'</div></div>';
+ '<div class="g-paging">'+(prev?data('read',prev.n,'&lt;... '+prev.short,'g-link'):'')+
+ (next?data('read',next.n,next.short+' ...&gt;','g-primary'):data('problem','T14.23',nextProblem+' ...&gt;','g-primary'))+'</div></div>';
 }
 const flower='<button type="button" class="lily-art" data-lily-open aria-label="Оформление и фотография «Неоновая лилия»" title="Неоновая лилия · Настроить оформление"><img src="neon-lily.webp" alt="Розовая лилия с бирюзовыми листьями" fetchpriority="high"><lily-print aria-hidden="true"></lily-print></button>';
 function reading(u){
  body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span class="g-lecture"'+unitTone(u.n)+'>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+
- '<div class="g-main">'+diagram(u)+'<div class="g-reason"><div class="g-intro"><h3>Ход рассуждения</h3>'+data('expand',1,'Развернуть всё','g-link')+'</div>'+
+ '<div class="g-main">'+diagram(u)+'<div class="g-reason"><div class="g-intro"><h3>Ход рассуждения</h3>'+data('expand',1,'Развернуть все','g-link')+'</div>'+
  '<div id="g-steps">'+u.steps.map((s,i)=>step(u,s,i+1)).join('')+'</div>'+
  '<div class="g-take" id="g-take"><strong>Наблюдение</strong><p>'+r(u.take)+'</p></div>'+topics(u)+quiz(u)+'</div></div>'+footer(u);
  $('g-input').step=u.n===21?100:1;$('g-input').oninput=update;update();answer(state[current].answer);
@@ -166,7 +166,7 @@ function scrollToEl(el,top=14){
 function showSteps(){
  const {step,all}=state[current];
  const expand=body.querySelector('[data-expand]');
- expand.textContent=all?'По шагам':'Развернуть всё';
+ expand.textContent=all?'По шагам':'Развернуть все';
  expand.setAttribute('aria-pressed',all);
  body.querySelectorAll('[data-stepno]').forEach(b=>{
   const j=+b.dataset.stepno,active=all||step===j;
@@ -200,8 +200,8 @@ function links(u){
  const condition={3:'Движение вдоль одной оси',6:'Простой сдвиг',19:'Несжимаемая жидкость',21:'Условие прилипания',22:'Простой сдвиг',25:'Несжимаемая жидкость'};
  const n=u.n,trail=units.map(v=>'<button data-links="'+v.n+'" title="'+v.short+'"'+unitTone(v.n)+' aria-current="'+(v.n===n?'step':'false')+'">'+v.short+'</button>').join('');
  const edge=(id,why)=>data('links',id,'<strong'+unitTone(id)+'>'+label(id)+'</strong><p>'+r(why)+'</p>','g-edge');
- const left=incoming(n).map(([a,,why])=>edge(a,why)).join('')||'<div class="g-origin"><strong>Наблюдение</strong><p>Перемещение капли, делённое на время между двумя наблюдениями, даёт её среднюю скорость. Чем ближе друг к другу эти мгновения, тем точнее видна скорость в самой точке.</p></div>';
- const right=outgoing(n).map(([,b,why])=>edge(b,why)).join('')||'<div class="g-origin"><strong>Следующий опыт</strong><p>'+r(u.bridge)+'</p>'+data('problem','T14.23',nextProblem+' →','g-link')+'</div>';
+ const left=incoming(n).map(([a,,why])=>edge(a,why)).join('')||'<div class="g-origin"><strong>Наблюдение</strong><p>Перемещение капли, деленное на время между двумя наблюдениями, дает ее среднюю скорость. Чем ближе друг к другу эти мгновения, тем точнее видна скорость в самой точке.</p></div>';
+ const right=outgoing(n).map(([,b,why])=>edge(b,why)).join('')||'<div class="g-origin"><strong>Следующий опыт</strong><p>'+r(u.bridge)+'</p>'+data('problem','T14.23',nextProblem+' ...&gt;','g-link')+'</div>';
  body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span>Связи тем</span></div><h2>'+u.short+'</h2><p>'+r(u.lead)+'</p></header>'+
  '<div class="g-trail" aria-label="Цепочка лекций">'+trail+'</div>'+
  '<div class="g-network"><section><h3>Предпосылки</h3>'+left+'</section>'+

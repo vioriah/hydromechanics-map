@@ -12,7 +12,7 @@ let renderSearch;
 
 function searchText(value) {
   return mathNotation(String(value ?? '')).normalize('NFKC').toLocaleLowerCase('ru')
-    .replaceAll('ё','е').replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim();
+    .replaceAll('\u0451','е').replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim();
 }
 
 function searchHistoryState() {
@@ -100,7 +100,7 @@ function setUpSearch() {
     const row = button('practice-option search-option');
     row.dataset.searchResult = entry.id;
     const name = document.createElement('strong');
-    const title = (entry.initiative ? '★ ' : '') + entry.title;
+    const title = (entry.initiative ? '* ' : '') + entry.title;
     appendSearchHighlight(name, { text:title, ranges:searchHighlightRanges(title, query) });
     const meta = document.createElement('span');
     meta.className = 'search-result-meta';

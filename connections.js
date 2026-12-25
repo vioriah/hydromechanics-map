@@ -46,7 +46,7 @@ function saveConnections() {
 }
 
 function markedName(item, name = item.title) {
-  return (item.initiative ? '★ ' : '') + name;
+  return (item.initiative ? '* ' : '') + name;
 }
 
 function displayName(node) {
@@ -123,7 +123,7 @@ function showFocusedLine(line) {
   frameConnection(level, line.edges);
   $('status').textContent = line.edges.length > 1
     ? 'Части линии в центре, соседние связи по краям.'
-    : 'Связь в центре. По краям — её соседи.';
+    : 'Связь в центре. По краям — ее соседи.';
 }
 
 function readLine(line, reveal = true) {
@@ -316,7 +316,7 @@ function updateConnectionPicker() {
 }
 
 function openConnectionEditor(edge = null) {
-  if(nodes.length<2) return openAuthor('topics',null,nodes.length?'Для связи нужно ещё одно понятие.':'Для связи нужны два понятия.');
+  if(nodes.length<2) return openAuthor('topics',null,nodes.length?'Для связи нужно еще одно понятие.':'Для связи нужны два понятия.');
   $('editor-restore').hidden = !previousEdges;
   editingId = edge?.id ?? null;
   $('editor-title').textContent = edge ? 'Редактировать связь' : 'Добавить связь';

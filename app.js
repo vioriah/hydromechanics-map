@@ -592,7 +592,7 @@ function showInspector() {
     '<div class="signal"><div class="signal-top"><span>Активация</span><span class="signal-state" id="signal-state"></span></div>' +
     '<div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>' +
     '<div class="meter-label"><span id="charge"></span><span>порог 1</span></div></div>' +
-    '<div class="relations"><h3>Передаёт сигнал <span>' + links.length + '</span></h3></div>';
+    '<div class="relations"><h3>Передает сигнал <span>' + links.length + '</span></h3></div>';
   setTone(element, node);
   element.querySelector('.concept-type').textContent = node.subject ? partTitles[node.part - 1] : 'Часть ' + node.part;
   element.querySelector('.concept-title').textContent = displayName(node);
@@ -659,7 +659,7 @@ function syncSignal() {
     const sent = session?.sent.has(task.id);
     const received = session?.traced.has(task);
     taskSend.disabled = Boolean(sent);
-    const label = received ? 'Сигнал получен' : sent ? 'Сигнал идёт' : 'Подать сигнал · +' + fmt.format(task.weight);
+    const label = received ? 'Сигнал получен' : sent ? 'Сигнал идет' : 'Подать сигнал · +' + fmt.format(task.weight);
     if (taskSend.textContent !== label) taskSend.innerHTML = icon('pulse') + label;
   }
   exampleButtons.forEach((element, id) => element.classList.toggle('current', session?.source === id));
@@ -722,7 +722,7 @@ function activateRelation(edge) {
   session = startSession(edge.from);
   session.active = [edge];
   session.sent.add(edge.id);
-  $('status').textContent = 'Импульс идёт по связи «' + edge.title + '».';
+  $('status').textContent = 'Импульс идет по связи «' + edge.title + '».';
   syncSignal();
   if (compactMotion.matches) applyWaves(Infinity);
   requestDraw();
@@ -1367,7 +1367,7 @@ setUpAuthoring();
 if (nodes.length) {
   viewport.dataset.detail = detail;
   selectConcept(selected);
-  $('status').textContent = nodes.length === 1 ? 'Для связи нужно ещё одно понятие.' :
+  $('status').textContent = nodes.length === 1 ? 'Для связи нужно еще одно понятие.' :
     edges.length ? 'Узел открывает заметку, линия — связь между понятиями.' : 'В редакторе можно связать два понятия.';
 }
 new ResizeObserver(resizeGraph).observe(viewport);

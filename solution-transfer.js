@@ -4,7 +4,7 @@ window.SolutionTransfer=(()=>{
  'use strict';
  const handoff='hydro.pendingFormulas.v1',back='hydro.formulaReturn.v1';
  const tab=document.getElementById('board-mode');
- const logo='<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><path d="M3 17h8M3 21h6"/></svg>';
+ const logo='<svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><text class="key-ink" x="12" y="12" dy=".33em" font-size="24" text-anchor="middle" fill="currentColor" stroke="none">+</text></svg>';
  const code=el=>el.querySelector('annotation')?.textContent.trim();
  const substantive=tex=>/[=<>]|\\(?:int|sum|frac|approx|ge|le)/.test(tex);
  const labels={question:'Условие',step:'Ход решения',answer:'Ответ',topic:'Формула по теме',extra:'Свойства течения',criteria:'Пояснение'};
@@ -22,7 +22,7 @@ window.SolutionTransfer=(()=>{
   // handoff in this tab and never put the user's input into a URL.
   try{sessionStorage.setItem(handoff,JSON.stringify(entries))}
   catch{alert('Формулы остались в разборе. Для переноса на доску браузеру нужен доступ к хранилищу этой вкладки.');return}
-  location.assign('./?v=notes1#board')
+  location.assign('./?v=keys1#board')
  }
  function receive(){
   const entries=readOnce(handoff);
@@ -31,8 +31,8 @@ window.SolutionTransfer=(()=>{
  function returnTo(source){
   if(source.kind==='bank'||source.kind==='calc')return Bank.openSource(source);
   let url;
-  if(source.kind==='notebook')url='notebook.html?v=notes1#solve='+encodeURIComponent(source.id);
-  if(source.kind==='control')url='control.html?v=notes1#'+encodeURIComponent(source.mode)+'/'+encodeURIComponent(source.id)+'/control-feedback-'+Number(source.index);
+  if(source.kind==='notebook')url='notebook.html?v=keys1#solve='+encodeURIComponent(source.id);
+  if(source.kind==='control')url='control.html?v=keys1#'+encodeURIComponent(source.mode)+'/'+encodeURIComponent(source.id)+'/control-feedback-'+Number(source.index);
   if(!url)return false;
   try{sessionStorage.setItem(back,JSON.stringify(source))}catch{}
   location.assign(url);
@@ -113,7 +113,7 @@ window.SolutionTransfer=(()=>{
  function picker(entries){
   const dialog=document.createElement('dialog');
   dialog.className='st-picker';dialog.setAttribute('aria-labelledby','st-title');
-  dialog.innerHTML='<header><h2 id="st-title">'+logo+'Формулы из разбора</h2><button type="button" class="st-close" aria-label="Закрыть">×</button></header>'+
+  dialog.innerHTML='<header><h2 id="st-title">'+logo+'Формулы из разбора</h2><button type="button" class="st-close" aria-label="Закрыть">x</button></header>'+
    '<p class="st-name"></p><div class="st-list"></div><footer><button type="button" class="st-all">Выбрать все</button><button type="button" class="st-submit" disabled>Перенести</button></footer>';
   dialog.querySelector('.st-name').textContent=entries[0].source.name;
   const list=dialog.querySelector('.st-list'),all=dialog.querySelector('.st-all'),submit=dialog.querySelector('.st-submit');

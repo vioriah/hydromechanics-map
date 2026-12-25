@@ -156,7 +156,7 @@ function openAuthor(kind,entry=null,notice=''){
     const details=inputSection('Условия, примеры и связи',!!entry);
     field(details,'conditions','Условия по одному в строке',data?.conditions,{rows:2});
     field(details,'mistake','Где легко ошибиться',data?.mistake,{rows:2});
-    field(details,'transfer','Где ещё работает',data?.transfer,{rows:2});
+    field(details,'transfer','Где еще работает',data?.transfer,{rows:2});
     field(details,'limit','Ограничение или контрпример',data?.limit,{rows:2});
     field(details,'example','Пример',data?.example,{rows:3});
     field(details,'keywords','Ключевые слова через запятую',data?.keywords);
@@ -181,7 +181,7 @@ function openAuthor(kind,entry=null,notice=''){
     field(details,'question','Вопрос для самопроверки',data?.question,{rows:2});
     field(details,'answer','Разбор',data?.answer,{rows:2});
   }
-  host.append(make('small','Обязательные поля отмечены звёздочкой. Формулы в тексте можно выделять знаками $.' ,'author-hint'));
+  host.append(make('small','Обязательные поля отмечены звездочкой. Формулы в тексте можно выделять знаками $.' ,'author-hint'));
   dialog.showModal();
   dialog.scrollTop=0;title.focus({preventScroll:true});
 }
@@ -207,7 +207,7 @@ function saveEntry(event){
     item.questions=fd.getAll('question').map((q,i)=>({prompt:cleanText(q),criteria:cleanText(criteria[i])}));
   }
   const error=msg=>{$('author-error').textContent=msg;$('author-error').scrollIntoView({block:'nearest'});};
-  if([...form.querySelectorAll('[required]')].some(el=>!el.value.trim()))return error('Остались пустые поля со звёздочкой.');
+  if([...form.querySelectorAll('[required]')].some(el=>!el.value.trim()))return error('Остались пустые поля со звездочкой.');
   if(!validLink(item.url)||!validLink(item.image))return error('Адрес должен начинаться с https:// или http://');
   if(kind==='sources'&&!item.url&&!item.body&&!item.cues&&!item.image&&!item.question)return error('Для записи нужен текст материала или ссылка.');
   if(kind==='topics'&&paper.topics.some(n=>n.id!==id&&groupKey(n.domain,n.section,n.cluster,n.title)===groupKey(item.domain,item.section,item.cluster,item.title)))return error('В этой группе уже есть понятие с таким названием. Можно изменить название или группу.');
@@ -413,7 +413,7 @@ async function importPaper(file){
   if(!file)return;
   try{
     const data=JSON.parse(await file.text());
-    if(data.format!=='neurokarta-v1')throw new Error('Для загрузки нужна сохранённая копия карты в формате JSON.');
+    if(data.format!=='neurokarta-v1')throw new Error('Для загрузки нужна сохраненная копия карты в формате JSON.');
     const map=validatePaper(data.map);
     const next={map,layout:{},panels:{},practice:{},control:{}};
     for(const topic of map.topics){
@@ -454,7 +454,7 @@ function updateAuthorState(){
   for(const btn of levelButtons)btn.disabled=empty;
   if(empty){
     for(const name of panelNames)setPanel(name,false);
-    $('status').textContent=loadProblem?'Не удалось прочитать данные браузера. Если есть копия карты, её можно загрузить из файла.':'Изменения сохраняются в этом браузере.';
+    $('status').textContent=loadProblem?'Не удалось прочитать данные браузера. Если есть копия карты, ее можно загрузить из файла.':'Изменения сохраняются в этом браузере.';
     $('stats').textContent='0 понятий';
   }
   $('new-relation').title=nodes.length<2?'Для связи нужны два понятия':'';

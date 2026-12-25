@@ -36,7 +36,7 @@ body:not(.atlas) #inspector h2,body:not(.atlas) .empty-board h2,.atlas #bench-ti
 #lesson :is(.g-meta,.g-under) .g-source{font-size:.88rem}
 #lesson .g-head p,.g-text p,#bank p{line-height:1.6}
 #lesson .g-lecture{font-weight:500}
-#lesson .g-lecture:before{content:"✳";margin-right:9px;font-size:1.15em}
+#lesson .g-lecture:before{content:"*" / "";margin-right:9px;font:600 1.15em var(--bl-code)}
 #lesson .g-head .lily-art img{filter:saturate(1.02)}
 html[data-lily] .bar{background:var(--surface);border-color:var(--line)}
 html[data-lily] .bar .modes{background:transparent}
@@ -137,8 +137,11 @@ html[data-lily] .bar .query,.bar .reference{border-radius:9px}
 .bl-contents a:nth-child(5){--tone:var(--sage)}
 .bl-contents svg{width:1.12em;height:1.12em;color:var(--tone);stroke-width:1.52}
 .bl-contents a:is(:hover,:focus-visible){color:var(--tone)}
-.bl-contents a:after{content:"";width:2.9em;height:1px;background:linear-gradient(90deg,var(--tone),transparent);opacity:0;transform-origin:left;transform:scaleX(0);transition:opacity .32s,transform .42s}
-.bl-contents a:is(:hover,:focus-visible):after{transform:scaleX(1);opacity:.65}
+.bl-contents a:after{
+ content:"...>" / "";width:2.9em;font:600 .9em/1 var(--bl-code);
+ opacity:0;transform:translateX(-.25em);transition:opacity .14s,transform .14s
+}
+.bl-contents a:is(:hover,:focus-visible,:active):after{transform:none;opacity:1}
 #bl-home :is(a,button):focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .bl-photo{position:absolute;z-index:-2;right:0;top:0;width:min(63vw,1220px);height:100%;pointer-events:none;mask-image:linear-gradient(to right,transparent 0%,#0003 13%,#000 48%),linear-gradient(0deg,transparent 0%,#0004 16%,#000 40%,#000 70%,transparent 100%);mask-composite:intersect}
 .bl-photo img{width:100%;height:100%;object-fit:cover;object-position:46% 79%;display:block;filter:saturate(1.02);opacity:.91}
@@ -349,7 +352,28 @@ html[data-lily] .bar .query,.bar .reference{border-radius:9px}
     }
     &:focus-visible {outline:2px solid var(--reverse-fill);outline-offset:2px}
   }
-  #bl-home .bl-contents a:is(:hover,:focus-visible,:active)::after {
-    background:linear-gradient(90deg,currentColor,transparent);
-  }
+}
+
+/* Plain text in the same icon boxes as the controls. Preserve all hit areas. */
+.key-ink {
+  font-family:var(--bl-code);font-weight:600;font-variant-ligatures:none;
+  letter-spacing:0;pointer-events:none;user-select:none;
+}
+#syllabus-toggle .fold-arrow {transform-origin:12px 12px}
+#syllabus button i {font-family:var(--bl-code)}
+#bank .bk-row-link:not(.bk-personal) {
+  display:flex;gap:.6em;align-items:baseline;
+}
+#bank .bk-row-link:not(.bk-personal) strong {
+  border:0;padding-inline-start:0;min-width:0;
+}
+#bank .bk-flower {
+  flex:none;display:block;width:1.13em;height:1.13em;position:relative;top:.2em;
+  fill:currentColor;color:var(--seq,var(--accent));pointer-events:none;
+}
+#bank .bk-row-link:is(:hover,:active,:focus-visible) .bk-flower {color:inherit}
+#bank .bk-step p.bk-aside {margin:.6em 0 0;color:var(--text-soft)}
+#bank .bk-aside span {font:600 1em var(--bl-code);color:var(--seq,var(--accent))}
+.g-network section+section:before, #live-rule:not(:empty)::after {
+  content:"..>" / "";font:600 .9rem var(--bl-code)
 }

@@ -597,7 +597,7 @@ function closedForm(model,f){
    factor*=hi-lo;
    first.push((hi+lo)/2);second.push((lo*lo+hi*lo+hi*hi)/3)
   }
-  explanation='Объём прямоугольного бруса равен произведению длин трёх рёбер.'
+  explanation='Объем прямоугольного бруса равен произведению длин трех ребер.'
  }else if(square.every(v=>!v)&&rows.length===4&&rows.filter(p=>!p[0]&&univariate(p)>=0&&p[1+univariate(p)]<0).length===3){
   const plane=rows.find(p=>p[0]<0&&p.slice(1,4).every(v=>v>0));
   if(!plane)return;
@@ -616,7 +616,7 @@ function closedForm(model,f){
    if(!small(ellipsoid[1]-ellipsoid[2])||!small(ellipsoid[1]-ellipsoid[3])||axes.some(a=>a.c)||f.slice(1).some(Boolean))return;
    const radius=sqrt(-ellipsoid[0]/ellipsoid[1]),cuts=axes.filter(a=>!a.pos||!a.neg).length;
    factor=f[0]*4*radius**3/3/2**cuts;
-   explanation='В сферических координатах граница конуса образует угол π/4 с осью z. Интеграл sin θ от 0 до π/4 даёт 1 − 1/√2. Интеграл ρ² даёт куб радиуса, делённый на три. Учитываем доступные углы и число полостей конуса.';
+   explanation='В сферических координатах граница конуса образует угол π/4 с осью z. Интеграл sin θ от 0 до π/4 дает 1 − 1/√2. Интеграл ρ² дает куб радиуса, деленный на три. Учитываем доступные углы и число полостей конуса.';
    return {factor,pi:true,explanation,multiplier:1-1/Math.SQRT2,suffix:'\\left(1-\\frac{1}{\\sqrt{2}}\\right)'}
   }
   const radii=ellipsoid.slice(1).map(n=>sqrt(-ellipsoid[0]/n));
@@ -631,7 +631,7 @@ function closedForm(model,f){
    const cj=axes[j].c,ck=axes[k].c;
    cross.push(cj*first[k]+ck*first[j]-cj*ck)
   }
-  explanation='Масштабируем единичный шар вдоль осей. Его объём 4π/3 умножается на произведение полуосей.'+(signs.some(Boolean)?' Каждая координатная плоскость через центр оставляет половину соответствующей части.':'')
+  explanation='Масштабируем единичный шар вдоль осей. Его объем 4π/3 умножается на произведение полуосей.'+(signs.some(Boolean)?' Каждая координатная плоскость через центр оставляет половину соответствующей части.':'')
  }else if(square[0]&&square[1]&&!square[2]&&f.every((v,i)=>[0,3,6].includes(i)||!v)){
   // In the normalized projection s = r². The two heights are affine in s.
   const q=cylindrical(sys);if(!q||q.parts.length!==1)return;
@@ -644,13 +644,13 @@ function closedForm(model,f){
   if(!levels||levels[2].minus.length!==1||levels[2].plus.length!==1)return;
   factor=(p.hi-p.lo)/TAU*radial*radial*(h(0)+4*h(.5)+h(1))/6;
   pi=true;
-  explanation='Интегрируем по высоте от нижней границы до верхней. В круговой проекции замена s = r² даёт r dr = ds/2. Полученный многочлен по s интегрируем по всему диапазону.';
+  explanation='Интегрируем по высоте от нижней границы до верхней. В круговой проекции замена s = r² дает r dr = ds/2. Полученный многочлен по s интегрируем по всему диапазону.';
   return {factor,pi,explanation}
  }else return;
  if(!cross.length)for(const [j,k] of [[0,1],[0,2],[1,2]])cross.push(first[j]*first[k]);
  const moments=[1,...first,...second,...cross];
  factor*=moments.reduce((total,v,k)=>total+v*f[k],0);
- if(f.slice(1).some(Boolean))explanation+=' Раскладываем плотность по степеням координат. Интеграл каждого слагаемого равен его среднему по телу, умноженному на объём.';
+ if(f.slice(1).some(Boolean))explanation+=' Раскладываем плотность по степеням координат. Интеграл каждого слагаемого равен его среднему по телу, умноженному на объем.';
  return {factor,pi,explanation}
 }
 function exactResult(solution,source,params,v,error){
@@ -675,7 +675,7 @@ function integrate(solution,{source='1',params={},mode=solution.mode}={}){
  if(mode!==solution.mode)throw new Error('В новых координатах нужны другие пределы интегрирования.');
  const f=LabMath.compile('0=('+source+')');
  const bands=(p,t)=>solution.approximate?solution.slice(t):p.bands.map(b=>[b.lo(t),b.hi(t)]);
- if(f.type!=='equation'||f.hasLimits)throw new Error('Здесь нужна функция трёх переменных.');
+ if(f.type!=='equation'||f.hasLimits)throw new Error('Здесь нужна функция трех переменных.');
  function value(t,s,u){
   [state.x,state.y,state.z]=cart(mode,t,s,u);
   const v=-f.distance(state)*(mode==='cyl'?s:mode==='sph'?u*u*Math.sin(s):1);

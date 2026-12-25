@@ -150,10 +150,10 @@ function vectorCard(values){
   const matrix=F.map(a=>grad(a,'xyz'));
   const divergence=add(add(matrix[0][0],matrix[1][1]),matrix[2][2]);
   const curl=[sub(matrix[2][1],matrix[1][2]),sub(matrix[0][2],matrix[2][0]),sub(matrix[1][0],matrix[0][1])];
-  const flux=row('Дивергенция','\\operatorname{div}\\mathbf F='+(planar?'P_x+Q_y':'P_x+Q_y+R_z')+'='+tex(divergence),planar?'Интеграл дивергенции по области даёт поток наружу через её границу.':'По Гауссу интеграл от дивергенции по телу равен потоку через его оболочку с внешней нормалью.');
-  const circ=planar?row('Плоский ротор','Q_x-P_y='+tex(curl[2]),'По Грину интеграл этого выражения по области даёт циркуляцию вдоль положительно ориентированного контура.'):
-    row('Ротор','\\operatorname{rot}\\mathbf F='+vec(curl),'По Стоксу поток ротора через ориентированную поверхность равен циркуляции по её краю.');
-  const result=card(title,topics,intro,flux,circ,row('Условия','\\mathbf F\\in C^1','Здесь мы считаем поле гладким вплоть до границы. Если внутри есть особая точка, её окрестность стоит рассмотреть отдельно.'));
+  const flux=row('Дивергенция','\\operatorname{div}\\mathbf F='+(planar?'P_x+Q_y':'P_x+Q_y+R_z')+'='+tex(divergence),planar?'Интеграл дивергенции по области дает поток наружу через ее границу.':'По Гауссу интеграл от дивергенции по телу равен потоку через его оболочку с внешней нормалью.');
+  const circ=planar?row('Плоский ротор','Q_x-P_y='+tex(curl[2]),'По Грину интеграл этого выражения по области дает циркуляцию вдоль положительно ориентированного контура.'):
+    row('Ротор','\\operatorname{rot}\\mathbf F='+vec(curl),'По Стоксу поток ротора через ориентированную поверхность равен циркуляции по ее краю.');
+  const result=card(title,topics,intro,flux,circ,row('Условия','\\mathbf F\\in C^1','Здесь мы считаем поле гладким вплоть до границы. Если внутри есть особая точка, ее окрестность стоит рассмотреть отдельно.'));
   result.fieldDimension=planar?2:3;
   result.divergence=editable(divergence);
   if(planar)result.curl=editable(curl[2]);
@@ -171,7 +171,7 @@ function parametric(values,type){
    const vel=values.map(q=>d(q,'t'));
    desc.rows.push(row('Скорость',"\\mathbf r'(t)="+vec(vel)),row('Элемент длины','dl='+norm(vel)+'\\,dt','Параметр t возрастает. Длина всегда учитывается с положительным знаком.'))
   }catch{
-   desc.rows.push(row('Гладкие участки',raw`dl=|\mathbf r'(t)|\,dt`,'В точке излома направление скорости может меняться скачком. По обе стороны от неё скорость найдём отдельно.'))
+   desc.rows.push(row('Гладкие участки',raw`dl=|\mathbf r'(t)|\,dt`,'В точке излома направление скорости может меняться скачком. По обе стороны от нее скорость найдем отдельно.'))
   }
   desc.rows.push(row('Работа',raw`\int_{t_0}^{t_1}\mathbf F(\mathbf r(t))\cdot\mathbf r'(t)\,dt`,'Изменение направления обхода меняет знак работы.'));
   return desc
@@ -222,7 +222,7 @@ function radialShape(eq,params){
   const rightValue=LabMath.compile('('+rawConstant+')=0').distance(params);
   if(!Number.isFinite(rightValue))return;
   if(rightValue<0)return card('Нет вещественных точек','position',display,row('Сумма квадратов','\\sum_i u_i^2\\ge0','Правая часть отрицательна.'));
-  if(!rightValue)return card('Нулевой радиус','position',display,row('Радиус','r=0',cylinder?'При нулевом радиусе от цилиндра остаётся его ось.':'При нулевом радиусе остаётся только центр.'));
+  if(!rightValue)return card('Нулевой радиус','position',display,row('Радиус','r=0',cylinder?'При нулевом радиусе от цилиндра остается его ось.':'При нулевом радиусе остается только центр.'));
   if(isSquare(constant)){
    const base=constant.a;
    radius=base.kind==='var'&&params[base.v]>0?base:base.kind==='num'?base:func('abs',base)
@@ -244,7 +244,7 @@ function radialShape(eq,params){
    const chart=sphere?'x='+x+'\\sin\\theta\\cos\\varphi,\\quad y='+y+'\\sin\\theta\\sin\\varphi,\\quad z='+z+'\\cos\\theta':'x='+x+'\\cos\\varphi,\\quad y='+y+'\\sin\\varphi';
    o.rows.push(row('Параметризация',chart,cylinder?'Высота z меняется независимо.':restricted?'Ограничения из исходной записи остаются в силе.':null))
   }
-  if(!restricted&&!cylinder)o.rows.push(row(sphere?'Объём тела':'Площадь внутри',sphere?'V=\\frac43\\pi\\cdot '+tex(radii.reduce(mul)):'A=\\pi\\cdot '+tex(radii.reduce(mul))));
+  if(!restricted&&!cylinder)o.rows.push(row(sphere?'Объем тела':'Площадь внутри',sphere?'V=\\frac43\\pi\\cdot '+tex(radii.reduce(mul)):'A=\\pi\\cdot '+tex(radii.reduce(mul))));
   return toRegion(o,sphere?'Исследовать тело':cylinder?'Исследовать цилиндр':'Исследовать область эллипса')
  }
  const center=axes.map(p=>p.center);
@@ -262,7 +262,7 @@ function radialShape(eq,params){
    row('Углы',angle+',\\quad 0\\le\\varphi<2\\pi','Угол θ отсчитываем от положительной полуоси z. '+(upper||lower?'':addendum)),
    row('Внешняя единичная нормаль','\\mathbf n=\\frac{'+point+'}{'+r+'}'+(origin?'':',\\quad\\mathbf c='+vec(center))),
    row('Элемент площади','dS='+r2+'\\sin\\theta\\,d\\theta\\,d\\varphi','При переходе от поверхности к телу радиус становится переменной.'));
-  if(!restricted||upper||lower)out.rows.push(row('Площадь и объём внутри','S='+(restricted?'2':'4')+'\\pi\\cdot '+r2+',\\quad V=\\frac{'+(restricted?'2':'4')+'\\pi}{3}\\cdot '+r3));
+  if(!restricted||upper||lower)out.rows.push(row('Площадь и объем внутри','S='+(restricted?'2':'4')+'\\pi\\cdot '+r2+',\\quad V=\\frac{'+(restricted?'2':'4')+'\\pi}{3}\\cdot '+r3));
   return toRegion(out,upper||lower?'Исследовать полушар':restricted?'Исследовать часть шара':'Исследовать шар')
  }
  const pair='x='+shifted(0,'\\cos\\varphi')+',\\quad y='+shifted(1,'\\sin\\varphi');
@@ -326,7 +326,7 @@ function implicit(eq){
    const v='xyz'[idx],base=(three?'xyz':'xy').replace(v,'').split('').map(w=>'\\,d'+w).join('');
    out.rows.push(row(three?'Элемент площади':'Элемент длины',(three?'dS':'dl')+'=\\frac{|\\nabla G|}{|G_'+v+'|}'+base+',\\quad G_'+v+'\\ne0','Формула действует локально. Если проекции нескольких частей совпадают, их вклады складывают.'))
   }
- }catch{out.rows.push(row('Вектор нормали',three?'\\nabla G=(G_x,G_y,G_z)':'\\nabla G=(G_x,G_y)','Соберём все члены слева, получим G = 0. Там, где градиент G существует и отличен от нуля, он задаёт нормаль.'))}
+ }catch{out.rows.push(row('Вектор нормали',three?'\\nabla G=(G_x,G_y,G_z)':'\\nabla G=(G_x,G_y)','Соберем все члены слева, получим G = 0. Там, где градиент G существует и отличен от нуля, он задает нормаль.'))}
  return out
 }
 function splitCoords(text){

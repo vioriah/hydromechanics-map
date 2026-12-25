@@ -5,7 +5,7 @@ const tick=(progress,status)=>self.postMessage({progress,status});
 const bound=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 async function asset(path){
  const response=await fetch(new URL(path,self.location.href));
- if(!response.ok)throw Error('Модуль распознавания ещё не загружен. Проверьте соединение и повторите попытку.');
+ if(!response.ok)throw Error('Модуль распознавания еще не загружен. Проверьте соединение и повторите попытку.');
  const data=new Uint8Array(await response.arrayBuffer());
  // Some static hosts unpack .gz; others serve these bytes unchanged.
  if(data[0]!==31||data[1]!==139)return data;
@@ -362,5 +362,5 @@ async function read(pixels){
 }
 self.onmessage=async event=>{
  try{self.postMessage({text:await read(event.data)})}
- catch(e){self.postMessage({error:/[а-яё]/i.test(e?.message||'')?e.message:'Не удалось прочитать фото. Проверьте соединение, попробуйте другой снимок или введите условие вручную.'})}
+ catch(e){self.postMessage({error:/[а-я\u0451]/i.test(e?.message||'')?e.message:'Не удалось прочитать фото. Проверьте соединение, попробуйте другой снимок или введите условие вручную.'})}
 };

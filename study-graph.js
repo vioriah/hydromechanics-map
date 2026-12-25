@@ -65,7 +65,7 @@ function makeStudyPaths(source, target, dependencies) {
   // Avoid long detours presented as alternatives to a short teaching route.
   const paths = ranked.filter(path => path.length <= ranked[0].length + 2);
   const guide = paths.some(path => path.some(step => step.reversed))
-    ? ' По стрелке можно пройти и в обратную сторону. Из этого ещё не следует, что причина и следствие меняются местами.'
+    ? ' По стрелке можно пройти и в обратную сторону. Из этого еще не следует, что причина и следствие меняются местами.'
     : '';
   $('study-status').textContent = paths.length
     ? studyCount(paths.length, ['путь', 'пути', 'путей']) + '.' + guide

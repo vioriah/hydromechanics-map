@@ -22,7 +22,7 @@ function remember(data,solved){
  const row=cleanRow({...data,id:prior?.id||uid(),solved});
  loaded=loaded.filter(t=>t.id!==row.id&&asKey(t)!==asKey(row));
  loaded.unshift(row);lastId=row.id;
- if(store())note(solved?'Разбор сохранён в «Моих задачах».':'Черновик сохранён в «Моих задачах».');
+ if(store())note(solved?'Разбор сохранен в «Моих задачах».':'Черновик сохранен в «Моих задачах».');
  sources()
 }
 function enter(){
@@ -46,10 +46,11 @@ const btn=(attr,name,cls='')=>'<button '+attr+' class="'+cls+'">'+name+'</button
 function sources(){
  $('bk-sources').innerHTML=[['ready','Разборы'],['mine','Мои задачи'],...['B','Q','K','L','T','P'].map(k=>[k,k==='B'?'Билеты':I.names[k]])].map(([id,label])=>btn('data-filter="'+id+'" aria-pressed="'+(id===source)+'"',label)).join('')
 }
-function row(t){
+function row(t,index=0){
  if(t.text==null){
   const query=t.ref&&t.first?'data-group="'+t.id+'"':'data-item="'+esc(t.id)+'"';
-  return '<div class="bk-entry">'+btn(query,'<strong>'+esc(Hydro.taskTitle(t))+'</strong>','bk-row-link')+'</div>'
+  const flower='<svg class="bk-flower" aria-hidden="true" focusable="false"><use href="#bloom-'+(index%8)+'"/></svg>';
+  return '<div class="bk-entry">'+btn(query,flower+'<strong>'+esc(Hydro.taskTitle(t))+'</strong>','bk-row-link')+'</div>'
  }
  const date=new Date(t.date).toLocaleDateString('ru-RU');
  const status=t.solved?'<span class="bk-kind solved">С разбором</span>':'<span class="bk-kind">Черновик</span>';
@@ -68,7 +69,7 @@ function renderList(){
  let sub=mine?'В этом браузере остаются условия и параметры. Снимки не сохраняются.':'';
  if(I.books[source])sub='<a href="'+Hydro.file[source]+'" target="_blank" rel="noopener">Источник · PDF</a>';
  $('bk-files').hidden=source!=='mine';$('bk-summary').innerHTML=sub;
- $('bk-list').innerHTML=rows.length?rows.slice(0,limit).map(row).join('')+(rows.length>limit?btn('data-next','Ещё задачи','bk-secondary'):''):'<div class="bk-empty">'+(source==='mine'&&!q?'Здесь появятся разборы и черновики.':'Совпадений нет. Можно поискать по части условия.')+btn('data-new','Ввести условие','bk-secondary')+'</div>';
+ $('bk-list').innerHTML=rows.length?rows.slice(0,limit).map(row).join('')+(rows.length>limit?btn('data-next','Еще задачи','bk-secondary'):''):'<div class="bk-empty">'+(source==='mine'&&!q?'Здесь появятся разборы и черновики.':'Совпадений нет. Можно поискать по части условия.')+btn('data-new','Ввести условие','bk-secondary')+'</div>';
 }
 function suggestions(input,matches){
  const q=input.trim(),list=matches.slice(),extra=[];
@@ -102,19 +103,19 @@ const examples=[
  ['Циркуляция','Циркуляция F=(-y,x,0) по окружности x^2+y^2=4'],
  ...['T14.21','B9'].map(id=>{const t=I.get(id);return [t.title,t.question]}),
  ['Сечение трубы','Площадь области x^2+y^2 <= 4'],
- ['Объём','Объём: x^2+y^2<=1; 0<=z<=2']
+ ['Объем','Объем: x^2+y^2<=1; 0<=z<=2']
 ];
 $('bk-symbols').innerHTML=['∫','∬','∭','²','³','√','π','≤','≥','∞'].map((s,i)=>btn('data-symbol="'+i+'"',s)).join('');
 $('bk-examples').innerHTML='<h3>Примеры записи</h3>'+btn('data-demo',icon('camera')+'Снимок задачи','bk-demo')+examples.map(([title],i)=>btn('data-sample="'+i+'"',esc(title))).join('');
 function intro(){
  const text=field.value.trim();
  const blank=!text&&!region.value.trim();
- const margin=blank?'Посмотрим вдоль круглой трубы радиуса 2. Поместим начало координат в центр её просвета. Тогда весь круг задаёт одно неравенство.':
+ const margin=blank?'Посмотрим вдоль круглой трубы радиуса 2. Поместим начало координат в центр ее просвета. Тогда весь круг задает одно неравенство.':
   /циркуляц/i.test(text)?'Знак циркуляции зависит от того, в какую сторону мы обходим контур.':
-  /поток/i.test(text)?'Если развернуть нормаль к поверхности, поток через неё сменит знак.':
+  /поток/i.test(text)?'Если развернуть нормаль к поверхности, поток через нее сменит знак.':
   /дивергенц|\bdiv\b/i.test(text)?'Мысленно выделим в жидкости крошечный шарик. В точке с положительной дивергенцией скорости он расширяется, с отрицательной — сжимается.':
-  /ротор|\brot\b/i.test(text)?'Половина ротора поля скорости даёт угловую скорость местного вращения жидкости.':
-  region.value.trim()?'Если подынтегральная функция равна единице, интеграл даёт площадь области или объём тела.':
+  /ротор|\brot\b/i.test(text)?'Половина ротора поля скорости дает угловую скорость местного вращения жидкости.':
+  region.value.trim()?'Если подынтегральная функция равна единице, интеграл дает площадь области или объем тела.':
   'Формулы из разбора можно положить рядом на доске. С карточки можно вернуться к нужной строке решения.';
  $('bk-head').innerHTML='<div class="bk-welcome"><h2>На полях</h2><p>'+margin+'</p>'+
    (blank?math('x^2+y^2\\le 4')+'<p>Добавим '+math('y\\ge 0',false)+', и от круга останется верхняя половина. В записи задачи эти два условия разделяет точка с запятой.</p>':'')+'</div>';
@@ -129,15 +130,15 @@ function preview(){
  out.replaceChildren();out.hidden=true;
  const source=field.value.trim();
  if(source.length>700||!source)return;
- const raw=source.replace(/(?:^|\s)№\s*\d{1,5}\.?/,'').replace(/^[А-ЯЁа-яё :]+/,'').trim();
- if(!/[xyz∫∬∭²³=≤≥^]/.test(raw)||/[а-яё]/i.test(raw))return;
+ const raw=source.replace(/(?:^|\s)№\s*\d{1,5}\.?/,'').replace(/^[А-Я\u0401а-я\u0451 :]+/,'').trim();
+ if(!/[xyz∫∬∭²³=≤≥^]/.test(raw)||/[а-я\u0451]/i.test(raw))return;
  const tex=raw.replace(/∭/g,'\\iiint ').replace(/∬/g,'\\iint ').replace(/∫/g,'\\int ').replace(/\^(-?\d+(?:\.\d+)?)/g,'^{$1}').replace(/_(-?\d+)/g,'_{$1}')
  .replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/<=|≤/g,'\\le ').replace(/>=|≥/g,'\\ge ').replace(/\*/g,'\\cdot ').replace(/−/g,'-').replace(/\b(pi|sin|cos|tan|ln|log)\b/g,'\\$1 ').replace(/√\(([^()]*)\)|sqrt\(([^()]*)\)/g,(_,a,b)=>'\\sqrt{'+(a||b)+'}').replace(/[;\n]+/g,',\\quad ');
  try{out.innerHTML=katex.renderToString(tex,{trust:false,strict:'ignore',maxExpand:200,maxSize:12});out.hidden=false}catch{}
 }
 function detail(text='',opts=null){
  resetAsync();enter();lastId=opts?.id||'';panelTask=null;current=null;
- $('bk-detail').hidden=false;$('bk-catalog').hidden=true;$('bk-crumb').textContent=opts?.id?'Мои задачи':'Своё условие';
+ $('bk-detail').hidden=false;$('bk-catalog').hidden=true;$('bk-crumb').textContent=opts?.id?'Мои задачи':'Свое условие';
  $('bk-photo').hidden=$('bk-source').hidden=true;
  $('bk-source').replaceChildren();$('bk-pages').hidden=true;$('ocr-note').textContent='';
  $('bank-content').scrollTop=0;result.scrollTop=0;document.querySelector('.bk-panel').scrollTop=0;
@@ -170,7 +171,7 @@ function showGraph(data){
   scene.dim=GraphEditor.get3d(scene)?3:2;
   scene.drawings=scene.rows.map(row=>({color:row.color,geo:LabMath.geometry(LabMath.compile(row.value),scene)}));
   $('bk-drawing').hidden=false;panels.bind(data,scene)
- }catch{note('Чертёж не построился. Параметры можно уточнить в редакторе 3D.')}
+ }catch{note('Чертеж не построился. Параметры можно уточнить в редакторе 3D.')}
 }
 function header(name,title){
  $('bk-head').innerHTML=(name?'<div class="bk-meta">'+esc(name)+'</div>':'')+'<h2>'+esc(title)+'</h2>';
@@ -188,15 +189,33 @@ function taskHeader(t){
  link.innerHTML=icon('doc')+'<span>'+esc(t.pdf.label)+'</span>';
  $('bk-head').append(link)
 }
+// A few short marginal notes, keyed to their exact step in the worked example.
+const asides={
+ B1:[1,'У одной и той же реки получились два дневника. Один плывет с буем, второй лежит на мосту :]'],
+ B3:[0,'На карте высот градиент ведет прямиком в гору. Тропа обычно хитрее =)'],
+ K1:[0,'К полудню вода прогрелась, а лодка успела заплыть в теплый залив. У термометра сразу две причины для радости :]'],
+ 'T14.28':[3,'Вроде бы пустая комната, а воздуха в ней почти полторы тонны =)'],
+ P22:[0,'У точки на ободе есть крошечная остановка раз в оборот. Само колесо в это время катится дальше :]'],
+ P25:[1,'Знакомый треугольник со сторонами 3, 4 и 5. Один катет нам одолжила река =)'],
+ P77:[1,'Так сдвигается колода, если каждую карту сместить чуть дальше предыдущей. У воды просто очень много карт :]'],
+ P103:[0,'Если посадить капли на качели, опору придется сдвинуть поближе к тяжелой капле :]'],
+ P105:[0,'Руки спорят, куда тянуть, и прекрасно согласны, куда крутить =)']
+};
+function aside(id,i){
+ const note=asides[id];
+ if(!note||note[0]!==i)return '';
+ const text=note[1];
+ return '<p class="bk-aside">'+esc(text.slice(0,-3))+'&nbsp;<span>'+esc(text.slice(-2))+'</span></p>';
+}
 function showKnown(t){
  panelTask=t;current=field.value;
  $('bk-crumb').textContent=I.names[t.source];taskHeader(t);
  const data={...t,options:Sections.taskOptions(t.id)};
  showGraph(data);$('bk-source').hidden=false;
  $('bk-source').innerHTML='<strong>'+esc(t.pdf.title)+'</strong>'+btn('data-original="'+t.id+'"','Открыть здесь');
- const lines=t.steps.map((s,i)=>'<section class="bk-step"><b>'+(i+1)+'</b><div>'+(t.theory&&(i===0||i===t.theory)?'<h3>'+(i===0?'Теория':'Течение')+'</h3>':'')+'<p>'+Hydro.rich(s)+'</p></div></section>').join('');
+ const lines=t.steps.map((s,i)=>'<section class="bk-step"><b>'+(i+1)+'</b><div>'+(t.theory&&(i===0||i===t.theory)?'<h3>'+(i===0?'Теория':'Течение')+'</h3>':'')+'<p>'+Hydro.rich(s)+'</p>'+aside(t.id,i)+'</div></section>').join('');
  const test=({B:'tickets/test-b'+t.number,Q:'colloquium/test-colloquium/control-question-'+(t.number-1),K:'control/test-kr1/control-question-'+(t.number-1),L:'control/test-kr2/control-question-'+(t.number-1)})[t.source];
- $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Смысл примера':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Задача на карте','bk-secondary')+(test?' <a class="bk-secondary" href="control.html?v=notes1#'+test+'">Самопроверка</a>':'');
+ $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Смысл примера':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Задача на карте','bk-secondary')+(test?' <a class="bk-secondary" href="control.html?v=keys1#'+test+'">Самопроверка</a>':'');
  const steps=$('bk-steps'),answerBlock=steps.querySelector('.bk-answer');
  if(t.analysis?.length){
   const extra=document.createElement('details');extra.className='st-more';
@@ -228,12 +247,12 @@ function presented(data,input){
 }
 function analyze(save=true,origin=null){
  const text=field.value.trim();
- if(!text&&!region.value.trim()){note('Для разбора нужно условие. Подойдёт текст, формула или снимок.');field.focus();return}
+ if(!text&&!region.value.trim()){note('Для разбора нужно условие. Подойдет текст, формула или снимок.');field.focus();return}
  resetAsync();clearOutput();
  const existing=!manual&&(panelTask&&current===text?panelTask:I.match(text).exact);
  if(existing){
   if(existing.ref){loadPage(existing);return}
-  if(!region.value&&field.value.trim()!==existing.question&&/^[а-яёdm.\d№ :]+$/i.test(text)&&photo.hidden)setText(existing.question);
+  if(!region.value&&field.value.trim()!==existing.question&&/^[а-я\u0451dm.\d№ :]+$/i.test(text)&&photo.hidden)setText(existing.question);
   preview();showKnown(existing);land(origin);return
  }
  const refs=I.refs(text);
@@ -257,7 +276,7 @@ function analyze(save=true,origin=null){
   if(data)presented(data,input);
   else{
    header('','О записи задачи');
-   $('bk-steps').innerHTML='<p>'+esc(error||'Для такой задачи пока нет способа расчёта.')+'</p>';
+   $('bk-steps').innerHTML='<p>'+esc(error||'Для такой задачи пока нет способа расчета.')+'</p>';
    if(refs.length)$('bk-steps').innerHTML+='<h3>Возможные совпадения</h3>'+refs.map(row).join('');
    showSimilar(text,null)
   }
@@ -265,10 +284,10 @@ function analyze(save=true,origin=null){
  };
  $('bk-solve').disabled=true;header('','Вычисляем…');
  try{
-  worker=new Worker('bank-worker.js?v=notes1');
+  worker=new Worker('bank-worker.js?v=keys1');
   worker.onmessage=e=>finish(e.data.data,e.data.error);
   worker.onerror=()=>finish(null,'Модуль вычислений не загрузился. Иногда помогает обновление страницы.');
-  workerTimer=setTimeout(()=>finish(null,'Расчёт занял больше 25 секунд и остановился. Иногда помогает разбиение области на части.'),25000);
+  workerTimer=setTimeout(()=>finish(null,'Расчет занял больше 25 секунд и остановился. Иногда помогает разбиение области на части.'),25000);
   worker.postMessage(input)
  }catch{finish(null,'Для вычислений нужен браузер с поддержкой Web Workers.')}
 }
@@ -382,7 +401,7 @@ async function startPhoto(file){
   const ratio=Math.min(1,3200/Math.max(pic.width,pic.height));
   const tmp=document.createElement('canvas');tmp.width=pic.width*ratio;tmp.height=pic.height*ratio;
   tmp.getContext('2d').drawImage(pic,0,0,tmp.width,tmp.height);pic.close();displayImage(tmp);await recognize()
- }catch(e){status.textContent='Не получилось открыть изображение. Подойдёт снимок JPG, PNG или WebP до 35 МБ.'}
+ }catch(e){status.textContent='Не получилось открыть изображение. Подойдет снимок JPG, PNG или WebP до 35 МБ.'}
 }
 function pickPDF(code){bookFile=code;$('load-textbook').click()}
 async function loadPage(t,page){
@@ -498,7 +517,7 @@ $('bank').onclick=e=>{
  }else if(d.delete){
   const removed=loaded.find(t=>t.id===d.delete);if(!removed)return;
   loaded=loaded.filter(t=>t!==removed);store();sources();renderList();
-  const undo=document.createElement('button');undo.textContent='Вернуть удалённую задачу';undo.onclick=()=>{loaded.unshift(removed);store();catalog('mine')};
+  const undo=document.createElement('button');undo.textContent='Вернуть удаленную задачу';undo.onclick=()=>{loaded.unshift(removed);store();catalog('mine')};
   $('bk-summary').replaceChildren(undo)
  }
 };
@@ -521,7 +540,7 @@ $('import-notes').onchange=async e=>{
   }
   loaded.unshift(...pending);const ok=store();catalog('mine');
   $('bk-summary').textContent=ok?'Добавлено задач · '+pending.length:'Браузер не сохранил изменения. Задачи можно сохранить в файл.'
- }catch{$('bk-summary').textContent='Здесь подойдёт файл JSON из раздела «Мои задачи» размером до 5 МБ.'}
+ }catch{$('bk-summary').textContent='Здесь подойдет файл JSON из раздела «Мои задачи» размером до 5 МБ.'}
 };
 function openSource(origin){
  if(origin.kind==='bank'&&!I.get(origin.id))return false;

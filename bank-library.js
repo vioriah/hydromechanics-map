@@ -1,7 +1,7 @@
 window.ProblemIndex=(()=>{
 const names=Hydro.sources,label=Hydro.label,books=Object.fromEntries(Object.keys(names).map(k=>[k,{count:Problems.filter(t=>t.source===k).length}]));
-const norm=v=>String(v||'').toLowerCase().replaceAll('ё','е').replace(/[-—–№.(),\s]+/g,' ').trim();
-const key=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,'').replaceAll('−','-');
+const norm=v=>String(v||'').toLowerCase().replaceAll('\u0451','е').replace(/[-—–№.(),\s]+/g,' ').trim();
+const key=s=>String(s||'').toLowerCase().replace(/\u0451/g,'е').replace(/\s+/g,'').replaceAll('−','-');
 const get=id=>Problems.find(t=>t.id===id);
 function refs(s){
  const m=s.toLowerCase().match(/(?:^|\s)(билет(?:а)?|вопрос|кр\s*[12]|термодинамика|практика|задача)?\s*№?\s*(\d{1,3}(?:\.\d{1,2})?)(?=\s|$|[.)])/);

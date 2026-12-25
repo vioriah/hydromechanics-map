@@ -103,7 +103,7 @@ function render(auto=false,focus=-1){
  $('sliders').dataset.keys='*';
  current.rows.forEach((row,i)=>{
   const line=document.createElement('div');line.className='expr';
-  line.innerHTML='<input type="color" title="Цвет графика" aria-label="Цвет графика '+(i+1)+'"><textarea rows="1" spellcheck="false" maxlength="300" autocorrect="off" autocapitalize="off" placeholder="y = sin(x)" aria-label="Формула '+(i+1)+'"></textarea><button class="vis" aria-label="Видимость графика '+(i+1)+'" title="Показать или скрыть"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="del" aria-label="Удалить график '+(i+1)+'"><svg class="ico"><use href="#close"/></svg></button><small></small>';
+  line.innerHTML='<input type="color" title="Цвет графика" aria-label="Цвет графика '+(i+1)+'"><textarea rows="1" spellcheck="false" maxlength="300" autocorrect="off" autocapitalize="off" placeholder="y = sin(x)" aria-label="Формула '+(i+1)+'"></textarea><button class="vis" aria-label="Видимость графика '+(i+1)+'" title="Показать или скрыть"><svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><text class="key-ink" x="12" y="12" dy=".33em" font-size="14" text-anchor="middle" fill="currentColor" stroke="none">(o)</text></svg></button><button class="del" aria-label="Удалить график '+(i+1)+'"><svg class="ico"><use href="#close"/></svg></button><small></small>';
   const [color,input,vis,del]=line.children;
   line.dataset.rowId=row.id;
   input.value=row.value;color.value=window.LilyPlots.series(row.color,row.customColor);

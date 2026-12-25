@@ -62,7 +62,7 @@ for(const [kind,ids] of Object.entries({
 const scenesByType={driftMixture:'drift',circleExtra:'circle',orbit:'flow-vortex',fanExtra:'fan',jetExtra:'jet',shearExtra:'shear',compressionExtra:'compression',cornerExtra:'corner',gasExtra:'gas',heatExtra:'heat'};
 for(const key in map)map[key]=scenesByType[map[key]]||map[key];
 scenes.turn=['F=(y,-x)','(1,0)'];
-const captions={fractions:'Массовые доли двух компонентов смеси вдоль оси x',mixing:'Убывающая концентрация и поток вправо',whirl:'Вращение вокруг оси z и вертикальная вихревая линия',turn:'Сила Кориолиса в зависимости от компонент относительной скорости',fall:'Баллистическая траектория при скорости 4 м/с и g = 10 м/с²',centre:'Центр масс делит отрезок между каплями в отношении 3 к 1',gravity:'Направление силы тяжести в цилиндре',piston:'Встречное сжатие газа со стороны двух торцов',pressure:'Нормальные силы на контуре кругового сечения',viscCurve:'Напряжение и скорость сдвига в трёх реологических моделях',wave:'Поверхность в момент t = a и согласованное поле скорости',strainrate:'Поле чистого сдвига и направления главных осей',workF:'Наклонная сила и горизонтальное перемещение',velSq:'Кинетическая энергия единицы массы в зависимости от скорости',adia:'Адиабата воздуха и изотерма в координатах V/V₁ и p/p₁',poly:'Адиабата, политропа и изотерма при общем начальном состоянии',logT:'Логарифмическая зависимость от отношения температур или объёмов',state:'Изохора и изобара в координатах T/T₁ и p/p₁',tempSpread:'Распределение избыточной температуры в два момента времени',path:'Траектория и поле в момент t = a',circle:'Вращение и окружность радиуса R',point:'Метка в поле скорости',water:'Материальный объём в форме шара',column:'Цилиндрическая трубка',surface:'Поток радиального поля через сферу',nozzle:'Поле скорости в трубе переменного сечения',heat:'Линейный профиль температуры и поток тепла',shear:'Сдвиг между двумя стенками',fan:'Расширение в плоскости',grad:'Линии уровня и градиент',drift:'Поступательное движение',corner:'Течение в угле и линии тока',channel:'Профиль скорости в канале',energy:'Нагрев слоя между стенками',gas:'Две изотермы в координатах объём и давление',diff:'Перенос через слой',jet:'Продольное течение в трубе',compression:'Сжатие со всех сторон'};
+const captions={fractions:'Массовые доли двух компонентов смеси вдоль оси x',mixing:'Убывающая концентрация и поток вправо',whirl:'Вращение вокруг оси z и вертикальная вихревая линия',turn:'Сила Кориолиса в зависимости от компонент относительной скорости',fall:'Баллистическая траектория при скорости 4 м/с и g = 10 м/с²',centre:'Центр масс делит отрезок между каплями в отношении 3 к 1',gravity:'Направление силы тяжести в цилиндре',piston:'Встречное сжатие газа со стороны двух торцов',pressure:'Нормальные силы на контуре кругового сечения',viscCurve:'Напряжение и скорость сдвига в трех реологических моделях',wave:'Поверхность в момент t = a и согласованное поле скорости',strainrate:'Поле чистого сдвига и направления главных осей',workF:'Наклонная сила и горизонтальное перемещение',velSq:'Кинетическая энергия единицы массы в зависимости от скорости',adia:'Адиабата воздуха и изотерма в координатах V/V₁ и p/p₁',poly:'Адиабата, политропа и изотерма при общем начальном состоянии',logT:'Логарифмическая зависимость от отношения температур или объемов',state:'Изохора и изобара в координатах T/T₁ и p/p₁',tempSpread:'Распределение избыточной температуры в два момента времени',path:'Траектория и поле в момент t = a',circle:'Вращение и окружность радиуса R',point:'Метка в поле скорости',water:'Материальный объем в форме шара',column:'Цилиндрическая трубка',surface:'Поток радиального поля через сферу',nozzle:'Поле скорости в трубе переменного сечения',heat:'Линейный профиль температуры и поток тепла',shear:'Сдвиг между двумя стенками',fan:'Расширение в плоскости',grad:'Линии уровня и градиент',drift:'Поступательное движение',corner:'Течение в угле и линии тока',channel:'Профиль скорости в канале',energy:'Нагрев слоя между стенками',gas:'Две изотермы в координатах объем и давление',diff:'Перенос через слой',jet:'Продольное течение в трубе',compression:'Сжатие со всех сторон'};
 function plot(id){
  const k=map[id]||id;
  return {expressions:scenes[k]||scenes.drift,range:k==='energy'?1.8:k==='heat'?3.7:3.2,caption:captions[k]||topics[id]?.title||'Поле скорости'}
@@ -113,7 +113,7 @@ const question=(prompt,criteria,title)=>({prompt,criteria,title});
 exams.tickets.forEach(([first,second],i)=>{
  const f=Object.values(topics).find(a=>a.tickets?.includes(i+1));
  const nums=ticketQ[i],theory=nums.map(j=>exams.colloquium[j-1].a);
- const item=add('B',i+1,[f.id,...nums.map(j=>qTags[j-1])].join(' '),theoryTitles[i]+' · '+f.title,first+'\n\n'+second,[...theory,...f.steps],f.intro,4+i,{theory:theory.length,hint:'Начнём с определения. Рядом запишем поле скорости и посмотрим, меняется ли оно со временем.'});
+ const item=add('B',i+1,[f.id,...nums.map(j=>qTags[j-1])].join(' '),theoryTitles[i]+' · '+f.title,first+'\n\n'+second,[...theory,...f.steps],f.intro,4+i,{theory:theory.length,hint:'Начнем с определения. Рядом запишем поле скорости и посмотрим, меняется ли оно со временем.'});
  tests.push({id:'test-b'+(i+1),mode:'tickets',pdf:item.pdf,title:item.title,to:'topic-'+f.id,questions:[question(first,theory.join(' '),theoryTitles[i]),question(second,f.steps.join(' '),f.title)]})
 });
 for(const [key,code,labels,page,name] of [['colloquium','Q',qTags,1,'Коллоквиум'],['kr1','K',kTags,2,'Кинематика и законы сохранения'],['kr2','L',lTags,3,'Динамика жидкости и теплопередача']]){
@@ -129,7 +129,7 @@ thermal.forEach((t,i)=>{
  const [,num,title]=t.title.match(/^([\d.]+)\. (.*)$/);
  const item=add('T',num,tTags[i],title,t.question,t.steps,t.answer,t.page);
  if(i===1)Object.assign(item,{expressions:['y=1+x;0<=x<=1'],caption:'Линейный профиль между стенками'});
- if(i===2||i===3)Object.assign(item,{expressions:[i===2?'y=1+k*x*(1-x);0<=x<=1':'y=1+k*(2*x-x^2);0<=x<=1'],caption:'Температура в безразмерной координате поперёк слоя'});
+ if(i===2||i===3)Object.assign(item,{expressions:[i===2?'y=1+k*x*(1-x);0<=x<=1':'y=1+k*(2*x-x^2);0<=x<=1'],caption:'Температура в безразмерной координате поперек слоя'});
  if(i>=4)Object.assign(item,plot('perfectgas'));
 });
 Object.values(topics).forEach((t,i)=>{
@@ -145,7 +145,7 @@ const label=t=>printed[t.source]+' № '+t.number;
 // Disambiguate theory and exercises in lists that show titles alone.
 const exerciseExamples={
  continuum:'размер ячейки',position:'положение и скорость точки',lagrange:'скорость по метке',
- eulerian:'показания датчиков',material:'изменение плотности',directional:'расчёт в начале координат',
+ eulerian:'показания датчиков',material:'изменение плотности',directional:'расчет в начале координат',
  potential:'восстановление потенциала',harmonic:'проверка логарифмической функции',
  rigid:'степени свободы',fixedvector:'условие на производную',rigidspeed:'качение цилиндра',
  helmholtz:'добавление постоянной скорости',extension:'отрезок под углом',rotation:'вращение элемента жидкости',

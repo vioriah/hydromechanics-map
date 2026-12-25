@@ -24,7 +24,7 @@ window.Sections=(()=>{
   ['parabola','Между прямой и параболой','x^2<=y<=x',1.3],
   ['ring','Кольцо','1<=x^2+y^2<=4',2.6],
   ['disc','Круг с параметром R','x^2+y^2<=R^2',2.5],
-  ['shift','Смещённый круг','x^2+y^2<=2*x',2.5],
+  ['shift','Смещенный круг','x^2+y^2<=2*x',2.5],
   ['lens','Пересечение кругов','x^2+y^2<=4; (x-2)^2+y^2<=4',3],
   ['density','Пластинка переменной плотности','x>=0; y>=0; x+y<=1',1.5,'xy','x+y'],
   ['tetra','Тетраэдр','x>=0; y>=0; z>=0; x+y+z<=2',2.45],
@@ -63,7 +63,7 @@ window.Sections=(()=>{
  function pause(){
   cancelAnimationFrame(anim);anim=0;run=0;
   $('animate-cut').setAttribute('aria-label',$('animate-cut').title='Запустить движение сечения');
-  $('animate-cut').querySelector('path').setAttribute('d','M6 3v18l15-9Z')
+  $('animate-cut').querySelector('text').textContent='>'
  }
  function clean(source){return LabMath.normalize(source).replace(/\s+/g,'').replace(/\{(.+?)\}/g,';$1')}
  function regionTex(source,mode='xy'){
@@ -105,8 +105,8 @@ window.Sections=(()=>{
    if(!obj||!row.visible||obj.type==='region')continue;
    const card=window.MathCompanion?.describe({source:clean(row.value),params:scene.params});
    if(!card)continue;
-   if(is3&&card.fieldDimension===3)add('Подставить div F по Гауссу',card.divergence,'Поле считаем гладким во всём теле, нормаль к границе направляем наружу.');
-   if(!is3&&card.fieldDimension===2)add('Подставить ротор по Грину',card.curl,'Поле считаем гладким во всей области. При обходе границы область остаётся слева.');
+   if(is3&&card.fieldDimension===3)add('Подставить div F по Гауссу',card.divergence,'Поле считаем гладким во всем теле, нормаль к границе направляем наружу.');
+   if(!is3&&card.fieldDimension===2)add('Подставить ротор по Грину',card.curl,'Поле считаем гладким во всей области. При обходе границы область остается слева.');
    if(!is3&&card.areaFactor)add('Подставить множитель площади',card.areaFactor,'График задан над всей областью, частные производные непрерывны.')
   }
   root.hidden=!root.childElementCount;
@@ -156,8 +156,8 @@ window.Sections=(()=>{
     if(next.parts.length&&!next.clipped){config.extent=expanded.extent;result=next;break}
    }
   }
-  if(!result.parts.length||result.clipped)throw new Error(result.warning||'Для расчёта нужна ограниченная область. Возможно, в записи не хватает одного из неравенств.');
-  if(result.parts.reduce((n,p)=>n+p.bands.length,0)>80)throw new Error('Участков слишком много для одного расчёта. Можно сузить диапазон одной из переменных.');
+  if(!result.parts.length||result.clipped)throw new Error(result.warning||'Для расчета нужна ограниченная область. Возможно, в записи не хватает одного из неравенств.');
+  if(result.parts.reduce((n,p)=>n+p.bands.length,0)>80)throw new Error('Участков слишком много для одного расчета. Можно сузить диапазон одной из переменных.');
   if(JSON.stringify(result.parts).match(/NaN|Infinity|undefined/))throw new Error('При этих параметрах не все границы имеют конечное значение.');
   return result
  }
@@ -169,7 +169,7 @@ window.Sections=(()=>{
   exampleList.value=chosen?.[0]||'';
   const toggle=$('view-switch'),enabled=domains.length>0&&s.slicing!==false&&!invalid;
   toggle.disabled=!domains.length||invalid;toggle.setAttribute('aria-pressed',enabled);
-  toggle.textContent=enabled?'Сечения ✓':'Сечения';
+  toggle.textContent=enabled?'Сечения +':'Сечения';
   toggle.title=!domains.length?'Для сечений нужна область, заданная неравенствами':enabled?'Вернуться к обычному графику':'Расставить пределы и показать сечения';
   settings.hidden=!enabled;
   if(light&&enabled&&active){
@@ -327,7 +327,7 @@ window.Sections=(()=>{
  $('animate-cut').onclick=()=>{
   if(run||!active){pause();return}
   const start=performance.now(),initial=+outer.value/1000;
-  run=1;$('animate-cut').querySelector('path').setAttribute('d','M6 4h4v16H6ZM14 4h4v16h-4Z');
+  run=1;$('animate-cut').querySelector('text').textContent='||';
   $('animate-cut').setAttribute('aria-label',$('animate-cut').title='Остановить движение сечения');
   let last=-1;
   function tick(time){
@@ -367,8 +367,8 @@ window.Sections=(()=>{
   const {part,mode,v,solution,is3}=active;
   if(!part){$('guide').textContent='Сечение проходит между частями области.';return}
   const parts=solution.parts,ix=parts.indexOf(part);
-  let note=({xy:'На вертикали видно, где мы входим в область и где выходим. Так получаются пределы по y.',yx:'На горизонтали границы по x читаются слева направо.',polar:'Из начала координат проведём луч под углом φ. Границы по r — расстояния до входа в область и выхода из неё.',radial:'От окружности радиуса r внутри области остаются дуги. Их концы задают пределы по углу φ.',cyl:'Повернём вертикальную полуплоскость на угол φ. На расстоянии r от оси z возьмём вертикальный отрезок внутри тела.',sph:'Повернём полуплоскость на угол φ. В ней отложим угол θ от положительной оси z и пройдём по лучу внутри тела.'})[mode]||
-     'Зафиксируем '+v[0]+'. В плоскости сечения выберем '+v[1]+' и проведём прямую вдоль оси '+v[2]+'.';
+  let note=({xy:'На вертикали видно, где мы входим в область и где выходим. Так получаются пределы по y.',yx:'На горизонтали границы по x читаются слева направо.',polar:'Из начала координат проведем луч под углом φ. Границы по r — расстояния до входа в область и выхода из нее.',radial:'От окружности радиуса r внутри области остаются дуги. Их концы задают пределы по углу φ.',cyl:'Повернем вертикальную полуплоскость на угол φ. На расстоянии r от оси z возьмем вертикальный отрезок внутри тела.',sph:'Повернем полуплоскость на угол φ. В ней отложим угол θ от положительной оси z и пройдем по лучу внутри тела.'})[mode]||
+     'Зафиксируем '+v[0]+'. В плоскости сечения выберем '+v[1]+' и проведем прямую вдоль оси '+v[2]+'.';
   const outerText=mode==='polar'||mode==='cyl'||mode==='sph'?'Углы, при которых луч или полуплоскость встречает область':mode==='radial'?'Радиусы окружностей, пересекающих область':'Проекция на ось '+v[0];
   const whole=parts.reduce((list,p)=>{
    if(list.length&&Math.abs(p.lo-list.at(-1).hi)<1e-8)Object.assign(list.at(-1),{hi:p.hi,hiTex:p.hiTex});
@@ -384,7 +384,7 @@ window.Sections=(()=>{
   }
   if(parts.length>1){
    const at=parts.slice(1).filter((p,i)=>Math.abs(p.lo-parts[i].hi)<1e-7);
-   if(at.length)html+='<p>Граница или число отрезков меняется при '+at.slice(0,6).map(p=>math(sym(v[0])+'='+p.loTex)).join(', ')+'. Каждый участок даёт отдельное слагаемое.</p>';
+   if(at.length)html+='<p>Граница или число отрезков меняется при '+at.slice(0,6).map(p=>math(sym(v[0])+'='+p.loTex)).join(', ')+'. Каждый участок дает отдельное слагаемое.</p>';
    else html+='<p>В проекции есть разрывы. Складываем вклады отдельных участков.</p>';
    if(!is3&&!solution.approximate){
     for(const right of at.slice(0,5)){
@@ -416,7 +416,7 @@ window.Sections=(()=>{
   if(is3){
    html+='<div id="now-band"></div>';active.lastBand=null
   }
-  if(jac(mode))html+='<p>'+(mode==='sph'?'Две стороны малой ячейки равны ρ dθ и ρ sin θ dφ. Вместе с dρ они дают множитель ρ² sin θ.':'Дуга при повороте на dφ имеет длину r dφ. Умножение на толщину dr даёт множитель r'+(mode==='cyl'?' в объёме слоя высоты dz.':' в элементе площади.'))+'</p>';
+  if(jac(mode))html+='<p>'+(mode==='sph'?'Две стороны малой ячейки равны ρ dθ и ρ sin θ dφ. Вместе с dρ они дают множитель ρ² sin θ.':'Дуга при повороте на dφ имеет длину r dφ. Умножение на толщину dr дает множитель r'+(mode==='cyl'?' в объеме слоя высоты dz.':' в элементе площади.'))+'</p>';
   $('guide').innerHTML=html
  }
  $('guide').onclick=e=>{
@@ -455,11 +455,11 @@ window.Sections=(()=>{
  }
  function present(result,a){
   if(!active||a!==active)return;
-  const title=a.density.trim()==='1'?a.is3?'Объём':'Площадь':'Интеграл';
+  const title=a.density.trim()==='1'?a.is3?'Объем':'Площадь':'Интеграл';
   let html='';
   if(Number.isFinite(result.value)){
-   html='<div class="numeric-result"><span>'+title+'</span>'+math((title==='Площадь'?'S':title==='Объём'?'V':'I')+summary(result,a.solution))+'</div>';
-   if(result.viaPolar)html+='<button class="via-polar">Точный расчёт в полярных координатах →</button>';
+   html='<div class="numeric-result"><span>'+title+'</span>'+math((title==='Площадь'?'S':title==='Объем'?'V':'I')+summary(result,a.solution))+'</div>';
+   if(result.viaPolar)html+='<button class="via-polar">Точный расчет в полярных координатах ...&gt;</button>';
    const steps=(result.steps||[]).filter(Boolean);
    if(steps.length||Number.isFinite(result.error))html+='<details><summary>Ход вычислений</summary>'+steps.map(x=>a.is3?'<p>'+escape(x)+'</p>':block(x)).join('')+
     ((!result.exactTex||result.viaPolar)&&Number.isFinite(result.error)?'<p>Численное интегрирование. Оценка ошибки вычисления '+math('\\approx '+result.error.toExponential(1).replace(/e([+-]?\d+)$/,'\\cdot10^{$1}'))+'. Точность самих границ оценивается отдельно.</p>':'')+'</details>'
@@ -478,7 +478,7 @@ window.Sections=(()=>{
   $('transform-equations').innerHTML=transformed(mode);
   $('result').innerHTML='';$('integrals').innerHTML='';
   try{
-   if(empty)throw Error('Подынтегральная функция зависит от того, что ищем. Для площади или объёма достаточно единицы.');
+   if(empty)throw Error('Подынтегральная функция зависит от того, что ищем. Для площади или объема достаточно единицы.');
    const input=LabMath.compile('('+a.density+')=0');
    if(!is3&&input.usesZ)throw Error('На плоскости функция зависит только от x и y.');
    $('integrals').innerHTML=formulaList(solution,mode,a.density);
@@ -502,11 +502,11 @@ window.Sections=(()=>{
   delayed=setTimeout(()=>{
    if(ticket!==token)return;
    try{
-    worker=new Worker('integral-worker.js?v=notes1');
+    worker=new Worker('integral-worker.js?v=keys1');
     worker.onmessage=e=>finish(e.data);
     worker.onerror=e=>{e.preventDefault();fallback()};
     worker.postMessage({config,density:a.density,is3});
-    kill=setTimeout(()=>finish({warning:'Расчёт не успел завершиться. Иногда помогает другой порядок интегрирования.'}),12000)
+    kill=setTimeout(()=>finish({warning:'Расчет не успел завершиться. Иногда помогает другой порядок интегрирования.'}),12000)
    }catch{fallback()}
   },115)
  }
@@ -516,7 +516,7 @@ window.Sections=(()=>{
  density.onkeydown=e=>{if(e.key==='Enter')density.blur()};
  function training(){
   const form=$('training');if(!active)return;
-  form.innerHTML='<p>Где границы '+(active.mode==='radial'?'первой оранжевой дуги':'первого оранжевого отрезка')+' в этом сечении? Подойдёт выражение или число с точностью до 0,001.</p>'+
+  form.innerHTML='<p>Где границы '+(active.mode==='radial'?'первой оранжевой дуги':'первого оранжевого отрезка')+' в этом сечении? Подойдет выражение или число с точностью до 0,001.</p>'+
    '<form id="practice-form"><input placeholder="От" aria-label="Мой нижний предел" maxlength="100" required><span>≤ '+active.v.at(-1)+' ≤</span><input placeholder="До" aria-label="Мой верхний предел" maxlength="100" required><button>Сверить</button></form><p id="feedback" role="status"></p>';
   $('practice-form').onsubmit=e=>{
    e.preventDefault();pause();const a=active;

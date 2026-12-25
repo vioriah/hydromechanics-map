@@ -66,7 +66,7 @@ window.BankDrawing=(viewer,display)=>{
   mode=data.options?.mode||(solid?'xyz':'xy');
   vars=({polar:'φr',radial:'rφ',sph:'φθρ',cyl:'φrz'})[mode]||mode;
   if(vars.length!==(solid?3:2))return;
-  nav.innerHTML='<button data-bkplot="full">Чертёж</button><button data-bkplot="cut">'+(!solid&&state.dim===3?'Проекция и сечения':'Сечения')+'</button>';
+  nav.innerHTML='<button data-bkplot="full">Чертеж</button><button data-bkplot="cut">'+(!solid&&state.dim===3?'Проекция и сечения':'Сечения')+'</button>';
   nav.hidden=false;
   pick(data.options.slicing&&data.expressions.length===1?'cut':'full');
  }

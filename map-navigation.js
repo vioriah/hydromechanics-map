@@ -106,7 +106,7 @@ async function copyMapLink(copy) {
 function showMissingMapLink(reference) {
   const text = $('map-link-missing-text');
   text.textContent = isLocalMapReference(reference)
-    ? 'В этой карте такой записи нет. Возможно, она осталась в сохранённой копии.'
+    ? 'В этой карте такой записи нет. Возможно, она осталась в сохраненной копии.'
     : 'Объект по этой ссылке не найден. Его можно поискать по названию.';
   $('map-link-missing').hidden = false;
   text.focus({ preventScroll:true });

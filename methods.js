@@ -68,7 +68,7 @@ function fillMethodBacklinks(container, reference, origin = null) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'reading-tag reading-tag-link method-backlink';
-    button.textContent = '★ ' + method.title;
+    button.textContent = '* ' + method.title;
     button.addEventListener('click', () => openMethod(method, origin));
     item.append(button);
     list.append(item);
@@ -101,7 +101,7 @@ function updateMethodMatches() {
   for (const method of methods) {
     const link = methodLink({ kind:'method', id:method.id }, '', 'practice-option method-result');
     const name = document.createElement('strong');
-    name.textContent = '★ ' + method.title;
+    name.textContent = '* ' + method.title;
     const description = document.createElement('span');
     description.textContent = method.recognize;
     link.append(name, description);
@@ -117,7 +117,7 @@ function methodTaskLabel(reference) {
 }
 
 function renderMethod(method) {
-  $('method-name').textContent = '★ ' + method.title;
+  $('method-name').textContent = '* ' + method.title;
   const returnTo = $('method-return-task');
   returnTo.replaceChildren();
   if (methodOrigin && mapTaskById(methodOrigin.id)) {
@@ -131,7 +131,7 @@ function renderMethod(method) {
     makeMethodBlock('Условия', method.conditions, 'ul'),
     makeMethodBlock('Шаги', method.steps, 'ol'),
     makeMethodBlock('Где легко ошибиться', method.mistake),
-    makeMethodBlock('Где ещё работает', method.transfer),
+    makeMethodBlock('Где еще работает', method.transfer),
     makeMethodBlock('Ограничение или контрпример', method.limit)
   );
 

@@ -36,7 +36,7 @@ function searchPlainMath(value) {
 function normalizeSearchText(value) {
   return searchPlainMath(String(value ?? '').replace(/№/g, ' '))
     .normalize('NFKC').toLocaleLowerCase('ru')
-    .replaceAll('ё', 'е').replace(/^[\s★*]+/, '')
+    .replaceAll('\u0451', 'е').replace(/^[\s★*]+/, '')
     .replace(/\s+/g, ' ').trim();
 }
 
@@ -275,13 +275,13 @@ function suggestSearchQuery(value, entries) {
   const vocabulary = new Map();
   for (const entry of entries) {
     for (const word of new Set(searchStrings(entry.title, entry.aliases, entry.keywords)
-      .flatMap(text => text.match(/[а-яё]{4,}/giu) ?? []))) {
+      .flatMap(text => text.match(/[а-я\u0451]{4,}/giu) ?? []))) {
       const key = normalizeSearchText(word);
       const known = vocabulary.get(key);
       vocabulary.set(key, { word:known?.word ?? word, count:(known?.count ?? 0) + 1 });
     }
   }
-  const words = [...query.matchAll(/[а-яё]{4,}/giu)];
+  const words = [...query.matchAll(/[а-я\u0451]{4,}/giu)];
   const alternatives = [];
   for (const match of words) {
     const word = normalizeSearchText(match[0]);

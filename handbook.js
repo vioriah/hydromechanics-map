@@ -36,7 +36,7 @@ function figure(kind) {
  }
  return '<svg aria-hidden="true" class="hb-shape" viewBox="'+[x0-3,y0-3,x1-x0+6,y1-y0+6].join(' ')+'"><path fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="'+d+'"/></svg>';
 }
-const book='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2.5-2-6-2.5-10-1v14c4-1.6 7.5-1 10 1 2.5-2 6-2.6 10-1V5c-4-1.5-7.5-1-10 1v14"/></svg>';
+const book='<svg aria-hidden="true" viewBox="0 0 24 24"><text class="key-ink" x="12" y="12" dy=".33em" font-size="19" text-anchor="middle" fill="currentColor" stroke="none">//</text></svg>';
 const el=document.body;
 let opener=document.querySelector('[data-handbook]');
 if(!opener){
@@ -51,7 +51,7 @@ const symbols=['v','ρ','p','T'];
 const aside=document.createElement('aside');aside.className='hb-panel';aside.id='hb-panel';
 aside.hidden=true;aside.setAttribute('aria-label','Справочник');
 aside.innerHTML='<div class="hb-top">'+book+'<h2>Справочник</h2>'+
- '<button aria-label="Закрыть справочник" class="hb-close"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>'+
+ '<button aria-label="Закрыть справочник" class="hb-close"><svg aria-hidden="true" viewBox="0 0 24 24"><text class="key-ink" x="12" y="12" dy=".33em" font-size="24" text-anchor="middle" fill="currentColor" stroke="none">x</text></svg></button></div>'+
  '<div class="hb-nav" role="group" aria-label="Таблицы">'+names.map((s,i)=>'<button aria-pressed="false"><i aria-hidden="true">'+symbols[i]+'</i>'+s+'</button>').join('')+'</div>'+
  '<div class="hb-scroll" tabindex="0" aria-label="Справочные таблицы"></div>';
 el.append(aside);
@@ -64,7 +64,7 @@ function show(i){
  tab=i;
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
  scroll.innerHTML='<div class="hb-tip"></div>'+sections[i].map(({heading,columns,rows,foot},j)=>'<section class="hb-section"><h3>'+heading+'</h3><table aria-label="'+heading+'"><thead><tr>'+columns.map(c=>'<th scope="col">'+c+'</th>').join('')+
- '</tr></thead><tbody>'+rows.map(([a,b,pic],k)=>'<tr><td>'+(pic?figure(pic):'')+tex(a)+'</td><td>'+tex(b)+'<button type="button" draggable="true" data-plot="'+[i,j,k].join(':')+'" class="hb-add" data-label="'+(a[0]==='@'?a.slice(1):heading)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v17h17M6 16c3 0 2-6 5-6s3 5 9 5M17 2v8m-4-4h8"/></svg></button></td></tr>').join('')+
+ '</tr></thead><tbody>'+rows.map(([a,b,pic],k)=>'<tr><td>'+(pic?figure(pic):'')+tex(a)+'</td><td>'+tex(b)+'<button type="button" draggable="true" data-plot="'+[i,j,k].join(':')+'" class="hb-add" data-label="'+(a[0]==='@'?a.slice(1):heading)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><text class="key-ink" x="12" y="12" dy=".33em" font-size="19" text-anchor="middle" fill="currentColor" stroke="none">+~</text></svg></button></td></tr>').join('')+
  '</tbody></table>'+(foot?'<p>'+foot+'</p>':'')+'</section>').join('');
  showDestination();fitMath();scroll.scrollTop=scrollY[i];document.fonts.ready.then(fitMath);
 }
@@ -102,7 +102,7 @@ narrow.addEventListener('change',hideBehind);
 function showDestination(){
  const board=el.classList.contains('board-on');
  if(aside.hidden||!scroll.querySelector('.hb-tip'))return;
- scroll.querySelector('.hb-tip').textContent=board?'Значок у формулы переносит её на доску.':'Значок у формулы открывает модель.';
+ scroll.querySelector('.hb-tip').textContent=board?'Значок у формулы переносит ее на доску.':'Значок у формулы открывает модель.';
  for(const button of scroll.querySelectorAll('[data-plot]')){
   const label=button.dataset.label;
   button.setAttribute('aria-label',(board?'На доску':'К модели')+' · '+label);

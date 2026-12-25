@@ -62,7 +62,7 @@ function showSolver(id, problem, restored = null) {
     }
   }));
   const note = document.createElement('small');
-  note.textContent = 'Можно проследить, к каким понятиям дойдёт сигнал.';
+  note.textContent = 'Можно проследить, к каким понятиям дойдет сигнал.';
   $('solver-actions').replaceChildren(signal, note);
   if (!dialog.open) dialog.showModal();
   queueSolverFormulaLayout();

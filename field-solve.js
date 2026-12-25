@@ -109,7 +109,7 @@ function normalise(text){
   .replace(/[−–—]/g,'-').replace(/[·⋅×]/g,'*').replaceAll('≤','<=').replaceAll('≥','>=')
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,s=>'^'+[...s].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''))
   .replace(/\^\{(\d+)\}/g,'^$1').replaceAll('**','^')
-  .replace(/(?<![а-яё])[хХуУ](?![а-яё])/gi,v=>/х/i.test(v)?'x':'y')
+  .replace(/(?<![а-я\u0451])[хХуУ](?![а-я\u0451])/gi,v=>/х/i.test(v)?'x':'y')
   .replace(/([xyz])\s*([23])(?=[,;\s)+=\-]|$)/g,'$1^$2')
   .replace(/∇\s*\*/g,'rot ').replace(/∇\s*F/gi,'grad F')
 }
@@ -127,7 +127,7 @@ function evaluatePoint(result,values,point,dimension){
  return result
 }
 function gradient(t,point){
- const q=t.match(/(?:grad(?:ient)?|градиент[а-яё]*|∇)\s*(?:функци[а-яё]*\s*)?(?:[uf](?:\s*\([xyz,;\s]+\))?\s*[:=]\s*)?([a-z0-9+\-*/^().\s]+?)[?.!]?$/i);
+ const q=t.match(/(?:grad(?:ient)?|градиент[а-я\u0451]*|∇)\s*(?:функци[а-я\u0451]*\s*)?(?:[uf](?:\s*\([xyz,;\s]+\))?\s*[:=]\s*)?([a-z0-9+\-*/^().\s]+?)[?.!]?$/i);
  need(q&&!/\b(?:div|rot)\b/i.test(t));
  const expr=q[1].trim();need(!/[tuv]/.test(expr.replace(/(?:sqrt|tan|tg|atan|cot|ctg|arctan|atan2|exp)/g,'')));
  const v=expr.includes('z')||/\([^)]*z[^)]*\)\s*=/.test(t)?'xyz':'xy';
@@ -152,7 +152,7 @@ function differential(data,wantDiv,wantCurl,point){
  if(wantDiv){
   const parts=fields.map((s,i)=>derivative(s,i));
   const value=style(card.divergence,false);
-  steps.push(step('Берём производные вдоль осей','Каждую компоненту дифференцируем по её собственной координате.',
+  steps.push(step('Берем производные вдоль осей','Каждую компоненту дифференцируем по ее собственной координате.',
    parts.map((p,i)=>'PQR'[i]+'_'+axes[i]+'='+style(p,true)).join(',\\quad ')));
   const formula='\\operatorname{div}\\mathbf F='+(plane?'P_x+Q_y':'P_x+Q_y+R_z')+'='+style(value,true);
   steps.push(step('Складываем результаты','Дивергенция показывает локальную плотность потока наружу.',formula));
@@ -164,7 +164,7 @@ function differential(data,wantDiv,wantCurl,point){
    const j=(i+1)%3,k=(i+2)%3,p=derivative(f[k],j),q=derivative(f[j],k);
    const expr=p===q?'0':q==='0'?p:'('+p+')-('+q+')';
    const formula='PQR'[k]+'_'+axes[j]+'-'+'PQR'[j]+'_'+axes[k]+'='+style(p,true)+'-\\left('+style(q,true)+'\\right)='+style(expr,true);
-   steps.push(step(plane?'Вычисляем плоский ротор':'Компонента по оси '+axes[i],'Из первой перекрёстной производной вычитаем вторую. Порядок определяет знак.',formula));
+   steps.push(step(plane?'Вычисляем плоский ротор':'Компонента по оси '+axes[i],'Из первой перекрестной производной вычитаем вторую. Порядок определяет знак.',formula));
    labels.push(style(expr,true));values.push(style(expr,false))
   }
   lines.push('\\operatorname{rot}\\mathbf F='+(plane?labels[0]:vec(labels)));
@@ -222,16 +222,16 @@ function finish(data,title,tags,steps,result,rad,expressions,options,pi=true,ext
  need(!options.density||options.density.length<=175);
  steps.unshift(step('Записываем поле','Сопоставляем компоненты поля с координатами. Здесь все компоненты являются многочленами, поэтому поле гладкое.',
   '\\mathbf{F}='+vec(data.fields.map(v=>Quadrature.tex(v,'xy')))));
- if(!rad.sq)steps.push(step('Как читать рисунок','В ответе параметр остаётся произвольным. Для чертежа его можно менять ползунком.',rad.label+'>0'));
+ if(!rad.sq)steps.push(step('Как читать рисунок','В ответе параметр остается произвольным. Для чертежа его можно менять ползунком.',rad.label+'>0'));
  return {title,tags,steps,answer:name+(name==='Циркуляция'?' равна ':' равен ')+measured(result,rad,false,pi)+'.',
   answerTex:(name==='Циркуляция'?'\\Gamma':'\\Phi')+'=' +measured(result,rad,true,pi),expressions,
   range:Math.max(.2,1.35*Math.max(extent,rad.size)),options}
 }
 function gaussStep(g,f){
  const terms=f.map((p,i)=>'PQR'[i]+'_'+axes[i]+'='+show(diff(p,axes[i]))).join(',\\quad ');
- return [step('Переходим от оболочки к телу','Для внешней нормали формула Гаусса заменяет интеграл по замкнутой поверхности интегралом по объёму.',
+ return [step('Переходим от оболочки к телу','Для внешней нормали формула Гаусса заменяет интеграл по замкнутой поверхности интегралом по объему.',
   raw`\Phi_{\partial V}=\iint_{\partial V}\mathbf F\cdot\mathbf n\,dS=\iiint_V\operatorname{div}\mathbf F\,dV`),
- step('Считаем дивергенцию','Берём три частные производные по соответствующим осям и складываем их.',terms+'\\qquad \\operatorname{div}\\mathbf F='+show(g))]
+ step('Считаем дивергенцию','Берем три частные производные по соответствующим осям и складываем их.',terms+'\\qquad \\operatorname{div}\\mathbf F='+show(g))]
 }
 function ball(data,f,rad,half,sign,closed){
  const g=div(f),steps=gaussStep(g,f),factor=half?2:4;
@@ -247,17 +247,17 @@ function ball(data,f,rad,half,sign,closed){
   const w=frac(fact(i-1,2)*fact(j-1,2)*fact(k-1,2),fact(v.length+1,2));
   return term('r'.repeat(v.length+2),product(c,product(angular,w)))
  }));
- if(g.every(([v])=>!v))steps.push(step('Вычисляем угловой множитель','Дивергенция постоянна. Интеграл по долготе даёт 2π, а первообразная синуса по углу θ равна −cos θ.',
+ if(g.every(([v])=>!v))steps.push(step('Вычисляем угловой множитель','Дивергенция постоянна. Интеграл по долготе дает 2π, а первообразная синуса по углу θ равна −cos θ.',
   raw`\int_0^{2\pi}d\varphi\int_{${half===-1?'\\pi/2':'0'}}^{${half===1?'\\pi/2':'\\pi'}}\sin\theta\,d\theta=${factor}\pi`));
  const total=radial.flatMap(([v,c])=>term(v+'r',product(c,frac(1,v.length+1))));
- steps.push(step('Интегрируем по радиусу',g.every(([v])=>!v)?'Умножаем дивергенцию на угловой множитель и квадрат радиуса. Подставляем пределы в первообразную.':'Слагаемые, нечётные по x или y, дают ноль по симметрии.'+(!half?' То же верно для z.':'')+' После интегрирования по углам остаётся одна переменная.',
+ steps.push(step('Интегрируем по радиусу',g.every(([v])=>!v)?'Умножаем дивергенцию на угловой множитель и квадрат радиуса. Подставляем пределы в первообразную.':'Слагаемые, нечетные по x или y, дают ноль по симметрии.'+(!half?' То же верно для z.':'')+' После интегрирования по углам остается одна переменная.',
   raw`\Phi_{\partial V}=\pi\int_0^{${rad.label}}\left(${show(radial).replace(/r(?!ac)/g,'\\rho ')}\right)d\rho=\pi\left[${show(total).replace(/r(?!ac)/g,'\\rho ')}\right]_0^{${rad.label}}=${measured(total,rad)}`));
  let flux=total;
  const expr=[domain];
  if(half&&!closed){
   const bottom=orientation(lift(f[2],[]),-half),cap=diskIntegral(bottom);
   flux=minus(total,cap);
-  steps.push(step('Убираем плоскую часть','Внешняя нормаль к диску направлена '+(half===1?'вниз.':'вверх.')+' Его вклад берём со знаком этой нормали.',
+  steps.push(step('Убираем плоскую часть','Внешняя нормаль к диску направлена '+(half===1?'вниз.':'вверх.')+' Его вклад берем со знаком этой нормали.',
    raw`\Phi_D=\iint_D\left(${show(bottom)}\right)\,dx\,dy=${measured(cap,rad)},\qquad \Phi_S=\Phi_{\partial V}-\Phi_D=${measured(flux,rad)}`));
   expr.push('('+rad.r+'*cos(t),'+rad.r+'*sin(t),0)')
  }
@@ -278,9 +278,9 @@ function diskMean(p){
 const diskIntegral=p=>diskMean(p).flatMap(([v,c])=>term(v+'rr',product(c,frac(2,v.length+2))));
 function diskSteps(steps,p,rad,symbol){
  const mean=diskMean(p),result=diskIntegral(p);
- steps.push(step('Переходим в полярные координаты','При фиксированном угле луч идёт от центра до окружности. Дополнительный множитель r появляется из элемента площади.',
+ steps.push(step('Переходим в полярные координаты','При фиксированном угле луч идет от центра до окружности. Дополнительный множитель r появляется из элемента площади.',
   raw`x=r\cos\varphi,\quad y=r\sin\varphi,\quad 0\le r\le ${rad.label},\quad 0\le\varphi\le 2\pi,\quad dx\,dy=r\,dr\,d\varphi`));
- steps.push(step('Интегрируем по углу','Усредняем подынтегральную функцию по окружности радиуса r. Нечётные степени x или y в отдельных одночленах дают нулевой вклад.',
+ steps.push(step('Интегрируем по углу','Усредняем подынтегральную функцию по окружности радиуса r. Нечетные степени x или y в отдельных одночленах дают нулевой вклад.',
   raw`\frac{1}{2\pi}\int_0^{2\pi}g(r\cos\varphi,r\sin\varphi)\,d\varphi=${show(mean)}`));
  steps.push(step('Интегрируем по радиусу','Увеличиваем показатель каждой степени на единицу и делим на новый показатель. Подставляем границы.',
   raw`${symbol}=2\pi\int_0^{${rad.label}}\left(${show(mean)}\right)r\,dr=\pi\left[${show(result)}\right]_0^{${rad.label}}=${measured(result,rad)}`));
@@ -293,7 +293,7 @@ function graphDisk(data,f,rad,graph,sign,circ){
  let vector=f,expr=[],tags=['flux','massflow'];
  if(circ){
   vector=curl(f);tags=['circulation','stokes','curl'];
-  if(plane)steps.push(step('Применяем формулу Грина','Для положительного обхода область остаётся слева. Циркуляция равна двойному интегралу от плоского ротора.',
+  if(plane)steps.push(step('Применяем формулу Грина','Для положительного обхода область остается слева. Циркуляция равна двойному интегралу от плоского ротора.',
    raw`\oint_L P\,dx+Q\,dy=\iint_D(Q_x-P_y)\,dx\,dy,\qquad Q_x-P_y=${show(vector[2])}`));
   else steps.push(step('Применяем формулу Стокса','Натягиваем на контур часть графика над кругом. Обход против часовой стрелки, если смотреть сверху, соответствует нормали вверх.',
    raw`\oint_L\mathbf F\cdot d\mathbf r=\iint_S\operatorname{rot}\mathbf F\cdot\mathbf n\,dS,\qquad \operatorname{rot}\mathbf F=${vec(vector.map(p=>show(p)))}`));
@@ -304,12 +304,12 @@ function graphDisk(data,f,rad,graph,sign,circ){
  const direct=!circ&&window.OpenFlux?.derive(data,graph,sign);
  if(!plane){
   if(direct){steps.push(...direct.steps);sign=1}
-  else steps.push(step('Находим ориентированный элемент площади','Берём нормаль вверх. Векторное произведение касательных уже учитывает увеличение площади при наклоне.',
+  else steps.push(step('Находим ориентированный элемент площади','Берем нормаль вверх. Векторное произведение касательных уже учитывает увеличение площади при наклоне.',
    raw`z=${show(graph)},\quad \mathbf n\,dS=(-z_x,-z_y,1)\,dx\,dy=${vec([show(dx),show(dy),'1'])}\,dx\,dy`));
   expr.push('z='+surface+';'+disk)
  }
  const g=direct?direct.g:add(mul(lift(vector[0],graph),dx),mul(lift(vector[1],graph),dy),lift(vector[2],graph));
- steps.push(step('Проецируем на круг',plane?'Внутри окружности получаем диск.':direct?'На каждом элементе проекции поток равен произведению плотности g на площадь этого элемента.':'Подставляем z из уравнения поверхности и берём скалярное произведение с полученным вектором.',
+ steps.push(step('Проецируем на круг',plane?'Внутри окружности получаем диск.':direct?'На каждом элементе проекции поток равен произведению плотности g на площадь этого элемента.':'Подставляем z из уравнения поверхности и берем скалярное произведение с полученным вектором.',
   raw`D:\ x^2+y^2\le ${numberOrSquare(rad)},\quad g(x,y)=${show(g)},\quad ${circ?'\\Gamma':'\\Phi'}=\iint_D g(x,y)\,dx\,dy`));
  const result=diskSteps(steps,g,rad,circ?'\\Gamma':'\\Phi');
  if(sign<0)steps.push(reverse());
@@ -341,7 +341,7 @@ function between(data,f,lo,hi,rad,sign,lateral=false){
  const g=div(f),steps=gaussStep(g,f);
  const anti=g.map(([v,c])=>[v+'z',product(c,frac(1,degree(v,'z')+1))]);
  const density=minus(lift(anti,hi),lift(anti,lo));
- steps.push(step('Описываем сечения','При фиксированных x и y высота проходит от нижней до верхней границы. В проекции остаётся диск.',
+ steps.push(step('Описываем сечения','При фиксированных x и y высота проходит от нижней до верхней границы. В проекции остается диск.',
   raw`${show(lo)}\le z\le ${show(hi)},\qquad x^2+y^2\le ${numberOrSquare(rad)}`));
  steps.push(step('Интегрируем по высоте','Интегрируем дивергенцию как многочлен по z и подставляем обе поверхности.',
   raw`g(x,y)=\left[${show(anti)}\right]_{${show(lo)}}^{${show(hi)}}=${show(density)}`));
@@ -368,7 +368,7 @@ function cone(data,f,height,sign,closed){
  const total=slice.map(([r,a])=>[r+'r',product(a,frac(1,r.length+1))]);
  steps.unshift(step('Уточняем поверхность',closed?'Граница состоит из боковой поверхности и верхнего диска.':'Замыкаем конус верхним диском. Внешняя нормаль на боковой поверхности имеет отрицательную вертикальную компоненту.',
   raw`0\le z\le ${h},\quad 0\le r\le z,\quad 0\le\varphi\le 2\pi`));
- steps.push(step('Берём горизонтальное сечение','На каждой высоте интегрируем по кругу радиуса z. В полярных координатах элемент площади равен r dr dφ.',
+ steps.push(step('Берем горизонтальное сечение','На каждой высоте интегрируем по кругу радиуса z. В полярных координатах элемент площади равен r dr dφ.',
   raw`J(z)=\iint_{x^2+y^2\le z^2}\operatorname{div}\mathbf F\,dx\,dy=\pi\left(${show(slice).replace(/r(?!ac)/g,'z')}\right)`));
  steps.push(step('Интегрируем по высоте','Получаем внешний поток через замкнутую границу.',
   raw`\Phi_{\partial V}=\int_0^{${h}}J(z)\,dz=\pi\left[${show(total).replace(/r(?!ac)/g,'z')}\right]_0^{${h}}=${measured(total,height)}`));
@@ -388,7 +388,7 @@ function simplex(data,f,rad,sign,circ){
  const g=circ?curl(f)[2]:div(f);
  if(circ){
   need(data.fields.length===2&&!data.field.includes('z'));
-  steps.push(step('Применяем формулу Грина','При положительном обходе треугольник остаётся слева. Берём разность производных.',
+  steps.push(step('Применяем формулу Грина','При положительном обходе треугольник остается слева. Берем разность производных.',
    raw`\Gamma=\iint_D(Q_x-P_y)\,dx\,dy,\qquad Q_x-P_y=${show(g)}`))
  }else steps.push(...gaussStep(g,f));
  const r=rad.label,dom=circ?'x>=0;y>=0;x+y<='+rad.r:'x>=0;y>=0;z>=0;x+y+z<='+rad.r;
@@ -399,11 +399,11 @@ function simplex(data,f,rad,sign,circ){
   return term('r'.repeat(k),product(c,frac(fact(degree(v,'x'))*fact(degree(v,'y'))*fact(degree(v,'z')),fact(k))))
  }));
  const simple=g.every(([v])=>!v);
- steps.push(step(simple?'Умножаем на '+(circ?'площадь':'объём'):'Суммируем интегралы одночленов',
-  simple?'Подынтегральная функция постоянна, её можно вынести за знак интеграла.':'Последовательное интегрирование степеней даёт формулу для каждого одночлена.',
+ steps.push(step(simple?'Умножаем на '+(circ?'площадь':'объем'):'Суммируем интегралы одночленов',
+  simple?'Подынтегральная функция постоянна, ее можно вынести за знак интеграла.':'Последовательное интегрирование степеней дает формулу для каждого одночлена.',
   simple?(circ?raw`S=\frac{${r}^2}{2}`:raw`V=\frac{${r}^3}{6}`):
    circ?raw`\iint_D x^i y^j\,dA=\frac{i!j!}{(i+j+2)!}${r}^{i+j+2}`:raw`\iiint_V x^i y^j z^k\,dV=\frac{i!j!k!}{(i+j+k+3)!}${r}^{i+j+k+3}`));
- steps.push(step('Подставляем коэффициенты','Подсчёт выполняем для положительной ориентации.',(circ?'\\Gamma':'\\Phi')+'='+measured(result,rad,true,false)));
+ steps.push(step('Подставляем коэффициенты','Подсчет выполняем для положительной ориентации.',(circ?'\\Gamma':'\\Phi')+'='+measured(result,rad,true,false)));
  if(sign<0)steps.push(reverse());
  return finish(data,circ?'Циркуляция по треугольнику':'Поток через тетраэдр',circ?['stokes','curl','circulation']:['gauss','flux','divergence'],steps,
   orientation(result,sign),rad,[dom],{density:show(orientation(g,sign),false),mode:circ?'xy':'xyz',slicing:false},false)
@@ -412,7 +412,7 @@ function ellipsoid(data,f,lengths,sign){
  const g=div(f),steps=gaussStep(g,f);
  const labels=lengths.map(r=>r.label),names=['u','v','w'];
  const scaleTex=labels.map(l=>'('+l+')').join('');
- steps.push(step('Растягиваем единичный шар','Делим каждую координату на свою полуось. Объём при обратной замене умножается на произведение трёх полуосей.',
+ steps.push(step('Растягиваем единичный шар','Делим каждую координату на свою полуось. Объем при обратной замене умножается на произведение трех полуосей.',
   labels.map((l,i)=>axes[i]+'='+l+names[i]).join(',\\quad ')+raw`,\qquad u^2+v^2+w^2\le 1,\quad dV=${scaleTex}\,du\,dv\,dw`));
  const result=add(...g.map(([v,c])=>{
   const powers=[...axes].map(x=>degree(v,x));
@@ -429,9 +429,9 @@ function ellipsoid(data,f,lengths,sign){
  const size=Math.max(...lengths.map(l=>l.size)),params=lengths.filter(l=>!l.sq).map(l=>l.label);
  const rad={size,label:params.join(','),sq:params.length?null:one};
  if(g.some(([v])=>v)){
-  steps.push(step('Суммируем по одночленам','Нечётная степень любой координаты даёт нулевой вклад. Для чётных степеней i, j, k применяем интеграл по единичному шару.',
+  steps.push(step('Суммируем по одночленам','Нечетная степень любой координаты дает нулевой вклад. Для четных степеней i, j, k применяем интеграл по единичному шару.',
    raw`\iiint_B u^i v^j w^k\,du\,dv\,dw=4\pi\frac{(i-1)!!(j-1)!!(k-1)!!}{(i+j+k+3)!!}`))
- }else steps.push(step('Находим объём','Дивергенция постоянна, поэтому достаточно умножить её на объём эллипсоида.',raw`V=\frac{4\pi}{3}${scaleTex}`));
+ }else steps.push(step('Находим объем','Дивергенция постоянна, поэтому достаточно умножить ее на объем эллипсоида.',raw`V=\frac{4\pi}{3}${scaleTex}`));
  steps.push(step('Вычисляем поток','Учитываем якобиан и складываем вклады слагаемых.',raw`\Phi_{\partial V}=${measured(result,rad)}`));
  if(sign<0)steps.push(reverse());
  const region=lengths.map((l,i)=>axes[i]+'^2/('+l.r2+')').join('+')+'<=1';
@@ -446,7 +446,7 @@ function analyse(data,circ){
  const sign=negDir?-1:1;
  const normalUp=/вверх|положительн/.test(words),normalDown=/вниз|отрицательн/.test(words);
  const closed=/(?<!не)замкнут|границ[ауые]|оболочк|поверхност[ьи] тела|полный поток/.test(words);
- const compact=t.replace(/[а-яё]+/gi,';').replace(/\n/g,';').replace(/\s+/g,'').replace(/[!?]/g,'').replace(/\.(?=;|$)/g,'');
+ const compact=t.replace(/[а-я\u0451]+/gi,';').replace(/\n/g,';').replace(/\s+/g,'').replace(/[!?]/g,'').replace(/\.(?=;|$)/g,'');
  const eqs=compact.split(/[,;:\n]/).map(s=>s.replace(/^[A-QS-Z]=/,'')).filter(s=>/[=<>]/.test(s)&&s.length>1);
  if(!circ&&/конус/.test(words)&&/(?:r=z|z=r|x\^2\+y\^2[<]?=z\^2|z=sqrt\(x\^2\+y\^2\))/.test(compact)){
   const bounds=eqs.find(s=>/^0<=z<=([a-cR]|[\d.]+)$/.test(s));
@@ -456,7 +456,7 @@ function analyse(data,circ){
  }
  const simple=eqs.find(s=>/^x\+y(?:\+z)?(?:<)?=(?:[0-9.]+|[abcR])$/.test(s));
  if(simple&&circ!==simple.includes('z')){
-  need((/перв[а-яё]* (?:октант|четверт|квадрант)/.test(words)||compact.includes(circ?'x,y>=0':'x,y,z>=0')||
+  need((/перв[а-я\u0451]* (?:октант|четверт|квадрант)/.test(words)||compact.includes(circ?'x,y>=0':'x,y,z>=0')||
    [...(circ?'xy':'xyz')].every(x=>compact.includes(x+'>=0'))));
   return simplex(data,f,radius(simple.split('=').at(-1),false),sign,circ)
  }
@@ -471,11 +471,11 @@ function analyse(data,circ){
  const radFromWord=radiusSetting?radius(radiusSetting,false):radiusWord?radius(radiusWord.replace(',','.'),false):null;
  const fromEquation=q=>q.endsWith('=R^2')&&radiusSetting?radFromWord:radius(q.split('=').at(-1),true);
  if(sphere||/сфер[аеыоу]|шар(?:а|у|ом|е)?(?:\s|$)/.test(words)){
-  need(!circ&&!disk&&!/октант|сектор|четверт|пересечен|сегмент|слой|центр[а-яё]* (?:в|\()/.test(words));
+  need(!circ&&!disk&&!/октант|сектор|четверт|пересечен|сегмент|слой|центр[а-я\u0451]* (?:в|\()/.test(words));
   const rad=sphere?fromEquation(sphere):radFromWord;need(rad);
   const constraints=eqs.filter(s=>s!==sphere&&!/^R=/.test(s));
   need(constraints.every(s=>/^(?:z[<>]=?0|0[<>]=?z)$/.test(s)));
-  const up=/(?<![а-яё])верхн/.test(words)||constraints.some(s=>/z>=?0|0<=?z/.test(s));
+  const up=/(?<![а-я\u0451])верхн/.test(words)||constraints.some(s=>/z>=?0|0<=?z/.test(s));
   const down=/нижн/.test(words)||constraints.some(s=>/z<=?0|0>=?z/.test(s));
   need(!(up&&down));
   const half=up?1:down?-1:0;
@@ -521,7 +521,7 @@ function analyse(data,circ){
   if(closed&&!circ)return between(data,f,lo,hi,rad,sign);
   const dir=(!normalUp&&!normalDown&&!circ&&upper)?-sign:sign;
   const out=graphDisk(data,f,rad,graph,dir,circ);
-  out.steps.splice(1,0,step('Определяем край поверхности','Приравниваем высоты двух поверхностей. В проекции получаем окружность, внутри неё лежит диск.',
+  out.steps.splice(1,0,step('Определяем край поверхности','Приравниваем высоты двух поверхностей. В проекции получаем окружность, внутри нее лежит диск.',
    raw`${show(lo)}=${show(hi)}\quad\Longrightarrow\quad x^2+y^2=${numberOrSquare(rad)}`));
   return out
  }
@@ -539,7 +539,7 @@ function solve(text){
    (_,x,y,z)=>'в точке ('+[x,y,z].filter(Boolean).join(',')+')');
   const m=t.match(/(?:,?\s*)в\s+точке\s*[A-Za-zА-Яа-я]?\s*\(([-.0-9;,\s]+)\)\s*[.?]?$/i);
   if(m){point=m[1].split(/[,;]/).map(x=>decimal(x.trim()));t=t.slice(0,m.index).trim()}
-  if(/в точке|при\s+[xyz]\s*=|норма ротора|модуль|направлени[юи]|найти потенциал|лапласиан|дивергенц[а-яё]* ротора|ротор[а-яё]* градиента/i.test(t))return null;
+  if(/в точке|при\s+[xyz]\s*=|норма ротора|модуль|направлени[юи]|найти потенциал|лапласиан|дивергенц[а-я\u0451]* ротора|ротор[а-я\u0451]* градиента/i.test(t))return null;
   const grad=/градиент|\bgrad(?:ient)?\b|∇/i.test(t);
   const flux=/поток|гаусс|остроградск|\bflux\b/i.test(t);
   const circ=/циркуляци|стокс|грина|\bcirculation\b|∮/i.test(t);

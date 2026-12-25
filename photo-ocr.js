@@ -1,14 +1,14 @@
 // Local OCR. Images are decoded in this tab and sent only to its own worker.
 (()=>{
  'use strict';
- const base=new URL('ocr/reader.js?v=9',document.currentScript?.src||document.baseURI);
+ const base=new URL('ocr/reader.js?v=keys1',document.currentScript?.src||document.baseURI);
  const superscripts='⁰¹²³⁴⁵⁶⁷⁸⁹';
  const letters={х:'x',у:'y',а:'a',с:'c',р:'p',е:'e',т:'t',Х:'x',У:'y',А:'A',С:'C',Р:'P',Е:'E',О:'O',В:'B'};
  function normalize(value){
   const clean=String(value??'').normalize('NFC')
-    .replace(/^(\d{3,4})[*%]+[.,]?(?=\s+[А-ЯЁ])/gm,'$1.')
+    .replace(/^(\d{3,4})[*%]+[.,]?(?=\s+[А-Я\u0401])/gm,'$1.')
     .replace(/[\u00AD\u200B\u200E\u200F\uFEFF]/g,'').replace(/\r\n?/g,'\n')
-    .replace(/([а-яё])[-‐]\n\s*([а-яё])/g,'$1$2')
+    .replace(/([а-я\u0451])[-‐]\n\s*([а-я\u0451])/g,'$1$2')
     .replace(/[−–—‑‐]/g,'-').replace(/[×⋅·∙]/g,'*').replace(/[∕÷]/g,'/')
     .replace(/[﹤＜]/g,'<').replace(/[﹥＞]/g,'>').replace(/[＝]/g,'=')
     .replace(/(?:≤|⩽|<\s*=|=<)/g,'<=').replace(/(?:≥|⩾|>\s*=|=>)/g,'>=')
@@ -16,7 +16,7 @@
     .replace(/√\s*\(/g,'sqrt(').replace(/√\s*([а-яa-z]|\d+(?:[.,]\d+)?)/gi,'sqrt($1)')
     .replace(/(?:№|N[oоº°]\.?|N°|#)\s*(?=\d)/gi,'№ ')
     .replace(/№\s*(\d)\s+(\d)\s+(\d)\s+(\d)(?!\d)/g,'№ $1$2$3$4')
-    .replace(/(?<=[a-zа-яёA-ZА-ЯЁ)\d])\s*\^\s*(?=[-\d])/g,'^')
+    .replace(/(?<=[a-zа-я\u0451A-ZА-Я\u0401)\d])\s*\^\s*(?=[-\d])/g,'^')
     .replace(/([хуxyz])\s*и\s*([хуxyz])(?=\s*[=<>])/gi,'$1 и $2')
     .replace(/^(\s*)[рРдД]\s*:\s*(?=[хуxyz0-9(])/gim,'$1D: ');
   return clean.split('\n').map(line=>{
@@ -27,7 +27,7 @@
    const double=/[dа][хуxyz]\s*[dа][хуxyz]/i.test(line);
    if(double)line=line.replace(/^(?:Л|JI|II|JJ|∬)(?=\s|\()/,'∫∫');
    const hasIntegral=/интеграл|∫|[dд][хуxyz]/i.test(line)||/(?:^|\s)[JIl|\[]/.test(line)&&/а[хуxyz]/i.test(line);
-   line=line.replace(/(?<![а-яё])[dд][хуxyz](?=$|[^а-яё])/gi,s=>'d'+(letters[s[1]]||s[1]).toLowerCase());
+   line=line.replace(/(?<![а-я\u0451])[dд][хуxyz](?=$|[^а-я\u0451])/gi,s=>'d'+(letters[s[1]]||s[1]).toLowerCase());
    if(hasIntegral){
     // In the form ∫ dx ∫ f(x,y) dy the leading d may look like a.
     // Only correct it directly between integrals or in a pair of differentials.
@@ -35,9 +35,9 @@
     if(/∫.*∫|∬/.test(line))line=line
      .replace(/([dаa][хуxyz])\s*([dаaЧ][хуxyz])(?=\s|$|[.,;])/g,(_,a,b)=>'d'+(letters[a[1]]||a[1])+' d'+(letters[b[1]]||b[1]));
    }
-   if(double||hasIntegral)line=line.replace(/(?<![а-яё\d])[а][хуxyz](?=$|\s+d[xyz]|\s+а[ху]|\s+от)/gi,s=>'d'+(letters[s[1]]||s[1]).toLowerCase());
-   line=line.replace(/[a-zа-яё]+/gi,(word,pos,str)=>{
-    if(/[а-яё]/i.test(word)){
+   if(double||hasIntegral)line=line.replace(/(?<![а-я\u0451\d])[а][хуxyz](?=$|\s+d[xyz]|\s+а[ху]|\s+от)/gi,s=>'d'+(letters[s[1]]||s[1]).toLowerCase());
+   line=line.replace(/[a-zа-я\u0451]+/gi,(word,pos,str)=>{
+    if(/[а-я\u0451]/i.test(word)){
      if(!/^[ахусерХУСАРЕВxyzXYZabcdeqrtp]+$/.test(word)||word.length>4)return word;
      if(!/[хХxyzXYZ]/.test(word)&&word.length>1&&!/^[уУ]+$/.test(word))return word;
      if(word.length===1&&/[сае]/i.test(word)&&!/[=+*/^()<>\d,-]/.test(str.slice(Math.max(0,pos-2),pos+3)))return word;
@@ -71,7 +71,7 @@
    canvas.width=canvas.height=1;
    return {rgba:data.data.buffer,w:data.width,h:data.height};
   }catch{
-   throw Error('Снимок не открылся. Подойдёт изображение в PNG, JPEG или WebP.');
+   throw Error('Снимок не открылся. Подойдет изображение в PNG, JPEG или WebP.');
   }finally{
    if(url)URL.revokeObjectURL(url);image?.close?.();
   }

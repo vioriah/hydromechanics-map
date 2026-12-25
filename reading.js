@@ -129,7 +129,7 @@ function showBundleArticle(bundle) {
   setArticleTask(null, '');
   setTone($('article'), bundle.line.to);
   $('article-title').textContent = lineCaption(bundle.line);
-  $('article-byline').textContent = 'Объединённая линия';
+  $('article-byline').textContent = 'Объединенная линия';
   $('article-definition-label').textContent = 'Состав';
   $('article-intro').textContent = 'Линия объединяет ' + relationCount(bundle.edges.size) + '.';
   $('direct-relations').hidden = false;

@@ -22,13 +22,13 @@ function derive(data,surface,sign,upDefault){
  need(input(g).length<=175);
  const direction=sign>0?'вверх':'вниз';
  const steps=[
-  step('Задаём поверхность','В качестве независимых координат берём x и y. Высоту в каждой точке даёт функция f.',
+  step('Задаем поверхность','В качестве независимых координат берем x и y. Высоту в каждой точке дает функция f.',
    '\\mathbf r(x,y)=(x,y,f(x,y)),\\qquad f(x,y)='+display(surface)),
   step('Находим частные производные','При вычислении производной по x считаем y постоянной. Для производной по y фиксируем x.',
    'f_x='+display(dx)+',\\qquad f_y='+display(dy)),
   step('Строим два касательных вектора','Дифференцируем каждую координату радиус-вектора по x и по y.',
    '\\mathbf r_x='+vec(['1','0',display(dx)])+',\\qquad\\mathbf r_y='+vec(['0','1',display(dy)])),
-  step('Выбираем нормаль',upDefault?'Ориентация не указана. Берём нормаль вверх. Для противоположной ориентации ответ меняет знак.':
+  step('Выбираем нормаль',upDefault?'Ориентация не указана. Берем нормаль вверх. Для противоположной ориентации ответ меняет знак.':
    'Нормаль направлена '+direction+'. Третья компонента векторного произведения должна быть '+(sign>0?'положительной.':'отрицательной.'),
    '\\mathbf N='+ (sign>0?'\\mathbf r_x\\times\\mathbf r_y=(-f_x,-f_y,1)':'\\mathbf r_y\\times\\mathbf r_x=(f_x,f_y,-1)')+'='+vec(oriented.map(display))),
   step('Переходим от поверхности к проекции','Множитель длины нормали в элементе площади сокращается с делителем в единичной нормали.',
@@ -43,7 +43,7 @@ function derive(data,surface,sign,upDefault){
 // Parse only bounded projections. A third constraint must not be ignored.
 function strip(words,source,surface){
  let bounds=source.slice();
- if(/перв[а-яё]*\s+октант/.test(words)||bounds.sort().join(';')==='x>=0;y>=0;z>=0'){
+ if(/перв[а-я\u0451]*\s+октант/.test(words)||bounds.sort().join(';')==='x>=0;y>=0;z>=0'){
   need(bounds.every(b=>/^[xyz]>=0$/.test(b)));
   const at=k=>surface.find(([v])=>v===k)?.[1];
   const c=at(''),a=at('x'),b=at('y');
@@ -117,11 +117,11 @@ function solve(text){
   const data=vectorText(normalized);need(data?.fields.length===3);
   const words=data.rest.toLowerCase().replace(/[fa]\s*[:=]\s*/,'');
   need(!/замкнут|границ[ауые]|тетраэдр|пирамид|гаусс|дивергенц|ротор|циркуляц|оболочк|сфер|направлени[юи] оси [xy]/.test(words.replace(/незамкнут/g,'')));
-  const up=/вверх|положительн|(?<![а-яё])верхн|n_?z\s*>\s*0/.test(words);
+  const up=/вверх|положительн|(?<![а-я\u0451])верхн|n_?z\s*>\s*0/.test(words);
   const down=/вниз|отрицательн|нижн|n_?z\s*<\s*0/.test(words);
   need(!(up&&down));
   const sign=down?-1:1;
-  const compact=words.replace(/n_?z\s*[<>]\s*0/g,'').replace(/[\nа-яё]+/g,';')
+  const compact=words.replace(/n_?z\s*[<>]\s*0/g,'').replace(/[\nа-я\u0451]+/g,';')
    .replace(/\s+/g,'').replace(/[!?]/g,'').replace(/\.(?=;|$)/g,'').replace(/[{}]/g,'')
    .replace(/([xy])∈\[(-?[\d.\/]+)[,;](-?[\d.\/]+)\]/g,'$2<=$1<=$3')
    .replace(/(^|[;,:])(-?[\d.\/]+)<=x,y<=(-?[\d.\/]+)(?=$|[;,:])/g,'$1$2<=x<=$3;$2<=y<=$3')
@@ -130,7 +130,7 @@ function solve(text){
   const surfaceEq=eqs.find(s=>/^(?:z|[^=<>]+\+z)=[^=<>]+$/.test(s));
   need(surfaceEq);
   const rest=eqs.filter(s=>s!==surfaceEq);
-  if(rest.some(s=>/<=?[xy]<=?/.test(s))||/перв[а-яё]*\s+октант/.test(words)||rest.includes('x>=0')&&rest.includes('y>=0')){
+  if(rest.some(s=>/<=?[xy]<=?/.test(s))||/перв[а-я\u0451]*\s+октант/.test(words)||rest.includes('x>=0')&&rest.includes('y>=0')){
    const [lhs,rhs]=surfaceEq.split('=');
    const surface=lhs==='z'?poly(rhs):minus(poly(rhs),poly(lhs.slice(0,-2)));
    need(surface.every(([v])=>!v.includes('z'))&&rest.length+1===eqs.length);

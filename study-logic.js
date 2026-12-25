@@ -5,7 +5,7 @@ function studyFirstSentence(text) {
 function studyParagraph(results, text, authored = false) {
   const paragraph = document.createElement('p');
   if (authored) paragraph.className = 'study-author-note';
-  renderMathText(paragraph, authored ? '★ ' + text : text);
+  renderMathText(paragraph, authored ? '* ' + text : text);
   results.append(paragraph);
 }
 

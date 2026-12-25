@@ -222,7 +222,7 @@ function exercisesForRelation(edge) {
     edge.studyPrompt || '«' + from.title + '» и «' + to.title + '». В каком примере хорошо видна эта связь?',
     transfer,
     edge.transferPrompt || 'Если изменить исходные данные, при каких условиях связь сохранится?',
-    edge.transferCheck || 'Сравним новый пример с формулировкой связи. Предпосылки всё ещё выполняются?'
+    edge.transferCheck || 'Сравним новый пример с формулировкой связи. Предпосылки все еще выполняются?'
   ];
 }
 
@@ -266,11 +266,11 @@ function relationPracticeTransfer(draft, part, prompt, check) {
   const region = document.createElement('div');
   region.className = 'practice-work';
   const heading = document.createElement('h3');
-  heading.textContent = 'Тот же приём в другой задаче';
+  heading.textContent = 'Тот же прием в другой задаче';
   const result = document.createElement('div');
   result.className = 'transfer-result';
   result.hidden = draft.transferReviewed !== true;
-  result.append(practiceParagraph(check || 'Вернёмся к формулировке и сравним её условия с теми, что получились в примере.'),
+  result.append(practiceParagraph(check || 'Вернемся к формулировке и сравним ее условия с теми, что получились в примере.'),
     practiceField(draft, 'reflection', 'На полях',
       'Что удалось сохранить из первого решения?', 2));
   const review = relationPracticeReview('Сверить рассуждение', draft, 'transfer', 'transferReviewed', () => {
@@ -342,7 +342,7 @@ function buildFullscreenRelationPractice(edge) {
     heading.focus({ preventScroll:true });
   });
   section.append(practiceGoal(draft),
-    practiceField(draft, 'attempt', 'Черновик', 'Набросок, расчёт или вопрос', 6,
+    practiceField(draft, 'attempt', 'Черновик', 'Набросок, расчет или вопрос', 6,
       text => { reveal.disabled = !text.trim(); }), support);
   if (sources) section.append(sources);
   section.append(related, reveal, solution);
@@ -367,7 +367,7 @@ function mountRelationPractice(edge, setRevealed) {
   reveal.className = 'primary';
   const full = solverLaunch('relation:' + edge.id);
   probe.append(heading, practiceParagraph(question), full, practiceGoal(draft),
-    practiceField(draft, 'attempt', 'Черновик', 'Набросок, расчёт или вопрос', 3,
+    practiceField(draft, 'attempt', 'Черновик', 'Набросок, расчет или вопрос', 3,
       text => { reveal.disabled = !text.trim(); }), relationPracticeSupport(edge, draft), reveal);
 
   const alternatives = relationPracticeAlternatives(edge);

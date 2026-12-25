@@ -104,7 +104,7 @@ function compile(source){
  }
  if(!coords&&['t','u','v'].some(t=>symbols.has(t)))fail('Кривая с параметром t записывается как (x(t), y(t), z(t))');
  if(coords&&!field&&['x','y','z'].some(t=>symbols.has(t)))fail('Параметр кривой — t, параметры поверхности — u и v');
- if(field&&['t','u','v'].some(t=>symbols.has(t)))fail('Поле задаётся через координаты x, y, z');
+ if(field&&['t','u','v'].some(t=>symbols.has(t)))fail('Поле задается через координаты x, y, z');
  const type=field?'field':coords?(symbols.has('v')||symbols.has('u')?'patch':symbols.has('t')?'curve':'point'):zero?'equation':'region';
  const distance=zero||((v)=>{let m=-Infinity;for(const check of tests)m=Math.max(m,check(v));return m});
  return {type,coords,explicit,usesZ:symbols.has('z')||coords?.length===3,keys:[...keys],distance,

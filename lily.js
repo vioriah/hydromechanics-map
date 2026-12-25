@@ -31,7 +31,7 @@ function apply(write=false){
  }
  if(!bar)return;
  const toggle=bar.querySelector('[data-swap]');
- toggle.title=mode==='dark'?'Включить светлую тему':'Включить тёмную тему';
+ toggle.title=mode==='dark'?'Включить светлую тему':'Включить темную тему';
  toggle.setAttribute('aria-label',toggle.title);
  for(const b of dialog.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
  for(const b of dialog.querySelectorAll('[data-color]')){
@@ -44,10 +44,10 @@ function apply(write=false){
  window.dispatchEvent(new CustomEvent('lilychange',{detail:{mode,accent:selected[0]}}));
 }
 apply();
-const icon=body=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+body+'</svg>';
-const sun=icon('<circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/>');
-const moon=icon('<path d="M21 14.3A9.2 9.2 0 0 1 9.7 3 9.2 9.2 0 1 0 21 14.3Z"/><path d="M17 3v4m-2-2h4"/>');
-const palette=icon('<path d="M11.7 21.4c-5 0-9.2-4.1-9.2-9.3 0-5.4 4.5-9.5 9.6-9.5 5.4 0 9.5 3.7 9.5 8.4 0 3.1-2 4.7-4.8 4.7H15c-1.4 0-2.1 1.1-1.5 2.2l.4.8c.8 1.7-.4 2.7-2.2 2.7Z"/><g stroke="none" fill="currentColor"><circle cx="7" cy="12.6" r="1.55"/><circle cx="9.3" cy="8" r="1.55"/><circle cx="14.5" cy="7.6" r="1.55"/><circle cx="17.6" cy="11.5" r="1.55"/></g>');
+const icon=(chars,size=23)=>'<svg aria-hidden="true" viewBox="0 0 24 24"><text class="key-ink" x="12" y="12" dy=".33em" font-size="'+size+'" text-anchor="middle" fill="currentColor" stroke="none">'+chars+'</text></svg>';
+const sun=icon('*',27);
+const moon=icon(')',22);
+const palette=icon('@');
 function mount(){
  const header=document.querySelector('body>.bar,body>.topbar');
  if(!header)return;
@@ -56,11 +56,11 @@ function mount(){
  header.insertBefore(bar,header.querySelector('#extras')||null);
  dialog=document.createElement('dialog');dialog.id='lily-settings';dialog.setAttribute('aria-labelledby','ly-title');
  dialog.innerHTML='<div class="ly-wrap">'+
-  '<header><h2 id="ly-title">Неоновая лилия</h2><button type="button" aria-label="Закрыть оформление" data-close>'+icon('<path d="m6 6 12 12M6 18 18 6"/>')+'</button></header>'+
-  '<a class="ly-picture" href="neon-lily.webp" target="_blank" rel="noopener" aria-label="Открыть фотографию в полном размере"><img loading="lazy" src="neon-lily.webp" alt="Розовая лилия на тёмном фоне"><span>'+icon('<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>')+'Открыть фото</span></a>'+
+  '<header><h2 id="ly-title">Неоновая лилия</h2><button type="button" aria-label="Закрыть оформление" data-close>'+icon('x')+'</button></header>'+
+  '<a class="ly-picture" href="neon-lily.webp" target="_blank" rel="noopener" aria-label="Открыть фотографию в полном размере"><img loading="lazy" src="neon-lily.webp" alt="Розовая лилия на темном фоне"><span>'+icon('&lt;&gt;',19)+'Открыть фото</span></a>'+
   '<div class="ly-colors" aria-label="Исходная палитра">'+flower.map(c=>'<span style="background:'+c+'" title="'+c+'"></span>').join('')+'</div>'+
-  '<div class="ly-modes" role="group" aria-label="Тема"><button type="button" data-mode="dark">'+moon+'Тёмная</button><button type="button" data-mode="light">'+sun+'Светлая</button></div>'+
-  '<h3>Основной цвет</h3><div class="ly-options" role="group" aria-label="Основной цвет">'+options.map(([id,name,source,hex])=>'<button type="button" data-color="'+id+'" aria-label="'+name+'" title="«'+source+'» · '+hex+'"><i>'+icon('<path d="m5 12 4 4L19 6"/>')+'</i><span>'+name+'<small></small></span></button>').join('')+'</div>'+
+  '<div class="ly-modes" role="group" aria-label="Тема"><button type="button" data-mode="dark">'+moon+'Темная</button><button type="button" data-mode="light">'+sun+'Светлая</button></div>'+
+  '<h3>Основной цвет</h3><div class="ly-options" role="group" aria-label="Основной цвет">'+options.map(([id,name,source,hex])=>'<button type="button" data-color="'+id+'" aria-label="'+name+'" title="«'+source+'» · '+hex+'"><i>'+icon('+')+'</i><span>'+name+'<small></small></span></button>').join('')+'</div>'+
   '<div class="ly-credit"><span>Цвет на фото</span><strong class="ly-origin" aria-live="polite"></strong></div>'+
   '<footer><button type="button" data-reset>Сбросить</button><button type="button" class="ly-done" data-close>Готово</button></footer></div>';
  document.body.append(dialog);
