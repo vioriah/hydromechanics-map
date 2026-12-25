@@ -17,6 +17,7 @@ function practiceCatalogEntries() {
       kind: numbered ? 'numbered' : 'concept',
       title: markedName(numbered ? {} : node, task.title),
       citation: taskCitation(task),
+      courseTask: Boolean(task.pdf),
       lookup: [task.alias,task.number,task.page].filter(Boolean).join(' '),
       sources: [task.source],
       concepts: [node, ...(task.related ?? []).map(id => byId.get(id)).filter(Boolean)],
@@ -57,7 +58,8 @@ function renderPracticeCatalogEntry(entry) {
   const caption = document.createElement('span');
   const section = !entry.href && entry.kind !== 'relations' ? partTitles[entry.concepts[0].part - 1] : '';
   caption.textContent = [...new Set([entry.citation, section].filter(Boolean))].join(' · ');
-  action.append(title, caption);
+  action.append(title);
+  if (!entry.courseTask) action.append(caption);
   card.append(action);
   if (entry.pdfs?.length) {
     const sources = document.createElement('div');

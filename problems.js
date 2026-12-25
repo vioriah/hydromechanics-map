@@ -75,6 +75,22 @@ Object.assign(slides,{continuum:1,mixture:47,diffusion:47,concentration:48,vorte
 const lectureFor=page=>Hydro.lectures.find(l=>l.page<=page&&page<=l.last);
 const lectureName=l=>l.title;
 const lectureLabel=t=>lectureName(lectureFor(t.page));
+// Some worked examples are on a different slide than the concept definition.
+// Keep the map anchors intact and link to the most relevant task or explanation.
+const examplePages={
+ lagrange:5,trajectory:9,streamline:9,gradient:13,directional:13,material:5,
+ steady:9,uniform:5,rigidspeed:27,flux:37,lap:38,streamfunction:9,singular:44,
+ harmonic:18,'flow-translation':9,viscous:91,internal:118,pascal:88
+};
+function taskPdf(t){
+ const slide=t.source==='P'?(examplePages[t.tags[0]]??t.page):null;
+ const lecture=slide&&lectureFor(slide);
+ const url=lecture?lecture.url:t.url;
+ const page=lecture?slide-lecture.page+1:t.page;
+ const title=lecture?lecture.title:t.source==='T'?'Задачи по термодинамике':'Вопросы и билеты';
+ const label=lecture?'Лекция по теме':t.source==='B'?'Билет':t.source==='T'?'Условие':'Вопрос';
+ return {url,page,title,href:url+'#page='+page,label:label+' · PDF · с. '+page};
+}
 const qTags=['continuum density particle','position velocity acceleration','lagrange trajectory','eulerian streamline steady','material local convection','directional gradient scalar','potential curl','harmonic potential lap','rigid axis spinacc translation','fixedvector','rigidspeed rigid','helmholtz neighbours','extension strain','rotation strain shear','mass massflow flux','gauss flux','continuity divergence volchange','tube discharge incompressible','mixture concentration diffusion','vortextube circulation','stokes circulation','stokes potential vortextube','addition relative coriolis'];
 const kTags=['material gradient curl divergence lap','strain shear extension','flux gauss','continuity rhocases incompressible','circulation stokes','addition coriolis'];
 const lTags=['cauchy tensor stress momentum','euler ideal slip','ns viscous navier noslip','heatbalance internal fourier dissipation','closure gasmodel liquidmodel temperature'];
@@ -84,6 +100,7 @@ const tests=[];
 function add(source,n,tags,title,question,steps,answer,page,extra={}){
  const ids=[...new Set(tags.split(' '))];
  const item={id:source+n,number:String(n),source,title,tags:ids,question,steps,answer,hint:steps[0],page,url:file[source],...plot(ids[0]),...extra};
+ item.pdf=taskPdf(item);
  list.push(item);return item
 }
 const theoryTitles=[
@@ -97,7 +114,7 @@ exams.tickets.forEach(([first,second],i)=>{
  const f=Object.values(topics).find(a=>a.tickets?.includes(i+1));
  const nums=ticketQ[i],theory=nums.map(j=>exams.colloquium[j-1].a);
  const item=add('B',i+1,[f.id,...nums.map(j=>qTags[j-1])].join(' '),theoryTitles[i]+' · '+f.title,first+'\n\n'+second,[...theory,...f.steps],f.intro,4+i,{theory:theory.length,hint:'Сначала сформулируйте определение. Затем запишите поле скорости и проверьте, зависит ли оно от времени.'});
- tests.push({id:'test-b'+(i+1),mode:'tickets',title:item.title,to:'topic-'+f.id,questions:[question(first,theory.join(' '),theoryTitles[i]),question(second,f.steps.join(' '),f.title)]})
+ tests.push({id:'test-b'+(i+1),mode:'tickets',pdf:item.pdf,title:item.title,to:'topic-'+f.id,questions:[question(first,theory.join(' '),theoryTitles[i]),question(second,f.steps.join(' '),f.title)]})
 });
 for(const [key,code,labels,page,name] of [['colloquium','Q',qTags,1,'Коллоквиум'],['kr1','K',kTags,2,'Кинематика и законы сохранения'],['kr2','L',lTags,3,'Динамика жидкости и теплопередача']]){
  const qs=exams[key].map(({q,a},i)=>{
@@ -106,7 +123,7 @@ for(const [key,code,labels,page,name] of [['colloquium','Q',qTags,1,'Колло�
   add(code,i+1,labels[i],title,q,[topic.intro],a,page,{hint:topic.intro});
   return question(q,a,title);
  });
- tests.push({id:'test-'+key,mode:key==='colloquium'?'colloquium':'control',title:name,questions:qs});
+ tests.push({id:'test-'+key,pdf:list.at(-1).pdf,mode:key==='colloquium'?'colloquium':'control',title:name,questions:qs});
 }
 thermal.forEach((t,i)=>{
  const [,num,title]=t.title.match(/^([\d.]+)\. (.*)$/);
@@ -125,7 +142,21 @@ Object.values(topics).forEach((t,i)=>{
 // Keep printed identifiers as lookup keys for existing references and scans.
 const printed={...sources,K:'КР 1',L:'КР 2'};
 const label=t=>printed[t.source]+' № '+t.number;
-const taskTitle=t=>t.title;
+// Disambiguate theory and exercises in lists that show titles alone.
+const exerciseExamples={
+ continuum:'размер ячейки',position:'положение и скорость точки',lagrange:'скорость по метке',
+ eulerian:'показания датчиков',material:'изменение плотности',directional:'расчёт в начале координат',
+ potential:'восстановление потенциала',harmonic:'проверка логарифмической функции',
+ rigid:'степени свободы',fixedvector:'условие на производную',rigidspeed:'качение цилиндра',
+ helmholtz:'добавление постоянной скорости',extension:'отрезок под углом',rotation:'вращение элемента жидкости',
+ mass:'наполнение резервуара',gauss:'поток через сферу',continuity:'плотность частицы',
+ tube:'расход в двух сечениях',mixture:'сумма балансов',vortextube:'поток через сечение',
+ stokes:'циркуляция по окружности',addition:'бусинка на диске'
+};
+function taskTitle(t){
+ const example=t.source==='P'?exerciseExamples[t.tags[0]]:t.id==='K6'?'слагаемые ускорения':'';
+ return example?t.title+' · '+example:t.title;
+}
 const rich=t=>String(t).split(/\$([^$]+)\$/g).map((s,i)=>i%2?katex.renderToString(s,{strict:'ignore',throwOnError:false,trust:false}):s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>')).join('');
 Object.assign(Hydro,{lectureFor,lectureLabel,lectureName,tests,label,taskTitle,sources,file,rich,plot,scenes});
 window.Problems=list;

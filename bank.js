@@ -47,12 +47,14 @@ function sources(){
  $('bk-sources').innerHTML=[['ready','С разборами',Problems.length],['mine','Мои задачи',loaded.length],...['B','Q','K','L','T','P'].map(k=>[k,({B:'Билеты',Q:'Коллоквиум'})[k]||I.names[k],I.books[k].count])].map(([id,label,n])=>btn('data-filter="'+id+'" aria-pressed="'+(id===source)+'"',label+' <small>'+n+'</small>')).join('')
 }
 function row(t){
- const custom=t.text!=null,ref=t.ref;
- const kind=custom?(t.solved?'С разбором':'Уточнить'):ref?'Сборник':'С разбором';
- const sub=custom?new Date(t.date).toLocaleDateString('ru-RU'):I.names[t.source];
- const txt=custom?t.text:t.title;
- const query=ref&&t.first?'data-group="'+t.id+'"':'data-item="'+esc(t.id)+'"';
- return '<div class="bk-entry">'+btn(query,'<span class="bk-meta">'+esc(sub)+'</span><strong>'+esc(txt)+'</strong><span class="bk-kind'+(kind==='С разбором'?' solved':'')+'">'+kind+'</span>','bk-row-link')+(custom?btn('data-delete="'+esc(t.id)+'" aria-label="Удалить из банка"',icon('close'),'small'):'')+'</div>'
+ if(t.text==null){
+  const query=t.ref&&t.first?'data-group="'+t.id+'"':'data-item="'+esc(t.id)+'"';
+  return '<div class="bk-entry">'+btn(query,'<strong>'+esc(Hydro.taskTitle(t))+'</strong>','bk-row-link')+'</div>'
+ }
+ const date=new Date(t.date).toLocaleDateString('ru-RU');
+ const status=t.solved?'<span class="bk-kind solved">С разбором</span>':'<span class="bk-kind">Уточнить</span>';
+ const body='<span class="bk-meta">'+esc(date)+'</span><strong>'+esc(t.text)+'</strong>'+status;
+ return '<div class="bk-entry">'+btn('data-item="'+esc(t.id)+'"',body,'bk-row-link bk-personal')+btn('data-delete="'+esc(t.id)+'" aria-label="Удалить из банка"',icon('close'),'small')+'</div>'
 }
 let group=null;
 function catalog(filter=source,term='',scope=null){
@@ -62,11 +64,10 @@ function catalog(filter=source,term='',scope=null){
 }
 function renderList(){
  const q=I.norm($('bk-find').value),mine=source==='mine';
- const rows=(mine?loaded:Problems).filter(t=>mine||source==='ready'||t.source===source).filter(t=>q.split(' ').every(w=>I.norm(t.text||I.names[t.source]+' '+I.label(t)+' '+t.title+' '+t.question).includes(w)));
+ const rows=(mine?loaded:Problems).filter(t=>mine||source==='ready'||t.source===source).filter(t=>q.split(' ').every(w=>I.norm(t.text||I.names[t.source]+' '+I.label(t)+' '+Hydro.taskTitle(t)+' '+t.question).includes(w)));
  let sub=mine?'Личный банк в этом браузере. Сохраняются условия и параметры, без фотографий.':'Задачи с решениями и интерактивными чертежами';
- if(I.books[source])sub=I.names[source]+' · <a href="'+bookURL(source)+'" target="_blank" rel="noopener">Материалы PDF</a>';
+ if(I.books[source])sub='<a href="'+Hydro.file[source]+'" target="_blank" rel="noopener">Материалы PDF</a>';
  $('bk-files').hidden=source!=='mine';$('bk-summary').innerHTML=sub;
- $('bk-list').classList.toggle('by-source',!!I.books[source]);
  $('bk-list').innerHTML=rows.length?rows.slice(0,limit).map(row).join('')+(rows.length>limit?btn('data-next','Ещё задачи','bk-secondary'):''):'<div class="bk-empty">'+(source==='mine'&&!q?'Здесь появятся ваши разборы новых задач.':'Ничего не найдено. Попробуйте другое название или часть условия.')+btn('data-new','Ввести условие','bk-secondary')+'</div>';
 }
 function suggestions(input,matches){
@@ -168,13 +169,21 @@ function header(name,title){
 function stepHtml(step,i){
  return '<section class="bk-step"><b>'+(i+1)+'</b><div><h3>'+esc(step.title)+'</h3>'+(step.body?'<p>'+esc(step.body)+'</p>':'')+(step.tex?'<div class="bk-math">'+math(step.tex)+'</div>':'')+'</div></section>'
 }
-const pdfTitle=t=>t.source==='P'?Hydro.lectureLabel(t):t.source==='T'?I.names.T:'Вопросы и билеты';
+function taskHeader(t){
+ header('',Hydro.taskTitle(t));
+ const link=document.createElement('a');
+ link.className='bk-pdf';link.href=t.pdf.href;
+ link.target='_blank';link.rel='noopener noreferrer';
+ link.title=t.pdf.title;
+ link.innerHTML=icon('doc')+'<span>'+esc(t.pdf.label)+'</span>';
+ $('bk-head').append(link)
+}
 function showKnown(t){
  panelTask=t;current=field.value;
- $('bk-crumb').textContent=I.names[t.source];header('',t.title);
+ $('bk-crumb').textContent=I.names[t.source];taskHeader(t);
  const data={...t,options:Sections.taskOptions(t.id)};
  showGraph(data);$('bk-source').hidden=false;
- $('bk-source').innerHTML='<strong>'+esc(pdfTitle(t))+'</strong>'+btn('data-original="'+t.id+'"','Страница PDF');
+ $('bk-source').innerHTML='<strong>'+esc(t.pdf.title)+'</strong>'+btn('data-original="'+t.id+'"','Посмотреть здесь');
  const lines=t.steps.map((s,i)=>'<section class="bk-step"><b>'+(i+1)+'</b><div>'+(t.theory&&(i===0||i===t.theory)?'<h3>'+(i===0?'Теория':'Течение')+'</h3>':'')+'<p>'+Hydro.rich(s)+'</p></div></section>').join('');
  const test=({B:'tickets/test-b'+t.number,Q:'colloquium/test-colloquium/control-question-'+(t.number-1),K:'control/test-kr1/control-question-'+(t.number-1),L:'control/test-kr2/control-question-'+(t.number-1)})[t.source];
  $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Главное в примере':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Материалы под картой','bk-secondary')+(test?' <a class="bk-secondary" href="control.html#'+test+'">Самопроверка</a>':'');
@@ -241,7 +250,6 @@ function land(){
 
 // A photo, or a page from the private book, is cropped locally before OCR.
 const photo=$('bk-photo'),frame=$('crop-frame'),canvas=$('bk-scan'),progress=$('ocr-progress'),status=$('ocr-note');
-const bookURL=code=>code===book&&pageTask?.url?pageTask.url:Hydro.file[code];
 const manuals={},pdfs={};
 let selected,origin,pageTask,bookFile,bookSelection;
 function frameBounds(bounds){
@@ -349,13 +357,13 @@ async function startPhoto(file){
 function pickPDF(code){bookFile=code;$('load-textbook').click()}
 async function loadPage(t,page){
  const box=null;
- page=page??box?.[0]??t.page;
- detail();if(t.source==='P'&&pageTask?.url!==t.url)delete pdfs.P;pageTask=t;book=t.source;pdfPage=page;
- const token=revision,code=book;
+ page=page??t.pdf.page;
+ detail();pageTask=t;book=t.source;pdfPage=page;
+ const token=revision,code=book,url=t.pdf.url;
  $('bk-crumb').textContent=I.names[t.source];
- header('',t.title);showSimilar(t.title,t,t);
+ taskHeader(t);showSimilar(t.title,t,t);
  $('bk-source').hidden=false;
- $('bk-source').innerHTML='<strong>'+esc(pdfTitle(t))+'</strong>'+btn('data-filter="'+code+'"','К разделу');
+ $('bk-source').innerHTML='<strong>'+esc(t.pdf.title)+'</strong>'+btn('data-filter="'+code+'"','К разделу');
  const known=I.get(t.id);
  $('bk-steps').innerHTML=(known&&!known.ref?btn('data-item="'+known.id+'"','Открыть готовый разбор','bk-primary'):'')+
   (box?.[0]===page?'<p>Проверьте фрагмент слева и нажмите «Распознать задачу». Если условие начинается выше, откройте всю страницу и выделите его целиком.</p>':
@@ -366,11 +374,11 @@ async function loadPage(t,page){
  try{
   const reader=await import('./reader/pdf.js');
   reader.GlobalWorkerOptions.workerSrc=new URL('./reader/pdf.worker.js',document.baseURI).href;
-  if(!pdfs[code]){
-   const cfg=manuals[code]?{data:new Uint8Array(await manuals[code].arrayBuffer())}:{url:bookURL(code)};
-   pdfs[code]=reader.getDocument({...cfg,isEvalSupported:false,disableAutoFetch:true,disableStream:true}).promise;
+  if(!pdfs[url]){
+   const cfg=manuals[url]?{data:new Uint8Array(await manuals[url].arrayBuffer())}:{url};
+   pdfs[url]=reader.getDocument({...cfg,isEvalSupported:false,disableAutoFetch:true,disableStream:true}).promise;
   }
-  const doc=await pdfs[code];
+  const doc=await pdfs[url];
   if(token!==revision)return;
   const p=Math.max(1,Math.min(doc.numPages,page));pdfPage=p;
   const sheet=await doc.getPage(p);
@@ -379,7 +387,7 @@ async function loadPage(t,page){
   await sheet.render({canvasContext:target.getContext('2d'),viewport:vp}).promise;
   if(token!==revision)return;
   $('photo-title').textContent=I.names[code]+' · PDF';
-  $('bk-pages').innerHTML=btn('data-jump="-1" aria-label="Предыдущая страница" '+(p<=1?'disabled':''),'‹')+'<input aria-label="Страница PDF" id="page-number" type="number" min="1" max="'+doc.numPages+'" value="'+p+'"> / '+doc.numPages+btn('data-jump="1" aria-label="Следующая страница" '+(p>=doc.numPages?'disabled':''),'›')+(manuals[code]?'':'<a href="'+bookURL(code)+'#page='+p+'" target="_blank" rel="noopener">Открыть PDF</a>');
+  $('bk-pages').innerHTML=btn('data-jump="-1" aria-label="Предыдущая страница" '+(p<=1?'disabled':''),'‹')+'<input aria-label="Страница PDF" id="page-number" type="number" min="1" max="'+doc.numPages+'" value="'+p+'"> / '+doc.numPages+btn('data-jump="1" aria-label="Следующая страница" '+(p>=doc.numPages?'disabled':''),'›')+(manuals[url]?'':'<a href="'+url+'#page='+p+'" target="_blank" rel="noopener">Открыть PDF</a>');
   $('page-number').onchange=e=>loadPage(t,Number(e.target.value)||p);
   $('read-crop').disabled=false;status.textContent=I.books[code].approx?'Номер страницы ориентировочный. Проверьте соседние страницы.':'';
   focusPage(target,box?.[0]===p?box:null);
@@ -387,8 +395,8 @@ async function loadPage(t,page){
   sheet.cleanup()
  }catch(err){
   if(token!==revision)return;
-  delete pdfs[code];status.textContent='Не удалось прочитать страницу. Откройте PDF отдельно или загрузите свою копию.';
-  $('bk-pages').innerHTML=btn('data-local="'+code+'"','Выбрать PDF')+(manuals[code]?'':'<a href="'+bookURL(code)+'#page='+page+'" target="_blank" rel="noopener">Открыть PDF</a>')
+  delete pdfs[url];status.textContent='Не удалось прочитать страницу. Откройте PDF отдельно или загрузите свою копию.';
+  $('bk-pages').innerHTML=btn('data-local="'+code+'"','Выбрать PDF')+(manuals[url]?'':'<a href="'+url+'#page='+page+'" target="_blank" rel="noopener">Открыть PDF</a>')
  }
 }
 $('read-crop').onclick=recognize;
@@ -396,8 +404,10 @@ $('photo-close').onclick=()=>{resetAsync();photo.hidden=true;canvas.width=canvas
 $('scan-file').onchange=e=>{startPhoto(e.target.files[0]);e.target.value=''};
 $('load-textbook').onchange=e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
- manuals[bookFile]=f;delete pdfs[bookFile];
- loadPage(pageTask?.source===bookFile?pageTask:I.reference(bookFile,1))
+ const t=pageTask?.source===bookFile?pageTask:I.reference(bookFile,1);
+ if(!t)return;
+ manuals[t.pdf.url]=f;delete pdfs[t.pdf.url];
+ loadPage(t)
 };
 $('camera-search').onclick=$('bench-scan').onclick=()=>open('photo');
 $('bk-upload').onclick=()=>$('scan-file').click();

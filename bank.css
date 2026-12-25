@@ -37,11 +37,10 @@
 #bk-summary .bk-book{margin-left:15px}
 .bk-entry{display:flex;align-items:center;border-bottom:1px solid var(--rule)}
 .bk-entry:first-child{border-top:1px solid var(--rule)}
-#bank .bk-row-link{display:grid;grid-template-columns:minmax(162px,23%) minmax(0,1fr) 105px;flex:1;gap:18px;align-items:center;padding:16px 10px;text-align:left;width:100%;font-size:1rem}
-#bk-list.by-source .bk-meta{display:none}
-#bank #bk-list.by-source .bk-row-link{grid-template-columns:minmax(0,1fr) 105px}
-#bk-list.by-source strong{border-inline-start:3px solid var(--seq,var(--accent));padding-inline-start:12px}
-.bk-row-link strong{font-weight:500;overflow-wrap:anywhere;line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#bank .bk-row-link{flex:1;min-width:0;padding:15px 10px;text-align:left;width:100%;font-size:1rem}
+#bank .bk-personal{display:grid;grid-template-columns:minmax(125px,20%) minmax(0,1fr) auto;gap:18px;align-items:center}
+.bk-row-link:not(.bk-personal) strong{border-inline-start:3px solid var(--seq,var(--accent));padding-inline-start:12px}
+.bk-row-link strong{font-weight:500;overflow-wrap:anywhere;line-height:1.42;display:block}
 .bk-kind{justify-self:end}
 .bk-kind.solved{color:var(--accent)}
 .bk-empty{display:grid;place-items:center;gap:16px;margin:48px auto 26px;color:var(--muted)}
@@ -73,8 +72,10 @@
 #bank #bk-to-plot{background:color-mix(in srgb,var(--surface) 93%,transparent)}
 #bk-similar:not(:empty){margin-top:32px;border-top:1px solid var(--line);padding-top:25px}
 #bk-similar h3{margin-bottom:14px}
-#bank #bk-result .bk-row-link{grid-template-columns:minmax(125px,26%) 1fr;font-size:.95rem}
-#bk-result .bk-kind{display:none}
+#bank #bk-result .bk-row-link{font-size:.95rem}
+#bk-head .bk-pdf{display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-size:.925rem;font-weight:500;margin-top:8px;padding-block:4px;text-decoration:none}
+#bk-head .bk-pdf span{text-decoration:underline;text-underline-offset:3px}
+#bk-head .bk-pdf:is(:hover,:focus-visible){color:var(--ink)}
 #bk-steps{margin-top:20px}
 #bk-steps>button,#bk-steps>h3{margin-block:20px 9px}
 #bk-steps p{line-height:1.64}
@@ -116,9 +117,9 @@
  .bk-welcome{margin-top:15px}
  #bank #bk-home{font-size:1rem}
  .bk-heading{padding:11px 12px}#bk-crumb{display:none}
- #bank .bk-row-link,#bank #bk-result .bk-row-link{display:flex;flex-wrap:wrap;gap:4px 10px;padding:12px 3px}
- .bk-row-link strong{order:3;flex-basis:100%}.bk-kind{margin-left:auto}
- #bk-list.by-source strong{order:0;flex:1 1 145px;display:block}
+ #bank .bk-row-link{padding:12px 3px}
+ #bank .bk-personal{display:flex;flex-wrap:wrap;gap:4px 10px}
+ .bk-personal strong{order:3;flex-basis:100%}.bk-kind{margin-left:auto}
  #bk-catalog{width:92%}#bk-sources button{font-size:.91rem}
  #bank #bk-to-plot{top:auto;bottom:10px;font-size:.83rem;padding-inline:10px}
 }

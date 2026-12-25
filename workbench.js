@@ -79,9 +79,9 @@ bench.ondrop=e=>{
 };
 function list(){
  const val=$('collection').value,q=$('number').value.trim().toLowerCase().replace(/№\s*/g,'');
- const tasks=(val==='topic'?topicItems():sorted.filter(t=>val==='all'||t.source===val)).filter(t=>(Hydro.sources[t.source]+' '+Hydro.label(t)+' '+t.title+' '+t.question).toLowerCase().replace(/№\s*/g,'').includes(q));
+ const tasks=(val==='topic'?topicItems():sorted.filter(t=>val==='all'||t.source===val)).filter(t=>(Hydro.sources[t.source]+' '+Hydro.label(t)+' '+Hydro.taskTitle(t)+' '+t.question).toLowerCase().replace(/№\s*/g,'').includes(q));
  if(!tasks.includes(chosen))chosen=tasks[0];
- $('choices').innerHTML=tasks.map(t=>'<button data-task="'+t.id+'" aria-pressed="'+(t===chosen)+'"><strong>'+escape(t.title)+'</strong>'+(val==='all'||val==='topic'?'<span>'+escape(Hydro.sources[t.source])+'</span>':'')+'</button>').join('')||'<div class="no-task">Заданий не найдено. Измените запрос или источник.</div>';
+ $('choices').innerHTML=tasks.map(t=>'<button data-task="'+t.id+'" aria-pressed="'+(t===chosen)+'"><strong>'+escape(Hydro.taskTitle(t))+'</strong></button>').join('')||'<div class="no-task">Заданий не найдено. Измените запрос или источник.</div>';
  $('choices').scrollTop=0;$('choices').scrollLeft=0;
  $('problem-body').hidden=!chosen
 }
@@ -105,11 +105,9 @@ function problem(){
  const solution=t.steps.map((step,i)=>'<p><strong>'+(i+1)+'.</strong> '+rich(step)+'</p>').join('')+'<p><strong>Ответ</strong> '+rich(t.answer)+'</p>';
  const info=node?'<div class="node-explanation">'+rich(node.intro)+'</div>':'';
  const base=t.tags[0],tags=t.tags.length>1?t.tags:[base,...ATLAS.edges.filter(e=>e.a===base||e.b===base).map(e=>e.a===base?e.b:e.a).slice(0,1)];
- const l=t.source==='P'?Hydro.lectureFor(t.page):null;
- const pdf=l?l.url+'#page='+(t.page-l.page+1):t.url+'#page='+t.page;
- const src='<a class="source" href="'+pdf+'" target="_blank" rel="noopener">'+escape(l?Hydro.lectureLabel(t):Hydro.sources[t.source])+' · PDF</a>';
+ const src='<a class="source" href="'+t.pdf.href+'" target="_blank" rel="noopener noreferrer">'+escape(t.pdf.label)+'</a>';
  const study=t.analysis?'<details><summary>Свойства течения</summary>'+t.analysis.map(s=>'<p>'+rich(s)+'</p>').join('')+'</details>':'';
- $('prompt').innerHTML=src+'<h3>'+escape(t.title)+'</h3>'+info+'<p>'+rich(t.question)+'</p>'+
+ $('prompt').innerHTML=src+'<h3>'+escape(Hydro.taskTitle(t))+'</h3>'+info+'<p>'+rich(t.question)+'</p>'+
  '<div class="problem-actions"><button id="build-task">Построить в редакторе</button></div>'+
  '<p class="construction-note">'+escape(t.caption)+'</p>'+
  (expanded?'<div class="math-lines">'+t.expressions.map(x=>'<code>'+escape(x)+'</code>').join('')+'</div>':

@@ -24,9 +24,12 @@ function numberedTaskButton(task) {
   const choice = button('practice-option');
   const title = document.createElement('strong');
   title.textContent = task.title;
-  const citation = document.createElement('span');
-  citation.textContent = taskCitation(task);
-  choice.append(title, citation);
+  choice.append(title);
+  if (!task.pdf) {
+    const citation = document.createElement('span');
+    citation.textContent = taskCitation(task);
+    choice.append(citation);
+  }
   choice.addEventListener('click', () => openPracticeTask(task));
   return choice;
 }
@@ -165,6 +168,7 @@ function buildPractice(task, full = false) {
   }
 
   const review = practiceDisclosure('Сверить ход решения', draft, 'reviewed');
+  if (task.pdf) review.append(externalLink(task.pdf.label, task.pdf.href, 'source-link'));
   review.append(practiceParagraph(task.explanation || 'Сопоставьте свой ответ с определением и условиями задачи.', 'practice-review-answer'),
     practiceParagraph(task.check || 'Назовите решающий шаг. Проверьте, какие условия задачи позволяют его сделать.', 'practice-review-check'),
     practiceField(draft, 'reflection', 'Что удалось освоить?',

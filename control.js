@@ -142,7 +142,12 @@ function renderControlVariant() {
   controlSelections.set(controlMode, variant.id);
   document.getElementById('control-heading').textContent = variant.title;
   controlDocs.replaceChildren();
+  const original=materialTests.get(variant.id);
   if(variant.url) controlDocs.append(controlLink(variant.sourceName || 'Материал',variant.url,'source-link',true));
+  else if(original?.pdf && variant.questions.every(q=>original.questions.some(item=>item.prompt===q.prompt))){
+    const {href,page}=original.pdf;
+    controlDocs.append(controlLink((variant.mode==='tickets'?'Билет':'Вопросы')+' · PDF · с. '+page,href,'source-link',true));
+  }
   const states = variant.questions.map((_, index) => controlResponse(variant, index));
   function updateStatus() {
     const answered = states.filter(state => String(state.answer ?? '').trim()).length;

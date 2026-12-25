@@ -216,7 +216,10 @@ const taskSources={}, tasks=paper.tasks.map(task=>{
     if(prompt===oldPrompt)prompt=original.question;
   }
   if(original?.id==='Q22'&&title==='Теорема Стокса')title=original.title;
-  return {...task,title,prompt,sourceName,source,alias,notes:task.url,related:[],relations:[],weight:1};
+  // Attach a course PDF only to an unchanged prompt. Leave personal URLs and saved notes intact.
+  const pdf=!task.url&&original&&prompt===original.question?original.pdf:null;
+  if(pdf&&title===original.title)title=Hydro.taskTitle(original);
+  return {...task,title,prompt,sourceName,source,alias,pdf,notes:task.url,related:[],relations:[],weight:1};
 });
 const numberedExercises=tasks.filter(t=>t.number);
 function buildMethods(){

@@ -552,7 +552,8 @@ function exerciseCard(task) {
   card.querySelector('.exercise-head span').textContent = task.number ? 'Задача из сборника' : 'Упражнение к понятию';
   renderMathText(card.querySelector('.exercise-prompt'), task.prompt);
   const citation = card.querySelector('.exercise-source');
-  if (task.number && task.notes) citation.append(externalLink(taskCitation(task), task.notes, 'source-link'));
+  if (task.pdf) citation.append(externalLink(task.pdf.label, task.pdf.href, 'source-link'));
+  else if (task.number && task.notes) citation.append(externalLink(taskCitation(task), task.notes, 'source-link'));
   else citation.textContent = taskCitation(task);
   const methods = document.createElement('div');
   methods.className = 'method-backlinks';
