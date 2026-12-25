@@ -82,13 +82,13 @@
   const body=$('g-body');
   if(body)new MutationObserver(()=>{const img=body.querySelector('.lily-art img');if(img)attach(img)}).observe(body,{childList:true});
  }
- // A print uses the supplied scan at its natural proportions. Sample only when
- // visible, keeping the grid fixed while the reader moves the photo/ASCII slider.
+ // Only type the full ASCII version of a print while its margin is visible.
  class InkPrint extends HTMLElement {
   connectedCallback(){
    const path=this.getAttribute('src');
    if(!/^prints\/[a-z]+\.webp$/.test(path))return;
    this.style.setProperty('--print','url("'+path+'")');
+   if(!this.hasAttribute("ascii"))return;
    this.resize=new ResizeObserver(([entry])=>{
     const {width,height}=entry.contentRect;
     if(!this.isConnected||width<12||height<12)return;

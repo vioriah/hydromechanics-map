@@ -193,9 +193,39 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
 .bl-photo lily-print{mask-image:linear-gradient(100deg,transparent 9%,#000 32%,#000 71%,transparent 91%);mask-composite:add}
 .bl-photo lily-print canvas{opacity:.95;transform:translate(-6%,1%)}
 .bl-photo lily-print svg{display:none}
+.bl-orbits{position:absolute;z-index:-1;color:#fff7e5;width:min(51vw,940px);height:53%;top:22%;right:-1%;transform:rotate(-22deg);pointer-events:none}
+.bl-orbits i{position:absolute;inset:33% -2%;border:1px solid currentColor;border-radius:50%;opacity:.58}
+.bl-orbits i:nth-child(2){inset:29% -4%;border-style:dashed;opacity:.3}
+.bl-orbits i:nth-child(3){transform:rotate(50deg);opacity:.4}
+/* Take the three silhouettes from separate parts of the vertical strip.
+   Only the paths tilt. The marks keep their original aspect ratios. */
+.bl-orbits b{
+ position:absolute;top:33%;left:50%;transform:translate(-50%,-50%);
+ font-size:2rem;width:1.22em;aspect-ratio:280/340;--crop:262.86% auto;--at:41.67% 40.5%
+}
+.bl-orbits b:nth-last-child(2){
+ left:13%;top:62%;font-size:2.45rem;aspect-ratio:330/345;--crop:223.03% auto;--at:40.64% 75.5%
+}
+.bl-orbits b:last-child{
+ left:86%;top:38%;font-size:1.2rem;aspect-ratio:1;--crop:327.11% auto;--at:61.25% 16.11%
+}
+.bl-orbits b::before{
+ content:"";display:block;width:100%;height:100%;transform:rotate(22deg);
+ --print:url(prints/chain.webp);filter:drop-shadow(0 0 5px #fff5)
+}
+:root[data-lily=light] .bl-orbits{color:#8e315b}
 :root[data-lily=light] .bl-photo{opacity:.78}
 :root[data-lily=light] .bl-photo img{filter:saturate(1.04) brightness(1.32);opacity:.75}
 
+.bl-orbits i{opacity:.38}
+.bl-orbits i:nth-child(2){opacity:.27}
+.bl-orbits i:nth-child(3){opacity:.26}
+@media (prefers-reduced-motion:no-preference){
+ .bl-orbits b{animation:wavelet 9s ease-in-out infinite}
+ .bl-orbits b:nth-last-child(2){animation-delay:-3s}
+ .bl-orbits b:last-child{animation-delay:-6s}
+ @keyframes wavelet{0%,100%{opacity:.85;transform:translate(-50%,-50%)}50%{opacity:.48;transform:translate(-50%,calc(-50% + 6px))}}
+}
 @media(prefers-reduced-motion:reduce){.bl-contents a,.bl-contents a:after{transition:none}}
 @media(min-width:2000px){.bl-photo{right:calc((100vw - 2080px)/2);mask-image:linear-gradient(90deg,transparent 0%,#000 53%,#000 80%,transparent),linear-gradient(0deg,transparent,#000 27%,#000 75%,transparent)}}
 @media(max-width:940px){
@@ -210,6 +240,7 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
  .bl-brand img{width:34px;height:34px}
  .bl-tools{gap:2px}
  .bl-photo{width:100%;height:95%;top:8%;right:-22%;mask-image:linear-gradient(to right,transparent 4%,#0003 29%,#000 75%),linear-gradient(0deg,transparent 0%,#000 36%,#000 53%,transparent 92%)}
+ .bl-orbits{width:76%;height:35%;right:-22%;top:44%}
  .bl-lead{margin-block:clamp(54px,11svh,105px) clamp(60px,14svh,156px)}
  #bl-heading{font-size:16.7vw;margin-bottom:.4em}
  .bl-lead p{width:min(79vw,22em);font-size:1.02rem;line-height:1.55;text-shadow:0 0 10px var(--bl-base);text-wrap:balance}
@@ -245,7 +276,7 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
 @media(max-width:530px){#lesson .g-head h2{max-width:70%}#lesson .g-head .lily-art{width:36%}#lesson .g-head .g-source{background:var(--bg);padding-right:5px;border-radius:0 6px 6px 0}}
 
 /* Paper edges. The same cuts apply to the atlas, notebook and problem pages.
-   Explicit surface lists leave diagrams, handles, colour dots and flowers alone. */
+   Explicit surface lists leave diagrams, handles, colour dots and orbits alone. */
 :root[data-lily] {
   --corner-panel: 4px;
   --corner-control: 2px;
@@ -405,86 +436,93 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
   content:"..>" / "";font:600 .9rem var(--bl-code)
 }
 
-/* The ten monochrome ornaments are local scans. Multiply the ink on light
-   paper, or screen its negative over dark paper. No white rectangles. */
+/* Subtract the paper from the scan. The ink takes its colour from the page. */
 @media screen {
- :root[data-lily=dark]{--print-mode:screen;--print-negative:1}
- :root[data-lily=light]{--print-mode:multiply;--print-negative:0}
- ink-print,
- #bank .bk-title:has(#bk-crumb:empty)::after, #bank .bk-empty::before,
- #hb-panel .hb-top h2::after, .control-head h1::after,
- #lily-settings .ly-picture::after {
-  display:block;flex:none;pointer-events:none;user-select:none;
-  mix-blend-mode:var(--print-mode,multiply);
-  filter:grayscale(1) contrast(1.1) invert(var(--print-negative,0));
-  background-position:center;background-repeat:no-repeat;background-size:contain;
+ .bl-orbits b::before,ink-print::before,#bank .bk-empty::before{
+  background:currentColor;
+  mask-image:var(--print),var(--print);
+  mask-mode:alpha,luminance;
+  mask-repeat:no-repeat;
+  mask-size:var(--crop,100% 100%);
+  mask-position:var(--at,center);
+  mask-composite:subtract;
+  /* Discard the fractional outer pixel where the two masks are antialiased. */
+  clip-path:inset(1.25px)
  }
- ink-print {
-  --share:clamp(0,calc((var(--bl-letters,0) - .15) * 1.2),1);
-  overflow:hidden;color:black;text-shadow:none;
+ @supports not ((mask-mode:luminance) and (mask-composite:subtract)){
+  ink-print::before,#bank .bk-empty::before{display:none}
+  .bl-orbits b::before{background:none;content:"✦";line-height:1}
  }
- ink-print::before, ink-print::after {
-  position:absolute;inset:0;display:block;content:"";pointer-events:none;
+ ink-print,.margin-space,#bank .bk-empty::before{
+  pointer-events:none;user-select:none
  }
- ink-print::before {background:var(--print) no-repeat center/contain}
- ink-print[data-letters]::before {opacity:calc(1 - var(--share))}
- ink-print[data-letters]::after {
-  content:attr(data-letters);opacity:var(--share);white-space:pre;
+ ink-print{display:block;position:relative;overflow:hidden;text-shadow:none}
+ ink-print::before, ink-print[data-letters]::after {
+  position:absolute;inset:0;display:block;content:""
+ }
+ ink-print[data-letters]::before{display:none}
+ ink-print[data-letters]::after{
+  content:attr(data-letters);white-space:pre;
   font:700 var(--cell)/var(--leading) var(--bl-code);font-variant-ligatures:none;
-  text-align:left;letter-spacing:normal;word-spacing:normal;text-transform:none;
+  text-align:left;letter-spacing:normal;word-spacing:normal;text-transform:none
  }
- /* Free-standing vertical stars and a second, dotted impression on the petals. */
- .cover-chain,.cover-glints{position:absolute;z-index:-1}
- .cover-chain{
-  right:max(1.6vw,(100% - 2020px)/2);top:8%;
-  width:clamp(135px,15.5vw,285px);aspect-ratio:736/1308;opacity:.94
+
+ /* The slot has no intrinsic height. A long list gets all the space. */
+ .margin-space{display:none;flex:1 0 0;min-height:0;container:margin / size;overflow:hidden;position:relative}
+ .margin-space ink-print{display:none}
+ @container bench (min-width:721px){
+  #problems:has(.margin-space:not(:empty)) #choices{flex:0 1 auto;min-height:0}
+  #problems .margin-space:not(:empty){display:block}
  }
- .cover-glints{
-  right:max(38vw,(100% - 510px)/2);bottom:12%;
-  width:clamp(110px,min(13.5vw,23vh),215px);aspect-ratio:736/981;
-  --share:clamp(0,calc(var(--bl-letters,0) * 9),1);opacity:.91;
+ @container margin (min-height:166px) and (min-width:190px){
+  .margin-space ink-print{
+   display:block;position:absolute;left:6%;bottom:clamp(12px,7cqh,44px);
+   width:min(74cqw,78cqh,254px);aspect-ratio:1;
+   color:var(--lilac);opacity:.58
+  }
+  .margin-space [src$="glints.webp"]{
+   aspect-ratio:736/981;width:min(73cqw,59cqh,246px);
+   color:color-mix(in srgb,var(--gold) 68%,var(--ink));opacity:.76
+  }
+  .margin-space [src$="ripple.webp"]{color:var(--cyan);opacity:.62}
+  .margin-space [src$="bubbles.webp"]{
+   aspect-ratio:736/861;width:min(81cqw,67cqh,262px);
+   color:var(--cyan);opacity:.67
+  }
+  .margin-space [src$="chain.webp"],.margin-space [src$="twins.webp"]{
+   aspect-ratio:9/16;width:min(61cqw,46cqh,202px);left:11%;opacity:.68
+  }
+  .margin-space [src$="chain.webp"]{color:var(--pink);opacity:.84;transform:rotate(14deg)}
+  .margin-space [src$="row.webp"]{
+   width:min(86cqw,135cqh,304px);aspect-ratio:736/269;--crop:100% 301.86%;--at:50% 43.83%;
+   bottom:18%;transform:rotate(-8deg);color:var(--gold)
+  }
+  .margin-space [src$="flare.webp"]{width:min(58cqw,67cqh,188px);color:var(--pink)}
+  .margin-space [src$="stem.webp"]{
+   width:min(79cqw,62cqh,252px);aspect-ratio:735/934;
+   color:var(--sage);opacity:.87;filter:drop-shadow(0 0 0 currentColor);transform:rotate(-7deg)
+  }
  }
- @media(prefers-reduced-motion:no-preference){
-  .cover-glints{animation:glint-ink 10s ease-in-out infinite}
-  @keyframes glint-ink{0%,100%{opacity:.94}50%{opacity:.7}}
- }
- @media(max-width:700px){
-  .cover-chain{right:-3.5%;top:auto;bottom:5%;width:min(30vw,145px)}
-  .cover-glints{right:1%;bottom:calc(7% + min(45vw,210px));width:min(20vw,105px)}
- }
- /* Leave the active area on the original lily button. The six linked stars
-    retain the two ink densities of the black and red print. */
- #lesson .lily-art ink-print{
-  position:absolute;z-index:1;right:5%;top:0;height:100%;width:34%;
-  opacity:.81;mask-image:linear-gradient(transparent,#000 10%,#000 86%,transparent)
- }
- #lesson .lily-art ink-print[src$="bubbles.webp"]{width:48%;right:0;opacity:.68}
- @container explain (max-width:739px) {
-  #lesson .lily-art ink-print{width:44%;right:4%}
+ /* On a blank problem the note about the circular opening leaves a lower
+    margin. It goes away with the note as soon as there is a solution. */
+ @media(min-width:801px){
+  #bk-result:has(.bk-welcome .katex-display){display:flex;flex-direction:column}
+  #bk-result:has(.bk-welcome .katex-display)>:not(.margin-space){flex:none;width:100%}
+  #bk-result:has(.bk-welcome .katex-display) .margin-space{display:block;width:100%}
+  #bk-result .margin-space ink-print{left:auto;right:4%;bottom:2%;opacity:.46}
  }
  #workbench #fb-empty ink-print{
-  position:relative;width:clamp(115px,18vh,176px);aspect-ratio:1;
-  margin:0 auto 12px;--share:1;opacity:.8;
+  width:clamp(115px,18vh,176px);aspect-ratio:1;
+  margin:0 auto 12px;opacity:.8
  }
  @media(max-height:700px), (max-width:720px) and (max-height:885px){
   #workbench #fb-empty ink-print{display:none}
  }
- #bank .bk-title:has(#bk-crumb:empty)::after{
-  content:"";width:94px;height:36px;background-image:url(prints/row.webp);
-  background-size:100% auto;background-position:50% 45%;opacity:.8
- }
- @media(max-width:540px){#bank .bk-title:has(#bk-crumb:empty)::after{display:none}}
- #bank .bk-empty::before{
-  content:"";width:105px;aspect-ratio:735/788;
-  background-image:url(prints/cluster.webp);opacity:.75
- }
- #hb-panel .hb-top h2::after,.control-head h1::after{
-  content:"";display:inline-block;vertical-align:middle;margin-left:.45em
- }
- #hb-panel .hb-top h2::after{width:1.17em;height:1.17em;background-image:url(prints/flare.webp)}
- .control-head h1::after{width:1.42em;height:1.42em;background-image:url(prints/ripple.webp);opacity:.84}
- #lily-settings .ly-picture::after{
-  content:"";position:absolute;left:2%;top:3%;height:94%;aspect-ratio:735/934;
-  background-image:url(prints/stem.webp);filter:grayscale(1) invert(1);mix-blend-mode:screen
+ @media(min-height:630px){
+  #bank .bk-empty::before{
+   content:"";width:118px;aspect-ratio:735/788;
+   --print:url(prints/cluster.webp);color:var(--lilac);opacity:.7
+  }
  }
 }
+@media print{.margin-space,ink-print,.bl-orbits{display:none}}
