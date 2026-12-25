@@ -25,7 +25,7 @@
   }
   html[data-lily] #shortcuts button:is(.active,:hover){color:var(--accent)}
   html[data-lily] #shortcuts button.active:after{background:var(--accent)}
-  html[data-lily] :is(#shortcuts i,#node-title .chosen-dot,#choice .chosen-dot,#results .result i){background:var(--branch,var(--accent))}
+  html[data-lily] :is(#node-title .chosen-dot,#choice .chosen-dot,#results .result i){background:var(--branch,var(--accent))}
   html[data-lily] #results .result[aria-selected=true]{background:var(--tint);color:var(--ink)}
 
   html[data-lily] #board{background:var(--bg);--law-contrast:black}

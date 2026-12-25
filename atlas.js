@@ -10,7 +10,7 @@ const text=(x,y,t,z,opts='')=>'<text x="'+x+'" y="'+(y+z*.35)+'" text-anchor="mi
 const rect=(w,h,r,opts='')=>'<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+r+'" '+opts+'/>';
 function formula(obj,y,z,maxW,maxH){
  if(!obj)return '';
- if(typeof obj==='string')return text(0,y,obj,Math.min(z*.75,maxW/(obj.length*.586)));
+ if(typeof obj==='string')return text(0,y,obj,Math.min(z*.75,maxW/(obj.length*.6)));
  const [l,t,w,h]=obj.box,k=Math.min(z/384,maxW/w,maxH/h);
  return '<g transform="translate(0 '+y+') scale('+k+') translate('+(-l-w/2)+' '+(-t-h/2)+')">'+obj.art+'</g>'
 }

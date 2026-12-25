@@ -17,7 +17,6 @@
  background:color-mix(in srgb,var(--lilac) 9%,var(--surface));white-space:nowrap;font-weight:600
 }
 #workbench #fb-from-graph{color:var(--cycle-8);background:color-mix(in srgb,var(--cycle-8) 8%,var(--surface))}
-#workbench #fb-plot span{margin-right:-3px}
 #workbench #fb-from-graph:hover,#workbench #fb-plot:hover{border-color:currentColor}
 #workbench #fb-from-graph .ico,#workbench #fb-plot .ico{width:18px;height:18px}
 #workbench #tools{overscroll-behavior:contain;min-height:0;scrollbar-gutter:auto;padding-inline:clamp(16px,1.5cqw,26px);background:var(--surface)}
@@ -142,7 +141,7 @@
 #fb-edit footer span{color:var(--muted);font-size:.87rem}
 #fb-save{background:var(--accent);color:var(--on-accent);font-weight:600;padding:10px 18px;border-radius:10px}
 @media(max-width:1480px){.bar #brand>span{display:none}}
-@media(min-width:941px) and (max-width:1245px){
+@media(min-width:941px) and (max-width:1289px){
  .bar .modes button{padding-inline:7px;gap:6px}
  .bar .reference span{display:none}.bar .reference{width:40px;padding:0;flex:none}
 }
@@ -171,7 +170,6 @@
  .atlas.board-on #workbench #editor{grid-template-columns:336px minmax(0,1fr)}
  #workbench #tools .tool-line button{font-size:.83rem;padding:7px 5px}
  #workbench #tools{padding-inline:12px}
- #workbench #fb-plot span{display:none}
 }
 @container bench (max-width:720px){
  .atlas.board-on #workbench #editor{grid-template:minmax(0,min(39dvh,320px)) minmax(0,1fr) / minmax(0,1fr)}
@@ -192,6 +190,14 @@
  #workbench .fb-bar button{min-width:29px;padding-inline:5px}
  #workbench #fb-plot{padding:0 7px}
  #workbench #fb-plot .ico{display:none}
+}
+/* Keep the complete section name clear of the floating drawing tools. */
+@container bench ((min-width:721px) and (max-width:810px)) or (max-width:430px) {
+ #workbench #fb-plot{white-space:normal;line-height:1.12;width:11ch;padding:3px}
+ #workbench #fb-plot .ico{display:none}
+}
+@container bench (max-width:300px) {
+ #workbench #fb-plot{top:calc(var(--inset) + 54px)}
 }
 @media(prefers-reduced-motion:no-preference){
  .fb-card .fb-actions{transition:opacity .14s}

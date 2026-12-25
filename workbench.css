@@ -1,6 +1,5 @@
 @media(max-width:1230px){
  .modes{margin-left:0}.modes button{padding-inline:9px}
- #lab-mode span{display:none}
 }
 @media(max-width:1020px) and (min-width:941px){#brand span{display:none}}
 @media(max-width:410px){

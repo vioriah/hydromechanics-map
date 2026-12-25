@@ -52,7 +52,7 @@ window.BankDrawing=(viewer,display)=>{
  function pick(k){
   try{choose(k)}catch{
    choose('full');nav.hidden=true;
-   $('bk-note').textContent='Сечение не построилось. Границы и масштаб можно изменить в редакторе 3D.'
+   $('bk-note').textContent='Сечение не построилось. Границы и масштаб можно изменить в разделе «Представь себе».'
   }
  }
  nav.onclick=e=>{if(e.target.dataset.bkplot)pick(e.target.dataset.bkplot)};

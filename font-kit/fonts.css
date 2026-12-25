@@ -1,16 +1,16 @@
-/* Local, unmodified WOFF files. Both licenses are bundled with the families. */
+/* Local variable typefaces and Inter. Licenses are bundled with the fonts. */
 @font-face {
-  font-family:"Cascadia Mono";
-  src:url("CascadiaMono.woff2") format("woff2");
-  font-weight:200 700;
+  font-family:"JetBrains Mono";
+  src:url("jetbrains-mono.woff2") format("woff2");
+  font-weight:100 800;
   font-style:normal;
   font-display:swap;
 }
 @font-face {
-  font-family:"Cascadia Mono";
-  src:url("CascadiaMonoItalic.woff2") format("woff2");
-  font-weight:200 700;
-  font-style:italic;
+  font-family:"Handjet";
+  src:url("handjet.woff2") format("woff2");
+  font-weight:100 900;
+  font-style:normal;
   font-display:swap;
 }
 @font-face {

@@ -11,14 +11,14 @@
 <title>Нейрокарта гидромеханики</title>
 <link rel="icon" href="atlas-logo.svg?v=lily" type="image/svg+xml">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="atlas.css?v=mono1">
+<link rel="stylesheet" href="atlas.css?v=petals1">
 <link rel="stylesheet" href="handbook.css?v=lily1">
 <link rel="stylesheet" href="course.css?v=lily1">
 <script src="atlas-data.js?v=keys1" defer></script>
 <script src="content.js?v=keys1" defer></script>
 <script src="problems.js?v=keys1" defer></script>
 <script src="diagrams.js?v=lily1" defer></script>
-<script src="atlas.js?v=mono1" defer></script>
+<script src="atlas.js?v=petals1" defer></script>
 <script src="katex/katex.min.js" defer></script>
 <script src="solution-transfer.js?v=keys1" defer></script>
 <script src="tables.js?v=keys1" defer></script>
@@ -26,55 +26,56 @@
 <script src="handbook.js?v=keys1" defer></script>
 <script src="concepts.js?v=keys1" defer></script>
 <script src="lessons.js?v=keys1" defer></script>
-<script src="course.js?v=mono1" defer></script>
+<script src="course.js?v=petals1" defer></script>
 <script src="figures.js?v=lily1" defer></script>
 <script src="guide.js?v=keys1" defer></script>
-<link rel="stylesheet" href="workbench.css?v=topics1">
+<link rel="stylesheet" href="workbench.css?v=petals1">
 <script src="math-engine.js?v=keys1" defer></script>
 <script src="lily-plots.js?v=lily1" defer></script>
-<script src="plot.js?v=mono1" defer></script>
+<script src="plot.js?v=petals1" defer></script>
 <link rel="stylesheet" href="sections.css?v=lily1">
 <script src="plane-sections.js?v=notes1" defer></script>
 <script src="solid-sections.js?v=keys1" defer></script>
 <script src="quadrature.js?v=keys1" defer></script>
 <script src="companion.js?v=keys1" defer></script>
-<script src="slice-plane-view.js?v=mono1" defer></script>
-<script src="slice3d.js?v=mono1" defer></script>
+<script src="slice-plane-view.js?v=petals1" defer></script>
+<script src="slice3d.js?v=petals1" defer></script>
 <script src="graph-input.js?v=keys1" defer></script>
 <script src="sections.js?v=keys1" defer></script>
-<script src="workbench.js?v=notes1" defer></script>
+<script src="workbench.js?v=petals1" defer></script>
 <link rel="stylesheet" href="screen.css?v=lily1">
 <link rel="stylesheet" href="bank.css?v=sources1">
 <script src="screen.js?v=board1" defer></script>
-<script src="bank-drawing.js?v=keys1" defer></script>
+<script src="bank-drawing.js?v=petals1" defer></script>
 <script src="bank-library.js?v=keys1" defer></script>
 <script src="photo-ocr.js?v=keys1" defer></script>
 <script src="iterated.js?v=keys1" defer></script>
 <script src="bank-calc.js?v=keys1" defer></script>
-<script src="bank.js?v=keys1" defer></script>
+<script src="bank.js?v=petals1" defer></script>
 <link rel="stylesheet" href="guide.css?v=topics1">
 <link rel="stylesheet" href="lily.css?v=duo1">
-<link rel="stylesheet" href="lily-map.css?v=lily1">
+<link rel="stylesheet" href="lily-map.css?v=petals1">
 <link rel="stylesheet" href="sequence.css?v=levels1">
 <link rel="stylesheet" href="lily-print.css?v=flow1">
 <script src="lily-print.js?v=flow1" defer></script>
 <link rel="stylesheet" href="series.css?v=levels1">
 <link rel="stylesheet" href="series-lab.css?v=levels1">
 <link rel="stylesheet" href="series-atlas.css?v=levels1">
-<link rel="stylesheet" href="formula-board.css?v=cards1">
+<link rel="stylesheet" href="formula-board.css?v=petals1">
 <script src="board-math.js?v=board1" defer></script>
 <script src="formula-board.js?v=notes1" defer></script>
 <link rel="stylesheet" href="solution-transfer.css?v=cards1">
-<link rel="preload" href="font-kit/CascadiaMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font-kit/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font-kit/handjet.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/atlas-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="font-kit/fonts.css?v=mono1">
-<link rel="stylesheet" href="bloom.css?v=mono1">
+<link rel="stylesheet" href="font-kit/fonts.css?v=petals1">
+<link rel="stylesheet" href="bloom.css?v=petals1">
 <script src="bloom.js?v=mono1"></script>
 </head>
 <body class="atlas studying">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
-<!-- Small floral sorts for the problem index. All inherit the link colour. -->
+<!-- Rosettes shared by the map legend and the problem index. -->
 <symbol id="bloom-0" viewBox="0 0 20 20">
  <path id="petal-round" d="M8 8.4 C3.6 3 9 -1 12 2 Q15 5 11.8 8.4 Q10 7.1 8 8.4Z"/>
  <use href="#petal-round" transform="rotate(72 10 10)"/><use href="#petal-round" transform="rotate(144 10 10)"/>
@@ -161,8 +162,8 @@
 <h1>Гидромеханика</h1>
 <nav class="modes" aria-label="Разделы">
  <button id="study-mode" aria-pressed="true"><i class="bl-mark" aria-hidden="true">=|=</i>Лекции</button>
- <button id="sheet-mode" aria-pressed="false"><i class="bl-mark" aria-hidden="true">o-O</i>Карта А0</button>
- <button id="lab-mode" aria-label="Модели 3D" aria-pressed="false"><i class="bl-mark" aria-hidden="true">~&gt;&gt;</i><span>Модели</span> 3D</button>
+ <button id="sheet-mode" aria-pressed="false"><i class="bl-mark" aria-hidden="true">o-O</i>Карта</button>
+ <button id="lab-mode" aria-label="Представь себе" aria-pressed="false"><i class="bl-mark" aria-hidden="true">~&gt;&gt;</i>Представь себе</button>
  <button id="bank-mode" aria-pressed="false" aria-label="Задачи"><i class="bl-mark" aria-hidden="true">(?)</i><span>Задачи</span></button>
  <button id="board-mode" aria-pressed="false" aria-controls="formula-board"><i class="bl-mark" aria-hidden="true">[#]</i>Доска</button>
 </nav>
@@ -179,13 +180,13 @@
 <a href="#home" id="bl-home-link"><svg class="ico"><use href="#home"/></svg>Главная</a>
 <a href="formulas.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Лекции по гидромеханике <small>PDF</small></a>
 <details id="lecture-pick"><summary>Отдельные лекции</summary><div id="lecture-menu"></div></details>
-<a href="atlas.pdf?v=25" target="_blank" rel="noopener"><svg class="ico"><use href="#map"/></svg>Лист А0 <small>PDF</small></a>
+<a href="atlas.pdf?v=25" target="_blank" rel="noopener"><svg class="ico"><use href="#map"/></svg>Карта <small>PDF</small></a>
 <a href="worked.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Вопросы и билеты <small>PDF</small></a>
 <a href="solutions.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Подготовка к контрольным <small>PDF</small></a>
 <a href="books/thermal.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Термодинамика <small>PDF</small></a>
 <hr>
-<a href="control.html?v=mono1"><svg class="ico"><use href="#stack"/></svg>Самопроверка</a>
-<a href="notebook.html?v=mono1"><svg class="ico"><use href="#folder"/></svg>Тетрадь</a>
+<a href="control.html?v=petals1"><svg class="ico"><use href="#stack"/></svg>Самопроверка</a>
+<a href="notebook.html?v=petals1"><svg class="ico"><use href="#folder"/></svg>Тетрадь</a>
 </div></div>
 </header>
 <input hidden type="file" id="scan-file" accept="image/*">
@@ -232,7 +233,7 @@
    </div>
    <article id="bk-result">
     <div id="bk-head"></div>
-    <div id="bk-drawing" hidden><div id="bk-views" hidden></div><div class="bk-figure"><canvas id="bk-cut" hidden aria-label="Сечение области интегрирования"></canvas><canvas id="bk-plot" aria-label="Интерактивный чертеж к решению"></canvas><button class="bk-secondary" id="bk-to-plot">Открыть в 3D</button></div>
+    <div id="bk-drawing" hidden><div id="bk-views" hidden></div><div class="bk-figure"><canvas id="bk-cut" hidden aria-label="Сечение области интегрирования"></canvas><canvas id="bk-plot" aria-label="Интерактивный чертеж к решению"></canvas><button class="bk-secondary" id="bk-to-plot" title="Открыть модель задачи">Представь себе</button></div>
      <div id="bk-controls" hidden><div class="bk-axis"><label for="bk-x"></label><input id="bk-x" type="range" min="0" max="1000" value="480"></div>
      <div class="bk-axis"><label for="bk-y"></label><input id="bk-y" type="range" min="0" max="1000" value="425"></div>
      <div id="bk-bounds"></div></div></div>
@@ -264,24 +265,24 @@
  <div id="lesson-scroll" hidden tabindex="-1"><div id="chapter"></div></div>
 </section>
 <nav id="shortcuts" aria-label="Участки карты">
-<button data-view="motion"><i style="--dot:#007462"></i>Кинематика</button>
-<button data-view="fields"><i style="--dot:#614293"></i>Поля</button>
-<button data-view="solid"><i style="--dot:#155887"></i>Твердое тело</button>
-<button data-view="deform"><i style="--dot:#614293"></i>Деформация</button>
-<button data-view="balance"><i style="--dot:#007462"></i>Масса</button>
-<button data-view="vortex"><i style="--dot:#155887"></i>Циркуляция</button>
-<button data-view="flows"><i style="--dot:#155887"></i>Течения</button>
-<button data-view="forces"><i style="--dot:#1B4359"></i>Динамика</button>
-<button data-view="heat"><i style="--dot:#AD4C1C"></i>Тепло</button>
-<button data-view="mixing"><i style="--dot:#155887"></i>Смеси и вихри</button>
-<button data-view="particles"><i style="--dot:#614293"></i>Силы и движение</button>
-<button data-view="tractions"><i style="--dot:#1B4359"></i>Напряжения</button>
-<button data-view="boundaries"><i style="--dot:#007462"></i>Свойства и границы</button>
-<button data-view="workforce"><i style="--dot:#AD4C1C"></i>Работа</button>
-<button data-view="thermodynamics"><i style="--dot:#AD4C1C"></i>Термодинамика</button>
+<button data-view="motion"><svg class="map-flower" style="--dot:#007462" aria-hidden="true" focusable="false"><use href="#bloom-0"/></svg>Кинематика</button>
+<button data-view="fields"><svg class="map-flower" style="--dot:#614293" aria-hidden="true" focusable="false"><use href="#bloom-1"/></svg>Поля</button>
+<button data-view="solid"><svg class="map-flower" style="--dot:#155887" aria-hidden="true" focusable="false"><use href="#bloom-2"/></svg>Твердое тело</button>
+<button data-view="deform"><svg class="map-flower" style="--dot:#614293" aria-hidden="true" focusable="false"><use href="#bloom-3"/></svg>Деформация</button>
+<button data-view="balance"><svg class="map-flower" style="--dot:#007462" aria-hidden="true" focusable="false"><use href="#bloom-4"/></svg>Масса</button>
+<button data-view="vortex"><svg class="map-flower" style="--dot:#155887" aria-hidden="true" focusable="false"><use href="#bloom-5"/></svg>Циркуляция</button>
+<button data-view="flows"><svg class="map-flower" style="--dot:#155887" aria-hidden="true" focusable="false"><use href="#bloom-6"/></svg>Течения</button>
+<button data-view="forces"><svg class="map-flower" style="--dot:#1B4359" aria-hidden="true" focusable="false"><use href="#bloom-7"/></svg>Динамика</button>
+<button data-view="heat"><svg class="map-flower" style="--dot:#AD4C1C" aria-hidden="true" focusable="false"><use href="#bloom-0"/></svg>Тепло</button>
+<button data-view="mixing"><svg class="map-flower" style="--dot:#155887" aria-hidden="true" focusable="false"><use href="#bloom-1"/></svg>Смеси и вихри</button>
+<button data-view="particles"><svg class="map-flower" style="--dot:#614293" aria-hidden="true" focusable="false"><use href="#bloom-2"/></svg>Силы и движение</button>
+<button data-view="tractions"><svg class="map-flower" style="--dot:#1B4359" aria-hidden="true" focusable="false"><use href="#bloom-3"/></svg>Напряжения</button>
+<button data-view="boundaries"><svg class="map-flower" style="--dot:#007462" aria-hidden="true" focusable="false"><use href="#bloom-4"/></svg>Свойства и границы</button>
+<button data-view="workforce"><svg class="map-flower" style="--dot:#AD4C1C" aria-hidden="true" focusable="false"><use href="#bloom-5"/></svg>Работа</button>
+<button data-view="thermodynamics"><svg class="map-flower" style="--dot:#AD4C1C" aria-hidden="true" focusable="false"><use href="#bloom-6"/></svg>Термодинамика</button>
 </nav>
 <div id="board">
- <svg id="scene" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-label="Карта понятий. Стрелки перемещают лист. Плюс и минус меняют масштаб. Для поиска нажмите косую черту."><defs id="glyphs"></defs><g id="world"></g></svg>
+ <svg id="scene" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-label="Карта. Стрелки перемещают карту. Плюс и минус меняют масштаб. Для поиска нажмите косую черту."><defs id="glyphs"></defs><g id="world"></g></svg>
  <div id="miniholder" class="float"><button id="mini-toggle" class="small" aria-expanded="true" title="Свернуть мини-карту" aria-label="Свернуть мини-карту"><svg class="ico"><use href="#shrink"/></svg></button>
  <svg id="mini" viewBox="0 0 8020 5530" role="group" aria-label="Мини-карта. Щелчок переносит к выбранной области."></svg></div>
  <div id="zooms" class="float">
@@ -289,7 +290,7 @@
  <button id="scale" aria-label="Масштаб 100 процентов" title="Установить 100 %">100%</button>
  <button id="more-zoom" class="square" aria-label="Увеличить" title="Увеличить (+)"><svg class="ico"><use href="#plus"/></svg></button>
  <span class="sep"></span>
- <button id="fit-all" class="square" data-view="all" aria-label="Показать весь лист А0" title="Весь лист А0 (0)"><svg class="ico"><use href="#fit"/></svg><span>Весь лист</span></button>
+ <button id="fit-all" class="square" data-view="all" aria-label="Показать всю карту" title="Вся карта (0)"><svg class="ico"><use href="#fit"/></svg><span>Вся карта</span></button>
  <button id="fullscreen" class="square" aria-label="На весь экран" title="На весь экран"><svg class="ico"><use href="#full"/></svg></button>
  </div>
  <aside id="choice" hidden class="float" aria-live="polite" aria-label="Выбранный объект">
@@ -301,7 +302,7 @@
  <div class="bench-head">
   <div id="node-title"></div>
   <nav id="bench-nav" aria-label="Материалы понятия">
-   <button data-pane="tasks">Задания</button><button data-pane="pictures">Рисунки</button><button data-pane="editor">Модели 3D</button>
+   <button data-pane="tasks">Задания</button><button data-pane="pictures">Рисунки</button><button data-pane="editor">Представь себе</button>
   </nav>
   <button type="button" id="fb-from-graph" aria-label="Открыть доску с формулами" title="Открыть доску с формулами"><svg class="ico" aria-hidden="true"><use href="#icon-fb-desk"/></svg><span>Доска</span></button>
   <button id="bench-scan" class="square" aria-label="Задача по фото" title="Задача по фото"><svg class="ico"><use href="#camera"/></svg></button>
@@ -369,7 +370,7 @@
     <button type="button" id="fb-undo" aria-label="Отменить действие на доске" title="Отменить действие на доске"><svg class="ico" aria-hidden="true"><use href="#icon-fb-undo"/></svg></button>
     <button type="button" id="fb-redo" aria-label="Повторить действие на доске" title="Повторить действие на доске"><svg class="ico" aria-hidden="true"><use href="#icon-fb-redo"/></svg></button>
    </div>
-   <button id="fb-plot" title="Построить модель по формулам"><svg class="ico" aria-hidden="true"><use href="#icon-fb-cube"/></svg><span>Модели </span>3D</button>
+   <button id="fb-plot" title="Построить модель по формулам"><svg class="ico" aria-hidden="true"><use href="#icon-fb-cube"/></svg>Представь себе</button>
    <div class="fb-bar fb-zoom" role="group" aria-label="Масштаб доски">
     <button type="button" id="fb-minus" aria-label="Уменьшить доску" title="Уменьшить доску"><svg class="ico" aria-hidden="true"><use href="#minus"/></svg></button>
     <button id="fb-percent" title="Вернуть масштаб 100%" aria-label="Вернуть масштаб 100%">100%</button>
@@ -446,8 +447,8 @@
       <p>По воде расходятся круги. Лепесток чуть качнется и останется почти на том же месте.</p>
       <nav class="bl-contents" aria-label="Оглавление">
         <a href="#lecture-3" data-entry="study">Лекции</a>
-        <a href="#atlas" data-entry="sheet">Карта понятий</a>
-        <a href="#editor" data-entry="lab">Модели течений</a>
+        <a href="#atlas" data-entry="sheet">Карта</a>
+        <a href="#editor" data-entry="lab">Представь себе</a>
         <a href="#bank" data-entry="bank">Задачи</a>
         <a href="#board" data-entry="board">Доска</a>
       </nav>

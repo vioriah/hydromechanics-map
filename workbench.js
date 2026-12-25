@@ -31,7 +31,7 @@ function openEditor(){
  if(body.matches('.studying,.board-on'))window.courseSheet();
  if(bench.hidden){
   if(!topic)CourseAtlas.clear();
-  bench.hidden=false;$('node-title').innerHTML='<h2>Модели 3D</h2>';
+  bench.hidden=false;$('node-title').innerHTML='<h2>Представь себе</h2>';
   $('bench-nav').hidden=true
  }
  switchPane('editor')

@@ -171,7 +171,7 @@ function showGraph(data){
   scene.dim=GraphEditor.get3d(scene)?3:2;
   scene.drawings=scene.rows.map(row=>({color:row.color,geo:LabMath.geometry(LabMath.compile(row.value),scene)}));
   $('bk-drawing').hidden=false;panels.bind(data,scene)
- }catch{note('Чертеж не построился. Параметры можно уточнить в редакторе 3D.')}
+ }catch{note('Чертеж не построился. Параметры можно уточнить в разделе «Представь себе».')}
 }
 function header(name,title){
  $('bk-head').innerHTML=(name?'<div class="bk-meta">'+esc(name)+'</div>':'')+'<h2>'+esc(title)+'</h2>';
