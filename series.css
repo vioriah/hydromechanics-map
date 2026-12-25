@@ -15,7 +15,7 @@
   #course-views nav button[aria-pressed=true]:after {background:var(--seq)}
 
   /* Set the three static tabs before the deferred scripts arrive. */
-  #course-views [data-view=read] {--seq:var(--cycle-5)}
+  #course-views [data-view=read] {--seq:var(--cycle-8)}
   #course-views [data-view=links] {--seq:var(--cycle-6)}
   #course-views [data-view=lab] {--seq:var(--cycle-7)}
   #course-views #syllabus-toggle svg, #course-views #capstone {color:var(--seq,var(--accent))}

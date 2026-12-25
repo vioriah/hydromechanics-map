@@ -2,8 +2,8 @@
    not RGB values, so paper and accent switches always work without a repaint. */
 (() => {
   'use strict';
-  const main = [1,2,3,4,8,6,7,5,9,10];
-  const views = [5,6,7,2,8,4,10,3,1,9];
+  const main = [1,2,3,4,5,6,7,8,9,10];
+  const views = [8,6,7,2,5,4,10,3,1,9];
   const sections = [3,4,6,2,5,8,1,9,10,7];
   const lectures = [2,5,4,6,1,7,3,8,9,10];
   const item = (order, index=0) => ({order, tone:order[index % order.length]});

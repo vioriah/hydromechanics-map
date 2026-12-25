@@ -16,7 +16,7 @@
  padding:8px 13px;border:1px solid color-mix(in srgb,currentColor 29%,var(--line));
  background:color-mix(in srgb,var(--lilac) 9%,var(--surface));white-space:nowrap;font-weight:600
 }
-#workbench #fb-from-graph{color:var(--cycle-8);background:color-mix(in srgb,var(--cycle-8) 8%,var(--surface))}
+#workbench #fb-from-graph{color:var(--cycle-5);background:color-mix(in srgb,var(--cycle-5) 8%,var(--surface))}
 #workbench #fb-from-graph:hover,#workbench #fb-plot:hover{border-color:currentColor}
 #workbench #fb-from-graph .ico,#workbench #fb-plot .ico{width:18px;height:18px}
 #workbench #tools{overscroll-behavior:contain;min-height:0;scrollbar-gutter:auto;padding-inline:clamp(16px,1.5cqw,26px);background:var(--surface)}
