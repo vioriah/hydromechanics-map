@@ -16,7 +16,7 @@ const searchMathCommands = {
 const searchPrepared = new WeakMap();
 
 function searchPlainMath(value) {
-  return String(value ?? '')
+  return Hydro.searchSymbols(value)
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, sequence => '^' + sequence.normalize('NFKC'))
     .replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]+/g, sequence => '_' + sequence.normalize('NFKC'))
     .replace(/[–—−‑‒]/g, '-')
@@ -143,7 +143,7 @@ function rankSearchEntries(value, entries) {
   if (!query) return [];
   const words = searchQueryTerms(query);
   const number = searchNumberQuery(value);
-  const mathQuery = /[=+−±≈≤≥≠∇∂∫∬∭∮∑∆∞√^_×<>/]|[⁰¹²³⁴⁵⁶⁷⁸⁹₀-₉]|\\[a-z]/i.test(String(value)) ||
+  const mathQuery = /[=+−±≈≤≥≠∇∂∫∬∭∮∑∆∞√^_×<>/]|[⁰¹²³⁴⁵⁶⁷⁸⁹₀-₉]|\u20d7|\\[a-z]/i.test(String(value)) ||
     /^[α-ωΑ-Ω]$/u.test(String(value).trim());
   const formula = mathQuery ? searchFormulaKey(value) : '';
   const exactBook = fields => !number.author || [fields.label, ...fields.aliases].some(text => text.includes(number.author));

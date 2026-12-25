@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id),I=ProblemIndex,body=document.body;
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const math=(s,display=true)=>katex.renderToString(s,{displayMode:display,trust:false,strict:'ignore',throwOnError:false,maxExpand:500,maxSize:20});
+const math=(s,display=true)=>katex.renderToString(Hydro.courseTeX(s),{displayMode:display,trust:false,strict:'ignore',throwOnError:false,maxExpand:500,maxSize:20});
 const icon=k=>'<svg class="ico" aria-hidden="true"><use href="#'+k+'"/></svg>';
 const field=$('bk-input'),region=$('bk-region'),density=$('bk-density'),order=$('bk-order'),result=$('bk-result');
 const note=t=>$('bk-note').textContent=t;
@@ -134,7 +134,8 @@ function preview(){
  if(!/[xyz∫∬∭²³=≤≥^]/.test(raw)||/[а-я\u0451]/i.test(raw))return;
  const tex=raw.replace(/∭/g,'\\iiint ').replace(/∬/g,'\\iint ').replace(/∫/g,'\\int ').replace(/\^(-?\d+(?:\.\d+)?)/g,'^{$1}').replace(/_(-?\d+)/g,'_{$1}')
  .replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/<=|≤/g,'\\le ').replace(/>=|≥/g,'\\ge ').replace(/\*/g,'\\cdot ').replace(/−/g,'-').replace(/\b(pi|sin|cos|tan|ln|log)\b/g,'\\$1 ').replace(/√\(([^()]*)\)|sqrt\(([^()]*)\)/g,(_,a,b)=>'\\sqrt{'+(a||b)+'}').replace(/[;\n]+/g,',\\quad ');
- try{out.innerHTML=katex.renderToString(tex,{trust:false,strict:'ignore',maxExpand:200,maxSize:12});out.hidden=false}catch{}
+ const previewTex=Hydro.courseTeX(tex).replace(/\b([FAU])(?=\s*=\s*\()/g,'\\vec{$1}');
+ try{out.innerHTML=katex.renderToString(previewTex,{trust:false,strict:'ignore',maxExpand:200,maxSize:12});out.hidden=false}catch{}
 }
 function detail(text='',opts=null){
  resetAsync();enter();lastId=opts?.id||'';panelTask=null;current=null;
@@ -215,7 +216,7 @@ function showKnown(t){
  $('bk-source').innerHTML='<strong>'+esc(t.pdf.title)+'</strong>'+btn('data-original="'+t.id+'"','Открыть здесь');
  const lines=t.steps.map((s,i)=>'<section class="bk-step"><b>'+(i+1)+'</b><div>'+(t.theory&&(i===0||i===t.theory)?'<h3>'+(i===0?'Теория':'Течение')+'</h3>':'')+'<p>'+Hydro.rich(s)+'</p>'+aside(t.id,i)+'</div></section>').join('');
  const test=({B:'tickets/test-b'+t.number,Q:'colloquium/test-colloquium/control-question-'+(t.number-1),K:'control/test-kr1/control-question-'+(t.number-1),L:'control/test-kr2/control-question-'+(t.number-1)})[t.source];
- $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Смысл примера':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Задача на карте','bk-secondary')+(test?' <a class="bk-secondary" href="control.html?v=keys1#'+test+'">Самопроверка</a>':'');
+ $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Смысл примера':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Задача на карте','bk-secondary')+(test?' <a class="bk-secondary" href="control.html?v=dew1#'+test+'">Самопроверка</a>':'');
  const steps=$('bk-steps'),answerBlock=steps.querySelector('.bk-answer');
  if(t.analysis?.length){
   const extra=document.createElement('details');extra.className='st-more';
@@ -284,7 +285,7 @@ function analyze(save=true,origin=null){
  };
  $('bk-solve').disabled=true;header('','Вычисляем…');
  try{
-  worker=new Worker('bank-worker.js?v=keys1');
+  worker=new Worker('bank-worker.js?v=dew1');
   worker.onmessage=e=>finish(e.data.data,e.data.error);
   worker.onerror=()=>finish(null,'Модуль вычислений не загрузился. Иногда помогает обновление страницы.');
   workerTimer=setTimeout(()=>finish(null,'Расчет занял больше 25 секунд и остановился. Иногда помогает разбиение области на части.'),25000);

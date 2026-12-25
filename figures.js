@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const {renderers,teal,blue,orange,grey,dark,num,label,arrow,line,path,curve,pin,dash}=window.HydroFigures;
+const {renderers,vectorLetter,teal,blue,orange,grey,dark,num,label,arrow,line,path,curve,pin,dash}=window.HydroFigures;
 const pale='var(--divider,#bdd7d6)';
 const circle=(x,y,r,stroke,fill='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+stroke+'" fill="'+fill+'" stroke-width="'+w+'"/>';
 const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
@@ -20,9 +20,9 @@ function gradient(f){
  g+=arrow(230,171,395,171,teal,3,9)+label(391,158,'∇T',teal);
  if(deg>5)g+=path(arc(230,171,34,0,a),grey,1.6);
  if(deg>4&&deg<176)g+=line(x,y,x,171,orange,1.5,dash);
- g+=arrow(230,171,x,y,orange,3.4,9)+pin(230,171,5,orange)+label(x+14*Math.sin(a),y-10,'n',orange,'middle',18);
+ g+=arrow(230,171,x,y,orange,3.4,9)+pin(230,171,5,orange)+label(x+14*Math.sin(a),y-10,vectorLetter('n'),orange,'middle',18);
  g+=label(230,262,'dT/ds = 2 cos α = '+round(2*c)+' °C/м',orange,'middle',18);
- return [g,'Угол α между ∇T и n',deg+'°','0°','180°'];
+ return [g,'Угол α между $\\nabla T$ и $\\vec{n}$',deg+'°','0°','180°'];
 }
 function couette(f){
  const u=4*f;
@@ -97,10 +97,10 @@ function stress(f){
  if(deg>4)g+=path(arc(x,y,29,0,a),grey,1.2);
  g+=arrow(x,y,x+85*c,y-85*s,teal,3.1,9)+arrow(x,y,x+30*tx,y-30*ty,orange,3.1,9)+pin(x,y,5,grey);
  g+=label(364,46,'Напряжения, Па',dark);
- g+=label(307,92,'P =',dark,'end',17)+path('M330 62H322V110H330M422 62H430V110H422',dark,1.7);
+ g+=label(307,92,'<tspan font-weight="800">P</tspan> =',dark,'end',17)+path('M330 62H322V110H330M422 62H430V110H422',dark,1.7);
  for(const [i,j,v] of [[350,80,'−2'],[401,80,'1'],[350,102,'1'],[401,102,'−3']])g+=label(i,j,v,dark,'middle',16);
- g+=label(364,154,'Нормаль n',teal)+label(364,180,'('+round(c)+' ; '+round(s)+')',teal,'middle',17);
- g+=label(364,225,'P n, Па',orange)+label(364,251,'('+round(tx)+' ; '+round(ty)+')',orange,'middle',17);
+ g+=label(364,154,'Нормаль '+vectorLetter('n'),teal)+label(364,180,'('+round(c)+' ; '+round(s)+')',teal,'middle',17);
+ g+=label(364,225,'<tspan font-weight="800">P</tspan> '+vectorLetter('n')+', Па',orange)+label(364,251,'('+round(tx)+' ; '+round(ty)+')',orange,'middle',17);
  return [g,'Угол нормали с осью x',deg+'°','0°','180°'];
 }
 function models(f){

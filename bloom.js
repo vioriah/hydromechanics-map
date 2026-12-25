@@ -86,9 +86,12 @@
  class InkPrint extends HTMLElement {
   connectedCallback(){
    const path=this.getAttribute('src');
-   if(!/^prints\/[a-z]+\.webp$/.test(path))return;
+   if(!/^prints\/[a-z]+\.(?:webp|jpg)$/.test(path))return;
    this.style.setProperty('--print','url("'+path+'")');
-   if(!this.hasAttribute("ascii"))return;
+   if(!this.hasAttribute('ascii')){
+    if(!this.firstElementChild)this.append(document.createElement('i'));
+    return
+   }
    this.resize=new ResizeObserver(([entry])=>{
     const {width,height}=entry.contentRect;
     if(!this.isConnected||width<12||height<12)return;

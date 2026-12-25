@@ -143,17 +143,17 @@ function editable(node){
 function vectorCard(values){
  const planar=values.length===2&&!values.some(q=>has(q,'z'));
  const F=values.length===2?[...values,n(0)]:values;
- const intro=row('Компоненты','\\mathbf F='+vec(F.length===3&&!planar?F:values),values.length===2&&!planar?'На плоскости можно считать, что третья компонента равна нулю.':null);
+ const intro=row('Компоненты','\\vec{F}='+vec(F.length===3&&!planar?F:values),values.length===2&&!planar?'На плоскости можно считать, что третья компонента равна нулю.':null);
  const topics=planar?'velocity divergence curl circulation stokes':'velocity divergence curl gauss stokes';
  const title=planar?'Поле на плоскости':'Поле в пространстве';
  try{
   const matrix=F.map(a=>grad(a,'xyz'));
   const divergence=add(add(matrix[0][0],matrix[1][1]),matrix[2][2]);
   const curl=[sub(matrix[2][1],matrix[1][2]),sub(matrix[0][2],matrix[2][0]),sub(matrix[1][0],matrix[0][1])];
-  const flux=row('Дивергенция','\\operatorname{div}\\mathbf F='+(planar?'P_x+Q_y':'P_x+Q_y+R_z')+'='+tex(divergence),planar?'Интеграл дивергенции по области дает поток наружу через ее границу.':'По Гауссу интеграл от дивергенции по телу равен потоку через его оболочку с внешней нормалью.');
+  const flux=row('Дивергенция','\\operatorname{div}\\vec{F}='+(planar?'P_x+Q_y':'P_x+Q_y+R_z')+'='+tex(divergence),planar?'Интеграл дивергенции по области дает поток наружу через ее границу.':'По Гауссу интеграл от дивергенции по телу равен потоку через его оболочку с внешней нормалью.');
   const circ=planar?row('Плоский ротор','Q_x-P_y='+tex(curl[2]),'По Грину интеграл этого выражения по области дает циркуляцию вдоль положительно ориентированного контура.'):
-    row('Ротор','\\operatorname{rot}\\mathbf F='+vec(curl),'По Стоксу поток ротора через ориентированную поверхность равен циркуляции по ее краю.');
-  const result=card(title,topics,intro,flux,circ,row('Условия','\\mathbf F\\in C^1','Здесь мы считаем поле гладким вплоть до границы. Если внутри есть особая точка, ее окрестность стоит рассмотреть отдельно.'));
+    row('Ротор','\\operatorname{rot}\\vec{F}='+vec(curl),'По Стоксу поток ротора через ориентированную поверхность равен циркуляции по ее краю.');
+  const result=card(title,topics,intro,flux,circ,row('Условия','\\vec{F}\\in C^1','Здесь мы считаем поле гладким вплоть до границы. Если внутри есть особая точка, ее окрестность стоит рассмотреть отдельно.'));
   result.fieldDimension=planar?2:3;
   result.divergence=editable(divergence);
   if(planar)result.curl=editable(curl[2]);
@@ -164,30 +164,30 @@ function vectorCard(values){
 }
 function parametric(values,type){
  const r=values.length===2?[...values,n(0)]:values;
- if(type==='point')return card('Точка','particle position',row('Радиус-вектор','\\mathbf r='+vec(values)),row('Расстояние до начала координат','|\\mathbf r|='+norm(values)));
+ if(type==='point')return card('Точка','particle position',row('Радиус-вектор','\\vec{r}='+vec(values)),row('Расстояние до начала координат','|\\vec{r}|='+norm(values)));
  if(type==='curve'){
-  const desc=card('Параметрическая кривая','trajectory position velocity',row('Положение','\\mathbf r(t)='+vec(values)));
+  const desc=card('Параметрическая кривая','trajectory position velocity',row('Положение','\\vec{r}(t)='+vec(values)));
   try{
    const vel=values.map(q=>d(q,'t'));
-   desc.rows.push(row('Скорость',"\\mathbf r'(t)="+vec(vel)),row('Элемент длины','dl='+norm(vel)+'\\,dt','Параметр t возрастает. Длина всегда учитывается с положительным знаком.'))
+   desc.rows.push(row('Скорость',"\\vec{r}'(t)="+vec(vel)),row('Элемент длины','dl='+norm(vel)+'\\,dt','Параметр t возрастает. Длина всегда учитывается с положительным знаком.'))
   }catch{
-   desc.rows.push(row('Гладкие участки',raw`dl=|\mathbf r'(t)|\,dt`,'В точке излома направление скорости может меняться скачком. По обе стороны от нее скорость найдем отдельно.'))
+   desc.rows.push(row('Гладкие участки',raw`dl=|\vec{r}'(t)|\,dt`,'В точке излома направление скорости может меняться скачком. По обе стороны от нее скорость найдем отдельно.'))
   }
-  desc.rows.push(row('Работа',raw`\int_{t_0}^{t_1}\mathbf F(\mathbf r(t))\cdot\mathbf r'(t)\,dt`,'Изменение направления обхода меняет знак работы.'));
+  desc.rows.push(row('Работа',raw`\int_{t_0}^{t_1}\vec{F}(\vec{r}(t))\cdot\vec{r}'(t)\,dt`,'Изменение направления обхода меняет знак работы.'));
   return desc
  }
- const desc=card('Параметрическая поверхность','flux massflow gauss',row('Положение','\\mathbf r(u,v)='+vec(r)));
+ const desc=card('Параметрическая поверхность','flux massflow gauss',row('Положение','\\vec{r}(u,v)='+vec(r)));
  try{
   const a=r.map(x=>d(x,'u')),b=r.map(x=>d(x,'v')),normal=cross(a,b);
   if(normal.every(x=>is(x,0))){
-   desc.rows.push(row('Вырожденная параметризация',raw`\mathbf r_u\times\mathbf r_v=0`,'Здесь касательные по u и v не дают двух независимых направлений.'));
+   desc.rows.push(row('Вырожденная параметризация',raw`\vec{r}_u\times\vec{r}_v=0`,'Здесь касательные по u и v не дают двух независимых направлений.'));
    return desc
   }
-  const rows=[row('Касательные','\\mathbf r_u='+vec(a)+',\\quad\\mathbf r_v='+vec(b))];
-  if(vec(normal).length<220)rows.push(row('Вектор нормали','\\mathbf N='+vec(normal)));
+  const rows=[row('Касательные','\\vec{r}_u='+vec(a)+',\\quad\\vec{r}_v='+vec(b))];
+  if(vec(normal).length<220)rows.push(row('Вектор нормали','\\vec{N}='+vec(normal)));
   desc.rows.push(...rows)
  }catch{}
- desc.rows.push(row('Элемент площади',raw`dS=|\mathbf r_u\times\mathbf r_v|\,du\,dv`),row('Вектор площади',raw`d\mathbf S=(\mathbf r_u\times\mathbf r_v)\,du\,dv`,'Если поменять множители местами, нормаль будет смотреть в другую сторону.'));
+ desc.rows.push(row('Элемент площади',raw`dS=|\vec{r}_u\times\vec{r}_v|\,du\,dv`),row('Вектор площади',raw`d\vec{S}=(\vec{r}_u\times\vec{r}_v)\,du\,dv`,'Если поменять множители местами, нормаль будет смотреть в другую сторону.'));
  return desc
 }
 // A sum of squared, optionally shifted, coordinates with a positive right-hand side.
@@ -251,7 +251,7 @@ function radialShape(eq,params){
  const origin=center.every(p=>is(p,0));
  const r=tex(radius),r2=tex(sq(radius)),r3=tex(pow(radius,n(3)));
  const shifted=(k,angle)=>center[k]&&!is(center[k],0)?tex(center[k])+'+'+r+angle:r+angle;
- const point=origin?'\\mathbf r':'(\\mathbf r-\\mathbf c)';
+ const point=origin?'\\vec{r}':'(\\vec{r}-\\vec{c})';
  const addendum=restricted?'Дополнительные ограничения из записи по-прежнему действуют.':'';
  if(sphere){
   const upper=origin&&limits.length===1&&['z>=0','0<=z','z>0','0<z'].includes(limits[0]);
@@ -260,7 +260,7 @@ function radialShape(eq,params){
   const out=card(upper?'Верхняя полусфера':lower?'Нижняя полусфера':restricted?'Участок сферы':'Сфера','flux gauss flow-source3d',display,
    row('Параметризация','\\begin{aligned}x&='+shifted(0,'\\sin\\theta\\cos\\varphi')+'\\\\y&='+shifted(1,'\\sin\\theta\\sin\\varphi')+'\\\\z&='+shifted(2,'\\cos\\theta')+'\\end{aligned}'),
    row('Углы',angle+',\\quad 0\\le\\varphi<2\\pi','Угол θ отсчитываем от положительной полуоси z. '+(upper||lower?'':addendum)),
-   row('Внешняя единичная нормаль','\\mathbf n=\\frac{'+point+'}{'+r+'}'+(origin?'':',\\quad\\mathbf c='+vec(center))),
+   row('Внешняя единичная нормаль','\\vec{n}=\\frac{'+point+'}{'+r+'}'+(origin?'':',\\quad\\vec{c}='+vec(center))),
    row('Элемент площади','dS='+r2+'\\sin\\theta\\,d\\theta\\,d\\varphi','При переходе от поверхности к телу радиус становится переменной.'));
   if(!restricted||upper||lower)out.rows.push(row('Площадь и объем внутри','S='+(restricted?'2':'4')+'\\pi\\cdot '+r2+',\\quad V=\\frac{'+(restricted?'2':'4')+'\\pi}{3}\\cdot '+r3));
   return toRegion(out,upper||lower?'Исследовать полушар':restricted?'Исследовать часть шара':'Исследовать шар')
@@ -268,7 +268,7 @@ function radialShape(eq,params){
  const pair='x='+shifted(0,'\\cos\\varphi')+',\\quad y='+shifted(1,'\\sin\\varphi');
  if(cylinder){
   return toRegion(card('Круговой цилиндр','tube discharge vortextube',display,row('Параметризация',pair,'Высота меняется независимо от угла. '+addendum),
-   row('Внешняя единичная нормаль',raw`\mathbf n=(\cos\varphi,\sin\varphi,0)`),
+   row('Внешняя единичная нормаль',raw`\vec{n}=(\cos\varphi,\sin\varphi,0)`),
    row('Боковая поверхность','dS='+r+'\\,d\\varphi\\,dz')),'Исследовать цилиндр')
  }
  const o=card(restricted?'Дуга окружности':'Окружность','circulation flow-vortex flow-rotation',display,row('Параметризация',pair,addendum),
@@ -293,7 +293,7 @@ function explicit(eq,side,expr,rawExpr){
    const normal=derivatives.map(neg);normal.splice('xyz'.indexOf(axis),0,n(1));
    const measure='\\,d'+vars[0]+'\\,d'+vars[1];
    out.rows.push(row('Частные производные',axis+'_{'+vars[0]+'}='+tex(derivatives[0])+',\\quad '+axis+'_{'+vars[1]+'}='+tex(derivatives[1])),
-    row('Вектор нормали','\\mathbf N='+vec(normal),'Выбрана сторона в направлении положительной оси '+axis+'. Для потока можно взять вектор площади N d'+vars[0]+' d'+vars[1]+'.'),
+    row('Вектор нормали','\\vec{N}='+vec(normal),'Выбрана сторона в направлении положительной оси '+axis+'. Для потока можно взять вектор площади N d'+vars[0]+' d'+vars[1]+'.'),
     row('Элемент площади','dS='+norm(normal)+measure,'В точках дифференцируемости множитель показывает, во сколько раз участок поверхности больше проекции.'));
    if(axis==='z')out.areaFactor=editable(func('sqrt',norm2(normal)))
   }

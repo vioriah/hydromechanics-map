@@ -256,7 +256,7 @@ function render(){
   if(node._text!==c.text){
    node._text=c.text;node.setAttribute('aria-label',c.text);
    node.querySelector('strong').textContent=c.title||(c.source?'Формула':describe(c.text));
-   eq.classList.toggle('fb-plain',!BoardMath.render(eq,c.text));
+   eq.classList.toggle('fb-plain',!BoardMath.render(eq,c.text,!!c.title||!!(c.source&&c.text==='$'+c.source.tex+'$')));
    eq.style.fontSize='';
    const limit=c.source?640:416;
    if(eq.scrollWidth>limit)eq.style.fontSize=Math.max(12,Math.floor(21*(limit-12)/eq.scrollWidth))+'px';
@@ -451,7 +451,7 @@ function edit(card,at){
 function sample(){
  const text=$('fb-input').value.trim();
  $('fb-save').disabled=!text;
- BoardMath.render($('fb-sample'),text)
+ BoardMath.render($('fb-sample'),text,!!(editing&&text===editing.text&&(editing.source||editing.title)))
 }
 $('fb-input').oninput=sample;
 $('fb-input').onkeydown=e=>{

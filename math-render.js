@@ -14,7 +14,7 @@ function renderMath(element, value, latex, reference = null) {
   if (target !== element) element.replaceChildren(target);
   target.textContent = mathNotation(raw);
   if (!code || !globalThis.katex) return;
-  globalThis.katex.render(code, target, {
+  globalThis.katex.render(Hydro.courseTeX(code), target, {
     displayMode: false, throwOnError: false, strict: 'ignore', trust: false
   });
 }

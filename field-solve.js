@@ -105,7 +105,7 @@ function vectorText(t){
  return null
 }
 function normalise(text){
- return text.trim().replace(/\b(div|rot|grad|curl)(?=[FAU]\s*[=(])/ig,'$1 ').replace(/∇\s*[·⋅.]/g,'div ').replace(/∇\s*×/g,'rot ').replace(/\\(?:vec|mathbf)\{F\}/g,'F').replace(/\\(?:left|right)/g,'')
+ return text.trim().replace(/\b(div|rot|grad|curl)(?=[FAU]\s*[=(])/ig,'$1 ').replace(/∇\s*[·⋅.]/g,'div ').replace(/∇\s*×/g,'rot ').replace(/\\(?:vec|mathbf)\s*(?:\{([FAU])\}|([FAU]))/g,'$1$2').replace(/\u20d7/g,'').replace(/\\(?:left|right)/g,'')
   .replace(/[−–—]/g,'-').replace(/[·⋅×]/g,'*').replaceAll('≤','<=').replaceAll('≥','>=')
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,s=>'^'+[...s].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''))
   .replace(/\^\{(\d+)\}/g,'^$1').replaceAll('**','^')
@@ -154,7 +154,7 @@ function differential(data,wantDiv,wantCurl,point){
   const value=style(card.divergence,false);
   steps.push(step('Берем производные вдоль осей','Каждую компоненту дифференцируем по ее собственной координате.',
    parts.map((p,i)=>'PQR'[i]+'_'+axes[i]+'='+style(p,true)).join(',\\quad ')));
-  const formula='\\operatorname{div}\\mathbf F='+(plane?'P_x+Q_y':'P_x+Q_y+R_z')+'='+style(value,true);
+  const formula='\\operatorname{div}\\vec{F}='+(plane?'P_x+Q_y':'P_x+Q_y+R_z')+'='+style(value,true);
   steps.push(step('Складываем результаты','Дивергенция показывает локальную плотность потока наружу.',formula));
   answers.push('Дивергенция равна '+value+'.');lines.push(formula)
  }
@@ -167,7 +167,7 @@ function differential(data,wantDiv,wantCurl,point){
    steps.push(step(plane?'Вычисляем плоский ротор':'Компонента по оси '+axes[i],'Из первой перекрестной производной вычитаем вторую. Порядок определяет знак.',formula));
    labels.push(style(expr,true));values.push(style(expr,false))
   }
-  lines.push('\\operatorname{rot}\\mathbf F='+(plane?labels[0]:vec(labels)));
+  lines.push('\\operatorname{rot}\\vec{F}='+(plane?labels[0]:vec(labels)));
   answers.push('Ротор равен '+(plane?values[0]:'('+values.join(', ')+')')+'.')
  }
  const out={title:wantDiv&&wantCurl?'Дивергенция и ротор':wantDiv?'Дивергенция поля':'Ротор поля',steps,
@@ -221,7 +221,7 @@ function finish(data,title,tags,steps,result,rad,expressions,options,pi=true,ext
  expressions=[...expressions,field];expressions.forEach(s=>LabMath.compile(s));
  need(!options.density||options.density.length<=175);
  steps.unshift(step('Записываем поле','Сопоставляем компоненты поля с координатами. Здесь все компоненты являются многочленами, поэтому поле гладкое.',
-  '\\mathbf{F}='+vec(data.fields.map(v=>Quadrature.tex(v,'xy')))));
+  '\\vec{F}='+vec(data.fields.map(v=>Quadrature.tex(v,'xy')))));
  if(!rad.sq)steps.push(step('Как читать рисунок','В ответе параметр остается произвольным. Для чертежа его можно менять ползунком.',rad.label+'>0'));
  return {title,tags,steps,answer:name+(name==='Циркуляция'?' равна ':' равен ')+measured(result,rad,false,pi)+'.',
   answerTex:(name==='Циркуляция'?'\\Gamma':'\\Phi')+'=' +measured(result,rad,true,pi),expressions,
@@ -230,8 +230,8 @@ function finish(data,title,tags,steps,result,rad,expressions,options,pi=true,ext
 function gaussStep(g,f){
  const terms=f.map((p,i)=>'PQR'[i]+'_'+axes[i]+'='+show(diff(p,axes[i]))).join(',\\quad ');
  return [step('Переходим от оболочки к телу','Для внешней нормали формула Гаусса заменяет интеграл по замкнутой поверхности интегралом по объему.',
-  raw`\Phi_{\partial V}=\iint_{\partial V}\mathbf F\cdot\mathbf n\,dS=\iiint_V\operatorname{div}\mathbf F\,dV`),
- step('Считаем дивергенцию','Берем три частные производные по соответствующим осям и складываем их.',terms+'\\qquad \\operatorname{div}\\mathbf F='+show(g))]
+  raw`\Phi_{\partial V}=\iint_{\partial V}\vec{F}\cdot\vec{n}\,dS=\iiint_V\operatorname{div}\vec{F}\,dV`),
+ step('Считаем дивергенцию','Берем три частные производные по соответствующим осям и складываем их.',terms+'\\qquad \\operatorname{div}\\vec{F}='+show(g))]
 }
 function ball(data,f,rad,half,sign,closed){
  const g=div(f),steps=gaussStep(g,f),factor=half?2:4;
@@ -296,7 +296,7 @@ function graphDisk(data,f,rad,graph,sign,circ){
   if(plane)steps.push(step('Применяем формулу Грина','Для положительного обхода область остается слева. Циркуляция равна двойному интегралу от плоского ротора.',
    raw`\oint_L P\,dx+Q\,dy=\iint_D(Q_x-P_y)\,dx\,dy,\qquad Q_x-P_y=${show(vector[2])}`));
   else steps.push(step('Применяем формулу Стокса','Натягиваем на контур часть графика над кругом. Обход против часовой стрелки, если смотреть сверху, соответствует нормали вверх.',
-   raw`\oint_L\mathbf F\cdot d\mathbf r=\iint_S\operatorname{rot}\mathbf F\cdot\mathbf n\,dS,\qquad \operatorname{rot}\mathbf F=${vec(vector.map(p=>show(p)))}`));
+   raw`\oint_L\vec{F}\cdot d\vec{r}=\iint_S\operatorname{rot}\vec{F}\cdot\vec{n}\,dS,\qquad \operatorname{rot}\vec{F}=${vec(vector.map(p=>show(p)))}`));
  }
  const disk='x^2+y^2<='+rad.r2;
  // In the task editor the full derivation includes orientation in the
@@ -305,7 +305,7 @@ function graphDisk(data,f,rad,graph,sign,circ){
  if(!plane){
   if(direct){steps.push(...direct.steps);sign=1}
   else steps.push(step('Находим ориентированный элемент площади','Берем нормаль вверх. Векторное произведение касательных уже учитывает увеличение площади при наклоне.',
-   raw`z=${show(graph)},\quad \mathbf n\,dS=(-z_x,-z_y,1)\,dx\,dy=${vec([show(dx),show(dy),'1'])}\,dx\,dy`));
+   raw`z=${show(graph)},\quad \vec{n}\,dS=(-z_x,-z_y,1)\,dx\,dy=${vec([show(dx),show(dy),'1'])}\,dx\,dy`));
   expr.push('z='+surface+';'+disk)
  }
  const g=direct?direct.g:add(mul(lift(vector[0],graph),dx),mul(lift(vector[1],graph),dy),lift(vector[2],graph));
@@ -369,7 +369,7 @@ function cone(data,f,height,sign,closed){
  steps.unshift(step('Уточняем поверхность',closed?'Граница состоит из боковой поверхности и верхнего диска.':'Замыкаем конус верхним диском. Внешняя нормаль на боковой поверхности имеет отрицательную вертикальную компоненту.',
   raw`0\le z\le ${h},\quad 0\le r\le z,\quad 0\le\varphi\le 2\pi`));
  steps.push(step('Берем горизонтальное сечение','На каждой высоте интегрируем по кругу радиуса z. В полярных координатах элемент площади равен r dr dφ.',
-  raw`J(z)=\iint_{x^2+y^2\le z^2}\operatorname{div}\mathbf F\,dx\,dy=\pi\left(${show(slice).replace(/r(?!ac)/g,'z')}\right)`));
+  raw`J(z)=\iint_{x^2+y^2\le z^2}\operatorname{div}\vec{F}\,dx\,dy=\pi\left(${show(slice).replace(/r(?!ac)/g,'z')}\right)`));
  steps.push(step('Интегрируем по высоте','Получаем внешний поток через замкнутую границу.',
   raw`\Phi_{\partial V}=\int_0^{${h}}J(z)\,dz=\pi\left[${show(total).replace(/r(?!ac)/g,'z')}\right]_0^{${h}}=${measured(total,height)}`));
  let result=total;

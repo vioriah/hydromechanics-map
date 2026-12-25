@@ -22,7 +22,7 @@ window.SolutionTransfer=(()=>{
   // handoff in this tab and never put the user's input into a URL.
   try{sessionStorage.setItem(handoff,JSON.stringify(entries))}
   catch{alert('Формулы остались в разборе. Для переноса на доску браузеру нужен доступ к хранилищу этой вкладки.');return}
-  location.assign('./?v=keys1#board')
+  location.assign('./?v=dew1#board')
  }
  function receive(){
   const entries=readOnce(handoff);
@@ -31,15 +31,16 @@ window.SolutionTransfer=(()=>{
  function returnTo(source){
   if(source.kind==='bank'||source.kind==='calc')return Bank.openSource(source);
   let url;
-  if(source.kind==='notebook')url='notebook.html?v=keys1#solve='+encodeURIComponent(source.id);
-  if(source.kind==='control')url='control.html?v=keys1#'+encodeURIComponent(source.mode)+'/'+encodeURIComponent(source.id)+'/control-feedback-'+Number(source.index);
+  if(source.kind==='notebook')url='notebook.html?v=dew1#solve='+encodeURIComponent(source.id);
+  if(source.kind==='control')url='control.html?v=dew1#'+encodeURIComponent(source.mode)+'/'+encodeURIComponent(source.id)+'/control-feedback-'+Number(source.index);
   if(!url)return false;
   try{sessionStorage.setItem(back,JSON.stringify(source))}catch{}
   location.assign(url);
   return true
  }
  function reveal(root,source){
-  const matches=[...root.querySelectorAll('.katex')].filter(el=>code(el)===source.tex&&!el.closest('.reading-tags,.method-backlinks'));
+  const reference=window.Hydro?.courseTeX?.(source.tex)??source.tex;
+  const matches=[...root.querySelectorAll('.katex')].filter(el=>code(el)===reference&&!el.closest('.reading-tags,.method-backlinks'));
   const el=matches[source.occurrence]||matches[0]||root.querySelector('.st-launch');
   if(!el)return;
   const disclosure=el.closest('details');
@@ -162,7 +163,7 @@ window.SolutionTransfer=(()=>{
    for(const el of root.querySelectorAll('.katex'))collect(code(el),kind,el)
   }
   if(topic&&!entries.some(e=>substantive(e.source.tex))){
-   const tex=topic.replace(/^\$|\$$/g,'').trim();
+   const tex=(window.Hydro?.courseTeX?.(topic)??topic).replace(/^\$|\$$/g,'').trim();
    if(tex&&!seen.has(tex)&&source.kind==='notebook'){
     const related=document.createElement('div');
     related.className='st-related';related.textContent='Формула по теме';

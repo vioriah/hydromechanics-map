@@ -14,6 +14,7 @@ const arrow=(x,y,u,v,c=teal,w=2,k=7)=>{
  const a=Math.atan2(v-y,u-x),p=d=>[u-k*Math.cos(a+d),v-k*Math.sin(a+d)].join(' ');
  return line(x,y,u,v,c,w)+path('M'+p(.49)+'L'+u+' '+v+'L'+p(-.49),c,w)
 };
+const vectorLetter=letter=>'<tspan font-weight="400"><tspan dy="-.43em">→</tspan><tspan dx="-.6em" dy=".43em">'+letter+'</tspan></tspan>';
 const label=(x,y,s,c=dark,anchor='middle',z=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" style="font:600 '+z+'px JetBrains Mono,monospace;letter-spacing:-.25px" stroke-linejoin="round">'+s+'</text>';
 const curve=(fn,a=0,b=1,n=100)=>'M'+Array.from({length:n+1},(_,i)=>fn(a+(b-a)*i/n).join(' ')).join('L');
 const dash='stroke-dasharray="5 6"';
@@ -136,7 +137,7 @@ function rotating(i,f){
   if(w!==0)g+=arrow(328,147,328,147-dy,blue,2.5)+arrow(286,147,328,147-dy,orange,3);
   g+=label(238,283,'Скорость метки   '+num(Math.hypot(1,w))+' м/с',orange);
  }else{
-  g+=arrow(286,147,356,147,teal,2.5)+label(374,151,'u',teal);
+  g+=arrow(286,147,356,147,teal,2.5)+label(374,151,vectorLetter('u'),teal);
   if(dy)g+=arrow(286,147,286,147-dy,orange,3);
   g+=label(230,283,(i===1?'Кориолисово ускорение   ':'Сила Кориолиса   ')+num(2*Math.abs(w))+(i===1?' м/с²':' Н'),orange);
  }
@@ -171,7 +172,7 @@ function update(){
  const i=selected[page],v=+$('adjust').value;params[page][i]=v;
  const [art,title,value,min,max]=renderers[page](i,v/100);
  $('drawing').innerHTML='<svg class="drawing" viewBox="0 0 460 294" role="img" aria-label="'+Concepts[page][3][i][3]+'">'+art+'</svg>';
- $('measure').textContent=value;$('control-label').textContent=title;$('low').textContent=min;$('high').textContent=max;
+ $('measure').textContent=value;$('control-label').innerHTML=Hydro.rich(title);$('low').textContent=min;$('high').textContent=max;
 }
 function fit(){
  if(!root.offsetWidth)return;
@@ -211,7 +212,7 @@ $('steps').innerHTML=Concepts.map(([title],i)=>'<button data-step="'+i+'"><span>
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)study(+b.dataset.step)};
 root.onclick=e=>{const b=e.target.closest('[data-item]');if(b){selected[page]=+b.dataset.item;draw(false)}};
 $('sheet-mode').onclick=sheet;
-window.HydroFigures={renderers,teal,blue,orange,grey,dark,num,label,arrow,line,path,curve,pin,dash};
+window.HydroFigures={renderers,vectorLetter,teal,blue,orange,grey,dark,num,label,arrow,line,path,curve,pin,dash};
 window.CourseViews={ids,study,setMode,hash,experiment(key){
  const n=Concepts.findIndex(c=>c[3].some(x=>x[1]===key));
  if(n<0)return study();

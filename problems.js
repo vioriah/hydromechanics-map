@@ -157,7 +157,21 @@ function taskTitle(t){
  const example=t.source==='P'?exerciseExamples[t.tags[0]]:t.id==='K6'?'слагаемые ускорения':'';
  return example?t.title+' · '+example:t.title;
 }
-const rich=t=>String(t).split(/\$([^$]+)\$/g).map((s,i)=>i%2?katex.renderToString(s,{strict:'ignore',throwOnError:false,trust:false}):s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>')).join('');
+// Older cards and notebook entries store the source TeX. Translate only
+// former vector symbols at display time. Keep explicit tensors and input intact.
+Hydro.courseTeX=tex=>String(tex??'').replace(/\\(?:mathbf|boldsymbol)\b\s*(?:\{([a-zA-Z]|\\[Oo]mega)\}|([a-zA-Z]|\\[Oo]mega))/g,
+ (source,braced,bare,index,all)=>{
+  const symbol=braced||bare;
+  if(symbol==='L'&&/^_+(\{O\}|O)/.test(all.slice(index+source.length)))return '\\vec{L}';
+  return /^(?:[AFKMNRSUabcefgijlnpqrvx]|\\[Oo]mega)$/.test(symbol)?'\\vec{'+symbol+'}':source
+ });
+const rich=t=>String(t).split(/\$([^$]+)\$/g).map((s,i)=>i%2?katex.renderToString(Hydro.courseTeX(s),{strict:'ignore',throwOnError:false,trust:false}):s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>')).join('');
 Object.assign(Hydro,{lectureFor,lectureLabel,lectureName,tests,label,taskTitle,sources,file,rich,plot,scenes});
 window.Problems=list;
+// Ignore vector typography in queries and their index only. Preserve the
+// boundary in TeX such as \cdot\vec{v}, which must not become \cdotv.
+Hydro.searchSymbols=value=>String(value??'')
+ .replace(/\u20d7/g,'')
+ .replace(/(\\[A-Za-z]+)(?=\\(?:vec|mathbf|boldsymbol|overrightarrow)\b)/g,'$1 ')
+ .replace(/\\(?:vec|mathbf|boldsymbol|overrightarrow)\b\s*(?:\{\s*(\\[A-Za-z]+|[A-Za-zα-ωΑ-Ω]+)\s*\}|(\\[A-Za-z]+|[A-Za-zα-ωΑ-Ω]))/g,'$1$2');
 })();

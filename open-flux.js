@@ -23,20 +23,20 @@ function derive(data,surface,sign,upDefault){
  const direction=sign>0?'вверх':'вниз';
  const steps=[
   step('Задаем поверхность','В качестве независимых координат берем x и y. Высоту в каждой точке дает функция f.',
-   '\\mathbf r(x,y)=(x,y,f(x,y)),\\qquad f(x,y)='+display(surface)),
+   '\\vec{r}(x,y)=(x,y,f(x,y)),\\qquad f(x,y)='+display(surface)),
   step('Находим частные производные','При вычислении производной по x считаем y постоянной. Для производной по y фиксируем x.',
    'f_x='+display(dx)+',\\qquad f_y='+display(dy)),
   step('Строим два касательных вектора','Дифференцируем каждую координату радиус-вектора по x и по y.',
-   '\\mathbf r_x='+vec(['1','0',display(dx)])+',\\qquad\\mathbf r_y='+vec(['0','1',display(dy)])),
+   '\\vec{r}_x='+vec(['1','0',display(dx)])+',\\qquad\\vec{r}_y='+vec(['0','1',display(dy)])),
   step('Выбираем нормаль',upDefault?'Ориентация не указана. Берем нормаль вверх. Для противоположной ориентации ответ меняет знак.':
    'Нормаль направлена '+direction+'. Третья компонента векторного произведения должна быть '+(sign>0?'положительной.':'отрицательной.'),
-   '\\mathbf N='+ (sign>0?'\\mathbf r_x\\times\\mathbf r_y=(-f_x,-f_y,1)':'\\mathbf r_y\\times\\mathbf r_x=(f_x,f_y,-1)')+'='+vec(oriented.map(display))),
+   '\\vec{N}='+ (sign>0?'\\vec{r}_x\\times\\vec{r}_y=(-f_x,-f_y,1)':'\\vec{r}_y\\times\\vec{r}_x=(f_x,f_y,-1)')+'='+vec(oriented.map(display))),
   step('Переходим от поверхности к проекции','Множитель длины нормали в элементе площади сокращается с делителем в единичной нормали.',
-   '\\mathbf n\\,dS=\\frac{\\mathbf N}{\\lVert\\mathbf N\\rVert}\\,\\lVert\\mathbf N\\rVert\\,dx\\,dy=\\mathbf N\\,dx\\,dy'),
+   '\\vec{n}\\,dS=\\frac{\\vec{N}}{\\lVert\\vec{N}\\rVert}\\,\\lVert\\vec{N}\\rVert\\,dx\\,dy=\\vec{N}\\,dx\\,dy'),
   step('Подставляем высоту в поле','Подставляем z = f(x,y) во все три компоненты поля.',
-   '\\mathbf F(x,y,f(x,y))='+vec(restricted.map(display))),
+   '\\vec{F}(x,y,f(x,y))='+vec(restricted.map(display))),
   step('Находим плотность потока','Перемножаем соответствующие компоненты поля и ориентированной нормали. Складываем три произведения.',
-   'g=\\mathbf F\\cdot\\mathbf N='+(sign>0?'-Pf_x-Qf_y+R':'Pf_x+Qf_y-R')+'='+display(g))
+   'g=\\vec{F}\\cdot\\vec{N}='+(sign>0?'-Pf_x-Qf_y+R':'Pf_x+Qf_y-R')+'='+display(g))
  ];
  return {steps,g}
 }
@@ -83,7 +83,7 @@ function stripFlux(data,surface,region,sign,upDefault){
  const inner=definite(g,v,lo,hi),outer=definite(inner.result,u,left,right);
  const answer=constant(outer.result);
  steps.unshift(step('Записываем поле','Порядок компонент определяет, с какой координатой связано каждое слагаемое.',
-  '\\mathbf F=(P,Q,R)='+vec(data.fields.map(s=>display(poly(s))))));
+  '\\vec{F}=(P,Q,R)='+vec(data.fields.map(s=>display(poly(s))))));
  steps.push(step('Описываем проекцию','Фиксируем '+u+' и проводим сечение вдоль оси '+v+'. Края сечения дают пределы внутреннего интеграла.',
   'D:\\quad '+A+'\\le '+u+'\\le '+B+',\\qquad '+C+'\\le '+v+'\\le '+D));
  steps.push(step('Составляем повторный интеграл','Сначала интегрируем по '+v+', затем по '+u+'.',

@@ -91,7 +91,7 @@ const outgoing=n=>edges.filter(x=>x[0]===n);
 function memory(n,j){
  const m=recall[n+'-'+j];if(!m)return '';
  const [old,i,title]=m,s=byN(old).steps[i-1];
- return '<details class="g-memory"><summary>'+caret+title+'</summary><div><strong>'+label(old)+' · '+r(s.name)+'</strong><p>'+r(s.why)+'</p><div class="g-eq">'+math(s.eq)+'</div><p>'+r(s.meaning)+'</p>'+data('revisit',old+'-'+i,'К началу вывода','g-link')+'</div></details>';
+ return '<details class="g-memory"><summary>'+caret+r(title)+'</summary><div><strong>'+label(old)+' · '+r(s.name)+'</strong><p>'+r(s.why)+'</p><div class="g-eq">'+math(s.eq)+'</div><p>'+r(s.meaning)+'</p>'+data('revisit',old+'-'+i,'К началу вывода','g-link')+'</div></details>';
 }
 function details(n,j){
  return (extras[n+'-'+j]||[]).map(note=>{
@@ -118,7 +118,7 @@ function diagram(u){
 function update(){
  const f=+$('g-input').value;position[current]=f;
  const [art,name,value,min,max]=guideFigure(current,f/100);
- $('g-art').innerHTML=art;$('g-name').textContent=name;$('g-value').textContent=value;$('g-min').textContent=min;$('g-max').textContent=max;
+ $('g-art').innerHTML=art;$('g-name').innerHTML=r(name);$('g-value').textContent=value;$('g-min').textContent=min;$('g-max').textContent=max;
 }
 function quiz(u){
  const q=u.quiz;
@@ -186,13 +186,13 @@ function choose(j,move=false){
  if(move)target.querySelector('button').focus({preventScroll:true});
 }
 const core={
- 3:String.raw`a_x=\partial_t u+u\,\partial_x u`,5:String.raw`D_{\mathbf n}T=\nabla T\cdot\mathbf n`,
- 6:String.raw`v_x=my,\quad \omega_z=-m/2`,7:String.raw`\mathbf v_M=\mathbf v_O+\boldsymbol\Omega\times\mathbf r`,
- 8:String.raw`E=\tfrac12(L+L^{\mathsf T})`,10:String.raw`\partial_t\rho+\nabla\cdot(\rho\mathbf v)=0`,
- 12:String.raw`\mathbf j_k=-D\nabla c_k`,13:String.raw`\Gamma=\oint_C\mathbf v\cdot d\mathbf l`,
- 14:String.raw`\mathbf a_c=2\boldsymbol\Omega\times\mathbf v_r`,15:String.raw`\mathbf F_c=-m\mathbf a_c`,
- 16:String.raw`\mathbf M_O=\mathbf r\times\mathbf F`,17:String.raw`\mathbf p_n=\mathbf P\mathbf n`,
- 19:String.raw`\mathbf P=2\mu\mathbf E-p\mathbf I`,21:String.raw`\mathbf v|_{\text{стенка}}=\mathbf U`,
+ 3:String.raw`a_x=\partial_t u+u\,\partial_x u`,5:String.raw`D_{\vec{n}}T=\nabla T\cdot\vec{n}`,
+ 6:String.raw`v_x=my,\quad \omega_z=-m/2`,7:String.raw`\vec{v}_M=\vec{v}_O+\vec{\Omega}\times\vec{r}`,
+ 8:String.raw`\mathbf{E}=\tfrac12(\mathbf{L}+\mathbf{L}^{\mathsf T})`,10:String.raw`\partial_t\rho+\nabla\cdot(\rho\vec{v})=0`,
+ 12:String.raw`\vec{j}_k=-D\nabla c_k`,13:String.raw`\Gamma=\oint_C\vec{v}\cdot d\vec{l}`,
+ 14:String.raw`\vec{a}_c=2\vec{\Omega}\times\vec{v}_r`,15:String.raw`\vec{F}_c=-m\vec{a}_c`,
+ 16:String.raw`\vec{M}_O=\vec{r}\times\vec{F}`,17:String.raw`\vec{p}_n=\mathbf P\vec{n}`,
+ 19:String.raw`\mathbf P=2\mu\mathbf E-p\mathbf I`,21:String.raw`\vec{v}|_{\text{стенка}}=\vec{U}`,
  22:String.raw`\Phi=\mu(U/h)^2`,24:String.raw`dK+dU=\delta A_{\text{внеш}}+\delta Q`,
  25:String.raw`\rho C\frac{DT}{Dt}=\kappa\Delta T+\Phi`,26:String.raw`T_{\max}-T_0=\frac{\mu U^2}{8\kappa}`
 };

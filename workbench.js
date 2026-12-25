@@ -80,28 +80,36 @@ bench.ondrop=e=>{
 // A single marginal illustration for a particular idea, independent of the
 // number, position or text of the problems. Searches and mixed lists stay clear.
 const motifs={
- internal:'glints',energy:'glints',heatflux:'glints',dissipation:'glints',temperature:'glints',heatbalance:'glints',
- concentration:'ripple',diffusion:'ripple',mixture:'ripple',species:'ripple',fick:'ripple',diffusivity:'ripple',
- 'free-stress':'bubbles','free-motion':'bubbles',compressibility:'bubbles',volchange:'bubbles',pascal:'bubbles',
+ internal:'cross',energy:'glints',heatflux:'tulips',dissipation:'glints',temperature:'tulips',heatbalance:'cross',
+ concentration:'ripple',diffusion:'drift',mixture:'ripple',species:'drift',fick:'ripple',diffusivity:'drift',
+ 'free-stress':'dew','free-motion':'bubbles',compressibility:'bubbles',volchange:'bubbles',pascal:'bubbles',
  trajectory:'chain',particle:'chain',position:'chain',lagrange:'chain',
  relative:'twins',neighbours:'twins',addition:'twins',barycenter:'twins',
  translation:'row',uniform:'row',steady:'row','flow-translation':'row',
  'flow-source2d':'flare','flow-source3d':'flare',singular:'flare',power:'flare',
- eulerian:'stem',velocity:'stem',streamline:'stem',noslip:'stem'
+ eulerian:'stem',velocity:'stem',streamline:'type',noslip:'stem',
+ continuum:'digits',density:'pixels','partial-density':'pixels',scalar:'digits',
+ shear:'prism','flow-couette':'prism',strain:'prism',extension:'prism',
+ convection:'breeze',material:'breeze','mix-speed':'breeze',exchange:'breeze',
+ flux:'orchids',tube:'orchids',discharge:'orchids',massflow:'orchids',
+ symmetry:'stitch',principal:'stitch',trace:'stitch',
+ fourier:'roses',thermalbc:'dew','first-law':'roses',entropy:'roses'
 };
 function marginPrint(key){
  const slot=$('task-margin'),motif=motifs[key];
  if(!motif){slot.replaceChildren();return}
- const path='prints/'+motif+'.webp';
+ const path='prints/'+motif+(motif==='drift'?'.jpg':'.webp');
  if(slot.firstElementChild?.getAttribute('src')===path)return;
  const print=document.createElement('ink-print');
  print.setAttribute('src',path);
+ if(['cross','dew','type','pixels','orchids','roses','tulips','drift','prism','breeze','stitch'].includes(motif))print.setAttribute('positive','');
  if(motif==='chain')print.setAttribute('ascii','');
  slot.replaceChildren(print)
 }
 function list(){
- const val=$('collection').value,q=$('number').value.trim().toLowerCase().replace(/№\s*/g,'');
- const tasks=(val==='topic'?topicItems():sorted.filter(t=>val==='all'||t.source===val)).filter(t=>(Hydro.sources[t.source]+' '+Hydro.label(t)+' '+Hydro.taskTitle(t)+' '+t.question).toLowerCase().replace(/№\s*/g,'').includes(q));
+ const searchable=s=>Hydro.searchSymbols(s).toLowerCase().replace(/№\s*/g,'');
+ const val=$('collection').value,q=searchable($('number').value.trim());
+ const tasks=(val==='topic'?topicItems():sorted.filter(t=>val==='all'||t.source===val)).filter(t=>searchable(Hydro.sources[t.source]+' '+Hydro.label(t)+' '+Hydro.taskTitle(t)+' '+t.question).includes(q));
  marginPrint(val==='topic'&&tasks.length?topic:'');
  if(!tasks.includes(chosen))chosen=tasks[0];
  $('choices').innerHTML=tasks.map(t=>'<button data-task="'+t.id+'" aria-pressed="'+(t===chosen)+'"><strong>'+escape(Hydro.taskTitle(t))+'</strong></button>').join('')||'<div class="no-task">В этом источнике совпадений нет. Можно поискать по части названия.</div>';

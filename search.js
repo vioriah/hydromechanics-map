@@ -11,7 +11,7 @@ const searchKindLabels = new Map(Object.entries({
 let renderSearch;
 
 function searchText(value) {
-  return mathNotation(String(value ?? '')).normalize('NFKC').toLocaleLowerCase('ru')
+  return mathNotation(Hydro.searchSymbols(value)).normalize('NFKC').toLocaleLowerCase('ru')
     .replaceAll('\u0451','е').replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim();
 }
 

@@ -17,7 +17,7 @@ window.BoardMath=(()=>{
    }
   }
   parts.push(scalar(body.slice(start)));
-  return (name?'\\mathbf{'+name+'}=':'')+'\\left('+parts.join(',\\,')+'\\right)'
+  return (name?'\\vec{'+name+'}=':'')+'\\left('+parts.join(',\\,')+'\\right)'
  }
 
  function graphLines(source){
@@ -39,12 +39,12 @@ window.BoardMath=(()=>{
   return graphLines(text)
  }
 
- function render(el,source){
+ function render(el,source,course=true){
   const text=String(source??'').trim();
   if(!text||text.length>2000){el.textContent=text;return false}
   try{
    // Only KaTeX's untrusted-mode output is inserted as HTML.
-   el.innerHTML=lines(text).map(tex=>'<div>'+katex.renderToString('\\displaystyle '+tex,options)+'</div>').join('');
+   el.innerHTML=lines(text).map(tex=>'<div>'+katex.renderToString('\\displaystyle '+(course?Hydro.courseTeX(tex):tex),options)+'</div>').join('');
    return true
   }catch{
    el.textContent=text;
