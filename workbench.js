@@ -28,7 +28,7 @@ function switchPane(name,loadTask=false){
  window.SheetScreen?.show()
 }
 function openEditor(){
- if(body.classList.contains('studying'))window.courseSheet();
+ if(body.matches('.studying,.board-on'))window.courseSheet();
  if(bench.hidden){
   if(!topic)CourseAtlas.clear();
   bench.hidden=false;$('node-title').innerHTML='<h2>Редактор функций</h2>';
@@ -36,8 +36,9 @@ function openEditor(){
  }
  switchPane('editor')
 }
-function insert(key){
+function insert(key,point){
  let obj;try{obj=TablePlots(key);if(!obj.expressions)return}catch{return}
+ if(body.classList.contains('board-on'))return FormulaBoard.insert(obj,point);
  openEditor();GraphEditor.insert(obj)
 }
 function openProblem(id){
@@ -64,7 +65,7 @@ for(const name of ['study-mode','brand','sheet-mode'])$(name).addEventListener('
 $('close-bench').onclick=dismiss;
 $('bench-nav').onclick=e=>{if(e.target.dataset.pane)switchPane(e.target.dataset.pane,true)};
 document.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||e.defaultPrevented||e.key!=='Escape'||bench.hidden||body.classList.contains('hb-open')||!$('results').hidden||!$('extras-list').hidden)return;
+ if(document.querySelector('dialog[open]')||e.defaultPrevented||e.key!=='Escape'||bench.hidden||body.matches('.hb-open,.board-on')||!$('results').hidden||!$('extras-list').hidden)return;
  if(e.target.matches('input,textarea,select')){if(e.target.type!=='search')e.target.blur();return}
  e.preventDefault();if(document.body.scrollTop>0)window.SheetScreen.top();else dismiss()
 },true);
@@ -74,7 +75,7 @@ bench.ondragleave=e=>{if(!bench.contains(e.relatedTarget))bench.classList.remove
 bench.ondrop=e=>{
  bench.classList.remove('drop');
  const key=e.dataTransfer.getData(dropType);if(!key)return;
- e.preventDefault();if(body.classList.contains('hb-open'))document.querySelector('.hb-close').click();insert(key)
+ e.preventDefault();if(body.classList.contains('hb-open'))document.querySelector('.hb-close').click();insert(key,{x:e.clientX,y:e.clientY})
 };
 function list(){
  const val=$('collection').value,q=$('number').value.trim().toLowerCase().replace(/№\s*/g,'');

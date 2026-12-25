@@ -17,7 +17,7 @@ const caption=document.createElement('span');
 caption.textContent='К карте';back.append(caption);
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const visible=()=>!bench.hidden&&!document.body.classList.contains('studying')&&main.clientHeight>0;
+const visible=()=>!bench.hidden&&!main.matches('.studying,.board-on')&&main.clientHeight>0;
 let frame;
 function update(){
  const below=visible()&&main.scrollTop>=main.clientHeight/2;

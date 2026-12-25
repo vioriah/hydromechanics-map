@@ -200,6 +200,7 @@ function draw(scroll=true){
  fit();document.fonts.ready.then(fit)
 }
 function setMode(v){
+ window.FormulaBoard?.leave();
  document.body.classList.toggle('studying',v);$('study-mode').setAttribute('aria-pressed',v);$('sheet-mode').setAttribute('aria-pressed',!v)
 }
 const hash=id=>{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)};

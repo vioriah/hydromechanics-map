@@ -397,7 +397,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.target.matches('input,textarea'))return;
  if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.code==='KeyK')){e.preventDefault();startFind();return}
- if(e.ctrlKey||e.metaKey||e.altKey||document.body.matches('.studying,.bank-on'))return;
+ if(e.ctrlKey||e.metaKey||e.altKey||document.body.matches('.studying,.bank-on,.board-on'))return;
  if(e.key==='0')focus('all');
  if(e.key==='+'||e.key==='=')zoom(1.25);if(e.key==='-')zoom(.8);
  if(e.key.startsWith('Arrow')&&menu.hidden){

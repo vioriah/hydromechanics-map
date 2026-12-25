@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b111e">
 <script src="lily.js?v=duo1"></script>
-<script src="hierarchy.js?v=levels1" defer></script>
+<script src="hierarchy.js?v=board1" defer></script>
 <link rel="preload" as="image" href="neon-lily.webp">
 <meta name="description" content="Гидромеханика. Интерактивные модели течений, карта понятий, контрольные работы и билеты коллоквиума.">
 <title>Нейрокарта гидромеханики</title>
@@ -20,14 +20,14 @@
 <script src="content.js?v=topics1" defer></script>
 <script src="problems.js?v=topics1" defer></script>
 <script src="diagrams.js?v=lily1" defer></script>
-<script src="atlas.js?v=topics1" defer></script>
+<script src="atlas.js?v=board1" defer></script>
 <script src="katex/katex.min.js" defer></script>
 <script src="tables.js?v=lily1" defer></script>
 <script src="imports.js?v=lily1" defer></script>
 <script src="handbook.js?v=lily1" defer></script>
 <script src="concepts.js?v=topics1" defer></script>
 <script src="lessons.js?v=topics1" defer></script>
-<script src="course.js?v=lily1" defer></script>
+<script src="course.js?v=board1" defer></script>
 <script src="figures.js?v=lily1" defer></script>
 <script src="guide.js?v=levels1" defer></script>
 <link rel="stylesheet" href="workbench.css?v=topics1">
@@ -41,12 +41,12 @@
 <script src="companion.js?v=lily1" defer></script>
 <script src="slice-plane-view.js?v=lily1" defer></script>
 <script src="slice3d.js?v=lily1" defer></script>
-<script src="graph-input.js?v=topics1" defer></script>
+<script src="graph-input.js?v=board1" defer></script>
 <script src="sections.js?v=topics1" defer></script>
-<script src="workbench.js?v=topics1" defer></script>
+<script src="workbench.js?v=board1" defer></script>
 <link rel="stylesheet" href="screen.css?v=lily1">
 <link rel="stylesheet" href="bank.css?v=topics1">
-<script src="screen.js?v=lily1" defer></script>
+<script src="screen.js?v=board1" defer></script>
 <script src="bank-drawing.js?v=lily1" defer></script>
 <script src="bank-library.js?v=topics1" defer></script>
 <script src="photo-ocr.js?v=lily1" defer></script>
@@ -62,10 +62,26 @@
 <link rel="stylesheet" href="series.css?v=levels1">
 <link rel="stylesheet" href="series-lab.css?v=levels1">
 <link rel="stylesheet" href="series-atlas.css?v=levels1">
+<link rel="stylesheet" href="formula-board.css?v=board1">
+<script src="board-math.js?v=board1" defer></script>
+<script src="formula-board.js?v=board1" defer></script>
 </head>
 <body class="atlas studying">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
+<symbol id="icon-fb-desk" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><path d="M3 17h8M3 21h6"/></symbol>
+<symbol id="icon-fb-grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.3"/></symbol>
+<symbol id="icon-fb-drawer" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/></symbol>
+<symbol id="icon-fb-cube" viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5M12 12v10"/></symbol>
+<symbol id="icon-fb-pointer" viewBox="0 0 24 24"><path d="m4 3 16 10-7 1-4 6Z"/></symbol>
+<symbol id="icon-fb-hand" viewBox="0 0 24 24"><path d="M8 12V5a1.5 1.5 0 0 1 3 0V3.5a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v7a7.5 7.5 0 0 1-13.8 4L3 12a1.7 1.7 0 0 1 2.7-1.8L8 13m3-8v5m3-5v5m3-3v4"/></symbol>
+<symbol id="icon-fb-undo" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h12a5 5 0 0 1 0 10h-4"/></symbol>
+<symbol id="icon-fb-redo" viewBox="0 0 24 24"><path d="m16 5 5 5-5 5m5-5H9a5 5 0 0 0 0 10h4"/></symbol>
+<symbol id="icon-fb-fit" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/><rect x="8" y="9" width="8" height="6" rx="1"/></symbol>
+<symbol id="icon-fb-pencil" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
+<symbol id="icon-fb-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="icon-fb-function" viewBox="0 0 24 24"><path d="M3 20q4 1 5-5l2-8q1-5 5-4M5 10h8m1 3 6 7m0-7-6 7"/></symbol>
+
 <g id="kitten">
  <path fill="#9b668e" d="M2 1h4v1h2v1h1v1h6V3h1V2h2V1h4v8h1v6h-1v1h-1v1h-2v1h-3v1H8v-1H5v-1H3v-1H2v-1H1V9h1Z"/>
  <path fill="#e5a7d6" d="M3 2h3v1h2v1h1v1h6V4h1V3h2V2h3v7h1v6h-2v1h-2v1h-3v1H9v-1H6v-1H4v-1H2V9h1Z"/>
@@ -108,6 +124,7 @@
  <button id="sheet-mode" aria-pressed="false"><svg class="ico"><use href="#map"/></svg>Карта А0</button>
  <button id="lab-mode" aria-label="Редактор 3D" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5m-10 5v10"/></svg><span>Редактор</span> 3D</button>
  <button id="bank-mode" aria-pressed="false" aria-label="Банк задач"><svg class="ico"><use href="#stack"/></svg><span>Банк<span> задач</span></span></button>
+ <button id="board-mode" aria-pressed="false" aria-controls="formula-board"><svg class="ico" aria-hidden="true"><use href="#icon-fb-desk"/></svg>Доска</button>
 </nav>
 <div id="finder">
  <div class="query"><svg class="ico"><use href="#magnify"/></svg>
@@ -245,6 +262,7 @@
   <nav id="bench-nav" aria-label="Материалы понятия">
    <button data-pane="tasks">Задания</button><button data-pane="pictures">Рисунки</button><button data-pane="editor">Редактор 3D</button>
   </nav>
+  <button type="button" id="fb-from-graph" aria-label="Открыть доску с формулами" title="Открыть доску с формулами"><svg class="ico" aria-hidden="true"><use href="#icon-fb-desk"/></svg><span>Доска</span></button>
   <button id="bench-scan" class="square" aria-label="Задача по фото" title="Задача по фото"><svg class="ico"><use href="#camera"/></svg></button>
   <button id="maximize" class="square" aria-label="Развернуть панель"><svg class="ico"><use href="#full"/></svg></button>
   <button id="close-bench" class="square" aria-label="Закрыть панель" title="Закрыть панель"><svg class="ico"><use href="#close"/></svg></button>
@@ -261,6 +279,8 @@
  </div>
  <div id="editor" hidden>
   <div id="tools">
+   <div class="fb-sidebar-head"><h2>Формулы</h2><button type="button" id="fb-fold" aria-label="Скрыть формулы" title="Скрыть формулы"><svg class="ico" aria-hidden="true"><use href="#icon-fb-drawer"/></svg></button></div>
+   <div class="fb-tip">Перетащите формулу за <svg class="ico" aria-hidden="true"><use href="#icon-fb-grip"/></svg> на доску</div>
    <div class="tool-line"><button id="add-row">＋ Формула</button><button id="from-book">Таблицы</button><button id="undo">Отмена</button><button id="erase">Очистить</button></div>
    <div class="choose-example"><select id="example-list" aria-label="Выбрать пример области или тела"></select><button id="view-switch" aria-pressed="true">Сечения</button></div>
    <div id="scene-label" role="status"></div>
@@ -294,6 +314,30 @@
     <label>Непрозрачность<input id="opacity" type="range" min=".1" max="1" step=".05"></label>
    </details>
   </div>
+  <section id="formula-board" aria-label="Доска с формулами" hidden>
+   <div id="fb-viewport" tabindex="0" aria-label="Полотно. Перетаскивайте карточки или свободное место. Масштаб меняется колёсиком.">
+    <div id="fb-world"></div>
+    <div id="fb-empty" hidden>Перетащите сюда формулу из панели<br>или дважды нажмите на полотно</div>
+   </div>
+   <div class="fb-bar fb-left" role="group" aria-label="Инструменты доски">
+    <button type="button" id="fb-expand" aria-label="Показать формулы" title="Показать формулы"><svg class="ico" aria-hidden="true"><use href="#icon-fb-drawer"/></svg></button>
+    <button type="button" id="fb-select" aria-label="Перемещать формулы" title="Перемещать формулы"><svg class="ico" aria-hidden="true"><use href="#icon-fb-pointer"/></svg></button>
+    <button type="button" id="fb-pan" aria-label="Двигать доску" title="Двигать доску"><svg class="ico" aria-hidden="true"><use href="#icon-fb-hand"/></svg></button>
+    <button type="button" id="fb-add" aria-label="Добавить формулу на доску" title="Добавить формулу на доску"><svg class="ico" aria-hidden="true"><use href="#icon-fb-function"/></svg></button>
+    <i></i>
+    <button type="button" id="fb-undo" aria-label="Отменить действие на доске" title="Отменить действие на доске"><svg class="ico" aria-hidden="true"><use href="#icon-fb-undo"/></svg></button>
+    <button type="button" id="fb-redo" aria-label="Повторить действие на доске" title="Повторить действие на доске"><svg class="ico" aria-hidden="true"><use href="#icon-fb-redo"/></svg></button>
+   </div>
+   <button id="fb-plot" title="Построить формулы из панели в редакторе 3D"><svg class="ico" aria-hidden="true"><use href="#icon-fb-cube"/></svg><span>Редактор </span>3D</button>
+   <div class="fb-bar fb-zoom" role="group" aria-label="Масштаб доски">
+    <button type="button" id="fb-minus" aria-label="Уменьшить доску" title="Уменьшить доску"><svg class="ico" aria-hidden="true"><use href="#minus"/></svg></button>
+    <button id="fb-percent" title="Вернуть масштаб 100%" aria-label="Вернуть масштаб 100%">100%</button>
+    <button type="button" id="fb-plus" aria-label="Увеличить доску" title="Увеличить доску"><svg class="ico" aria-hidden="true"><use href="#plus"/></svg></button>
+    <i></i>
+    <button type="button" id="fb-fit" aria-label="Показать все формулы" title="Показать все формулы"><svg class="ico" aria-hidden="true"><use href="#icon-fb-fit"/></svg></button>
+   </div>
+   <div id="fb-status" role="status"></div>
+  </section>
   <div id="stage">
 <div id="sweep" hidden>
  <div class="controls-head">
@@ -330,6 +374,14 @@
  </div>
 </section>
 </main>
+<dialog id="fb-dialog" aria-labelledby="fb-title">
+ <form id="fb-edit">
+  <header><h2 id="fb-title">Новая формула</h2><button type="button" id="fb-close" aria-label="Закрыть" title="Закрыть"><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button></header>
+  <textarea id="fb-input" rows="2" maxlength="2000" placeholder="y = sin(x)" aria-label="Формула на доске" spellcheck="false" required></textarea>
+  <div id="fb-sample"></div>
+  <footer><span>Формула или LaTeX</span><button id="fb-save" type="submit">Добавить</button></footer>
+ </form>
+</dialog>
 <dialog id="compare-methods" aria-labelledby="compare-title">
  <div class="dialog-head"><h2 id="compare-title">Сравнение способов</h2><button class="square" aria-label="Закрыть сравнение" id="compare-close"><svg class="ico"><use href="#close"/></svg></button></div>
  <div class="dialog-body"></div>

@@ -2,7 +2,7 @@
    not RGB values, so paper and accent switches always work without a repaint. */
 (() => {
   'use strict';
-  const main = [1,2,3,4,5,6,7,8,9,10];
+  const main = [1,2,3,4,8,6,7,5,9,10];
   const views = [5,6,7,2,8,4,10,3,1,9];
   const sections = [3,4,6,2,5,8,1,9,10,7];
   const lectures = [2,5,4,6,1,7,3,8,9,10];
@@ -99,7 +99,9 @@
     row('#prompt','details',task,3);
     groups('#prompt .math-lines','code',task,2);
     groups('#prompt > details:last-of-type','p:not(:last-of-type)',task,4);
-    const lab = one('#lab-mode[aria-pressed=true]') ? parent : pane;
+    const lab = one('#lab-mode[aria-pressed=true],#board-mode[aria-pressed=true]') ? parent : pane;
+    row('.fb-left','button',lab,1);
+    row('.fb-zoom','button',lab,4);
     const integral = row('#integrals','button',lab,4);
     for (const [i,links] of all('#workbench .topic-links').entries()) {
       row(links,'button',owner(links,links.closest('#prompt') ? task : lab),i);
@@ -218,7 +220,7 @@
     const hasItems = [...change.addedNodes,...change.removedNodes].some(
       n => n.nodeType === 1 && !(n instanceof SVGElement)
     );
-    return hasItems && !target.closest('svg,.katex,#g-art,#drawing,.bk-figure,.lily-art,#readout,#now-band');
+    return hasItems && !target.closest('svg,.katex,#fb-world,#fb-dialog,#g-art,#drawing,.bk-figure,.lily-art,#readout,#now-band');
   }
   function start() {
     update();

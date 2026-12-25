@@ -9,7 +9,8 @@ const presets=[
  ['Параметрическая','(cos(u)*sin(v),sin(u)*sin(v),cos(v))'],['Поле','F=(-y,x,0)'],['Точка','(1,1,1)']
 ];
 const ranges=['extent','t0','t1','v0','v1','opacity'];
-const mkrow=(value,index=0)=>({value,color:palette[index%palette.length],visible:true});
+const rowId=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const mkrow=(value,index=0)=>({id:rowId(),value,color:palette[index%palette.length],visible:true});
 const make=(expressions,extent=3.2,label='')=>({...camera,extent,dim:2,axes:true,grid:true,mesh:true,opacity:.9,params:{...LabMath.parameters},rows:expressions.map(mkrow),label,t0:0,t1:2*Math.PI,v0:0,v1:Math.PI,drawings:[]});
 const get3d=s=>s.rows.some(row=>{try{return row.visible&&LabMath.compile(row.value).usesZ}catch{return false}});
 const key='hydromechanics.editor.v1',history=[];
@@ -20,6 +21,7 @@ try{
  const saved=JSON.parse(localStorage.getItem(key));
  if(saved&&Array.isArray(saved.rows)&&saved.rows.every(r=>typeof r.value==='string'&&/^#[0-9a-f]{6}$/i.test(r.color))&&saved.extent>=.1&&saved.extent<=1000&&saved.zoom>0&&saved.params){
   current={...current,...saved,drawings:[]};
+  for(const row of current.rows)if(!row.id)row.id=rowId();
   // Restore a saved diagram without the old printed exercise prefix.
   current.label=String(current.label||'').replace(/^(?:Билет|Коллоквиум|КР [12]|Практика|Термодинамика) № [\d.]+ · /,'');
   initial=false
@@ -64,13 +66,14 @@ function build(auto=false,light=false){
   if(!row.visible){msg.textContent+=' · скрыто';continue}
   try{
    const geo=LabMath.geometry(obj,{...s,resolution:light?25:42});
-   if(geo.count)s.drawings.push({color:row.color,customColor:row.customColor,geo});
+   if(geo.count)s.drawings.push({rowId:row.id,color:row.color,customColor:row.customColor,geo});
    else{msg.className='bad';msg.textContent='Нет точек в окне. Проверьте пределы и параметры.'}
   }catch{msg.className='bad';msg.textContent='Проверьте формулу и границы.'}
  }
  if(s.density)try{for(const k of LabMath.compile('('+s.density+')=0').keys)keys.add(k)}catch{}
  parameters([...keys]);sync();view.draw();if(!light)save();
- window.Sections?.sync(s,items,light)
+ window.Sections?.sync(s,items,light);
+ if(!light)window.FormulaBoard?.sync()
 }
 function parameters(keys){
  const root=$('sliders'),joined=keys.join(' ');
@@ -102,6 +105,7 @@ function render(auto=false,focus=-1){
   const line=document.createElement('div');line.className='expr';
   line.innerHTML='<input type="color" title="Цвет графика" aria-label="Цвет графика '+(i+1)+'"><textarea rows="1" spellcheck="false" maxlength="300" autocorrect="off" autocapitalize="off" placeholder="y = sin(x)" aria-label="Формула '+(i+1)+'"></textarea><button class="vis" aria-label="Видимость графика '+(i+1)+'" title="Показать или скрыть"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="del" aria-label="Удалить график '+(i+1)+'"><svg class="ico"><use href="#close"/></svg></button><small></small>';
   const [color,input,vis,del]=line.children;
+  line.dataset.rowId=row.id;
   input.value=row.value;color.value=window.LilyPlots.series(row.color,row.customColor);
   color.onchange=()=>{record();row.color=color.value;row.customColor=true;build()};
   const size=()=>{input.style.height='auto';input.style.height=Math.max(34,input.scrollHeight+2)+'px'};
