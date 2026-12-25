@@ -61,10 +61,6 @@
 }
 :root[data-lily=light] { --coral:#a63931 }
 :root[data-accent=lagoon] { --cycle-2:var(--pink) }
-:root[data-accent=iris] { --cycle-3:var(--pink) }
-:root[data-accent=saffron] { --cycle-4:var(--pink) }
-:root[data-accent=sage] { --cycle-5:var(--pink) }
-:root[data-accent=coral] { --cycle-6:var(--pink) }
 @media screen {
   #g-steps:has(> :nth-child(3)) {
     --index-size:29px;

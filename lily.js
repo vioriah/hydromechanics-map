@@ -8,11 +8,7 @@ const flower=['#2B0000','#4C3069','#DF3877','#FC7AA1','#F0E6DE','#62CFDC'];
 // the interface variants are adjusted for legibility against the two papers.
 const options=[
  ['petal','Лепесток','Неоновая лилия','#FC7AA1','#FC7AA1','#AC1854'],
- ['lagoon','Бирюза','Неоновая лилия','#62CFDC','#62CFDC','#006A78'],
- ['iris','Аметист','Кувшинки в сумерках','#8065A9','#C9A9FF','#704092'],
- ['saffron','Шафран','Пион и шафран','#F6A31D','#FFBF57','#924B00'],
- ['sage','Шалфей','Блики на воде','#76907A','#9ED4B0','#356947'],
- ['coral','Коралл','Вечер в окне','#EA8A88','#FF9683','#A63931']
+ ['lagoon','Бирюза','Неоновая лилия','#62CFDC','#62CFDC','#006A78']
 ];
 const params=new URL(location.href).searchParams, modeOk=m=>m==='dark'||m==='light';
 const pick=c=>options.find(o=>o[0]===c);

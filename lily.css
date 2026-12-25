@@ -31,7 +31,7 @@
  --tint-hover:color-mix(in srgb,var(--accent) 16%,var(--surface));
  --pic-border:#43153419;--pic-shade:#fffaf7
 }
-:root[data-accent="lagoon"],:root[data-accent="sage"]{--marker-point:var(--pink)}
+:root[data-accent="lagoon"]{--marker-point:var(--pink)}
 :root[data-lily] ::selection{color:var(--on-accent);background:var(--accent)}
 html[data-lily],html[data-lily] body{background-color:var(--bg);color:var(--ink);scrollbar-color:var(--divider) var(--bg)}
 html[data-lily] input::placeholder,html[data-lily] textarea::placeholder{color:var(--muted);opacity:.89}
