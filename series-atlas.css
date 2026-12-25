@@ -44,7 +44,7 @@
     color:var(--ink);
   }
 
-  #lecture-pick > summary { --seq:var(--cycle-8); color:var(--entry-tone) }
+  #lecture-pick > summary { color:var(--entry-tone) }
   #extras-list > a { color:var(--entry-ink) }
   #extras-list > a :is(svg,small),
   #lecture-menu > div :is(b,button) { color:var(--entry-tone) }

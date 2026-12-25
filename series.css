@@ -1,5 +1,4 @@
-/* Keep repeated labels recognisable in both papers. --seq is assigned to the
-   individual items in sequence.css (also for groups created after page load). */
+/* Each --seq follows the logical parent group in hierarchy.js. */
 @media screen {
   /* Differentiate the main destinations without changing their hit areas. */
   html[data-lily] .bar .modes button, #course-views nav button {
@@ -15,6 +14,16 @@
   #course-views nav button:is([aria-pressed=true],:hover,:focus-visible) {color:var(--seq)}
   #course-views nav button[aria-pressed=true]:after {background:var(--seq)}
 
+  /* Set the three static tabs before the deferred scripts arrive. */
+  #course-views [data-view=read] {--seq:var(--cycle-5)}
+  #course-views [data-view=links] {--seq:var(--cycle-6)}
+  #course-views [data-view=lab] {--seq:var(--cycle-7)}
+  #course-views #syllabus-toggle svg, #course-views #capstone {color:var(--seq,var(--accent))}
+  #course-views #syllabus-toggle:is(:hover,:focus-visible) {
+    border-color:var(--seq);background:color-mix(in srgb,var(--seq) 10%,var(--surface))
+  }
+  #lesson .g-meta > span:not(.g-lecture), #lesson .g-topics summary {color:var(--seq,var(--accent))}
+  html[data-lily] optgroup, #lesson #g-select option {color:var(--seq,var(--ink))}
   /* Topic groups and the links to earlier steps */
   #lesson .g-topics > div, #lesson .g-deps {
     display:flex;flex-wrap:wrap;gap:6px;
@@ -29,8 +38,7 @@
     background:color-mix(in srgb,var(--seq,var(--accent)) 16%,var(--surface));text-decoration:none;
   }
   #lesson .g-actions:has(> :nth-child(3)) {
-    & > .g-source:first-child svg {color:var(--cycle-1)}
-    & > .g-source:nth-child(2) svg {color:var(--cycle-2)}
+    & > .g-source, & > .g-source svg {color:var(--seq)}
   }
   #lesson .g-deps > button b {color:inherit}
   #lesson .g-choices button:not(.right,.wrong) {

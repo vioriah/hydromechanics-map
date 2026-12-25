@@ -1,5 +1,5 @@
 /* Topic links, editor and integration lab. Keep equations and curve colours
-   independent of the controls. All controls get their index from sequence.css. */
+   independent of the controls. All controls follow hierarchy.js. */
 @media screen {
   #workbench :is(.topic-links,#presets,#methods-action,.tool-line):has(> button:nth-of-type(3)) > button:enabled,
   #workbench #guide:has(> button:nth-of-type(3)) > .jump-to-cut,
@@ -60,19 +60,12 @@
     &::marker {color:var(--seq)}
   }
   #companion > details:has(> :nth-child(3 of .rule-name)) > .rule-name {
-    &:nth-child(6n+1 of .rule-name) {color:var(--cycle-1)}
-    &:nth-child(6n+2 of .rule-name) {color:var(--cycle-2)}
-    &:nth-child(6n+3 of .rule-name) {color:var(--cycle-3)}
-    &:nth-child(6n+4 of .rule-name) {color:var(--cycle-4)}
-    &:nth-child(6n+5 of .rule-name) {color:var(--cycle-5)}
-    &:nth-child(6n of .rule-name)   {color:var(--cycle-6)}
+    color:var(--seq,var(--ink))
   }
   #workbench #tools:has(> :is(#limits-box,#companion):not([hidden])) {
-    & #origin-bounds > summary::marker {color:var(--cycle-1)}
-    & #practice-limits > summary::marker {color:var(--cycle-2)}
-    & #companion > details > summary::marker {color:var(--seq,var(--cycle-3))}
-    & #examples > summary::marker {color:var(--cycle-4)}
-    & #ranges > summary::marker {color:var(--cycle-5)}
+    & :is(#origin-bounds,#practice-limits,#companion > details,#examples,#ranges) > summary::marker {
+      color:var(--seq,var(--accent))
+    }
   }
 
   #workbench #integrals:has(> button:nth-of-type(3)) > .int-line {

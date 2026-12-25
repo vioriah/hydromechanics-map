@@ -1,5 +1,5 @@
-/* Only mark actual content groups of three or more. Count steps separately
-   from the statement, answer and any adjacent navigation. */
+/* CSS fallback while the page loads. hierarchy.js resolves the logical
+   parent, including active filters and groups rendered in separate panels. */
 @media screen {
   :where(
     /* Navigation, course, handbook and problem bank */
@@ -30,13 +30,13 @@
     :is(.test-questions,.method-sections,.collection-list,#library-items,.source-entry>.author-actions):has(>:nth-child(3)) > *,
     .method-examples:has(>article:nth-of-type(3)) > article,
     :is(#guide,#study-results):has(>p:nth-of-type(3)) > p,
-    #practice-list:has(>h3:nth-of-type(3)) > h3,
+    #practice-list > section,
     .calculus:has(> .row:nth-last-of-type(3)) > .row,
     #bk-steps:has(> .bk-step:nth-of-type(3)) > .bk-step,
     :is(#bk-list,#bk-steps,#bk-similar):has(> :nth-child(3 of .bk-entry)) > .bk-entry,
     #prompt > details:last-of-type:has(> p:nth-of-type(4)) > p:not(:last-of-type),
     .hb-section tbody:has(> tr:nth-child(3)) > tr,
-    .control-form:has(> .control-card:nth-child(3)) > .control-card,
+    .control-form > .control-card,
     .numbered-task-list:has(> .practice-option:nth-child(3)) > .practice-option,
     .practice-catalog-items:has(> li:nth-child(3)) > li,
     :is(.method-block,.material-group) :is(ol,ul):has(> li:nth-child(3)) > li
@@ -75,8 +75,7 @@
   }
 }
 
-/* The chosen accent starts each series. Move the petal into its old slot
-   so that selecting another accent never produces duplicate numbers. */
+/* The chosen accent starts the top level. Each branch reorders the same slots. */
 :root[data-lily] {
   --coral:#ff9683;
   --cycle-1:var(--accent); --cycle-2:var(--cyan); --cycle-3:var(--lilac);

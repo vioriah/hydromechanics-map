@@ -6,7 +6,7 @@ const group={3:'Кинематика',10:'Масса и вихри',14:'Силы
 const label=n=>byN(n)?.short||Hydro.lectureName(lecture(n));
 const nextProblem='Течение Куэтта у теплоизолированной стенки';
 // The same lecture keeps its colour in all navigation lists, including filtered prerequisites.
-const unitTone=n=>' style="--seq:var(--cycle-'+(1+units.findIndex(u=>u.n===n)%10)+')"';
+const unitTone=n=>' style="--seq:var(--cycle-'+window.HydroTones.lecture(units.findIndex(u=>u.n===n))+')"';
 const math=s=>katex.renderToString(s,{displayMode:true,strict:'ignore',throwOnError:true});
 const r=Hydro.rich, icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const caret='<svg class="g-chevron" viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';

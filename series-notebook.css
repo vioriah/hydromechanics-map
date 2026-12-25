@@ -58,16 +58,20 @@
   }
   #search-results:has(>:nth-child(3 of .practice-option)) .search-option mark { background:var(--seq,var(--accent)); color:var(--on-accent) }
   #library-items:has(>.library-row:nth-child(3)) > .library-row > .secondary,
-  #practice-list:has(>h3:nth-of-type(3)) > h3,
-  .control-form:has(>.control-card:nth-child(3)) > .control-card > h3,
+  #practice-list > section > h3,
+  .control-form > .control-card > h3,
   :is(.control-docs,.source-actions):has(>a:nth-of-type(3)) > a,
   :is(.course-toc,.lesson-note):has(>button:nth-of-type(3)) > button.quiet,
   .source-entry > .author-actions:has(>:nth-child(3)) > :is(a,button),
   :is(.practice-work,#author-inputs,#material-groups,#course-list):has(>details:nth-of-type(3)) > details > summary {
     color:var(--seq,var(--accent));
   }
-  /* The source link precedes two buttons, each type starts its own count. */
-  .source-entry > .author-actions:has(>:nth-child(3)) > a:first-child { --seq:var(--cycle-3) }
+  #control-heading, .source-entry > .lesson-note > summary {color:var(--seq,var(--ink))}
+  .study-graph-modes > button.secondary {
+    color:var(--seq,var(--ink));
+    border-color:color-mix(in srgb,var(--seq) 35%,var(--line));
+    &[aria-pressed=true] {background:var(--seq);color:var(--on-accent)}
+  }
   :is(.course-toc,.lesson-note):has(>button:nth-of-type(3)) > button.quiet:hover {
     background:color-mix(in srgb,var(--seq,var(--accent)) 10%,var(--surface));
   }
