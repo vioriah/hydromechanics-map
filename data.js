@@ -58,6 +58,33 @@ function validatePaper(raw) {
   for(const row of [...model.sources,...model.methods,...model.tests]) check(!row.to||topics.has(row.to));
   return model;
 }
+// Update only stock cross-references in previously saved course copies.
+// A wording change is safe only when it reproduces the current seed verbatim.
+function refreshCourseReferences(model){
+  const seed=window.seedHydro();
+  const refresh=(item,source,field)=>{
+    const value=item[field];
+    if(!value||value===source[field])return;
+    const modern=value.replace('лекциях 17–18','теме «Напряжения»')
+      .replace('слайде лекции 25','слайде по теме «Теплообмен и газ»')
+      .replace('В задаче 1 из лекции при','При')
+      .replace('По мотивам задачи 9.10. ','')
+      .replace('задачи 14.22','задачи «Вязкий нагрев в течении Куэтта»');
+    if(modern===source[field])item[field]=modern;
+  };
+  for(const [kind,keys] of Object.entries({topics:['description','basis','example'],links:['explanation'],tasks:['prompt','explanation','check'],sources:['body'],tests:[]})){
+    const stock=new Map(seed[kind].map(record=>[record.id,record]));
+    for(const item of model[kind]){
+      const source=stock.get(item.id);
+      if(!source)continue;
+      for(const key of keys)refresh(item,source,key);
+      if(kind==='tests')for(const q of item.questions){
+        const original=source.questions.find(row=>row.prompt===q.prompt);
+        if(original)refresh(q,original,'criteria');
+      }
+    }
+  }
+}
 let paper, loadProblem=false;
 try {
   const saved=localStorage.getItem(paperKeys.map);
@@ -80,6 +107,7 @@ try {
     append('tasks',full.tasks.filter(t=>extra.has(t.to)));
     append('sources',full.sources.filter(t=>extra.has(t.to)));
   }
+  if(saved && paper.topics.some(t=>t.id==='topic-continuum'))refreshCourseReferences(paper);
 } catch {paper=blankPaper();loadProblem=true;}
 function savePaper(next){
   try {
@@ -149,11 +177,46 @@ function studiedRelationNotes(id){
   const proof=cleanLines(edge.proof||edge.mathBasis);
   return {reading:[edge.conditions||'',edge.explanation,...proof]};
 }
+// Old private copies may still contain the original numbered course titles.
+// Keep the stored records, identifiers, drafts and authored titles unchanged.
+const materialTests=new Map(Hydro.tests.map(test=>[test.id,test]));
+const materialTasks=new Map(Problems.map(item=>['task-'+item.id.replaceAll('.','-').toLowerCase(),item]));
+function materialTestTitle(test){
+  const original=materialTests.get(test.id);
+  if(!original)return test.title;
+  const number=test.id.match(/^test-(?:b|kr)(\d+)$/)?.[1];
+  if(!number)return test.title;
+  const oldTitle=original.mode==='tickets'
+    ? 'Билет № '+number+' · '+original.questions[1].title
+    : 'Контрольная работа № '+number;
+  return test.title===oldTitle ? original.title : test.title;
+}
+function materialQuestionTitle(test,question){
+  return materialTests.get(test?.id)?.questions.find(q=>q.prompt===question.prompt)?.title||'';
+}
+function materialTestLookup(test){
+  if(!materialTests.has(test.id))return '';
+  const ticket=/^test-b(\d+)$/.exec(test.id);
+  if(ticket)return 'Билет № '+ticket[1];
+  const control=/^test-kr(\d+)$/.exec(test.id);
+  return control ? 'Контрольная работа № '+control[1]+' КР '+control[1] : '';
+}
 const taskSources={}, tasks=paper.tasks.map(task=>{
-  const name=task.sourceName||'Мои задачи';
+  const original=materialTasks.get(task.id);
+  const alias=original?.source==='K'?'КР 1':original?.source==='L'?'КР 2':'';
+  const sourceName=alias&&task.sourceName===alias ? Hydro.sources[original.source] : task.sourceName;
+  const name=sourceName||'Мои задачи';
   const source='book-'+encodeURIComponent(name);
   taskSources[source]=name;
-  return {...task,source,notes:task.url,related:[],relations:[],weight:1};
+  let {title,prompt}=task;
+  if(original?.source==='B'){
+    const [flow,theory]=original.tags.map(id=>Hydro.topics[id].title);
+    if(title===theory+' · '+flow)title=original.title;
+    const oldPrompt=original.question.split('\n\n').map((part,i)=>(i+1)+'. '+part).join('\n\n');
+    if(prompt===oldPrompt)prompt=original.question;
+  }
+  if(original?.id==='Q22'&&title==='Теорема Стокса')title=original.title;
+  return {...task,title,prompt,sourceName,source,alias,notes:task.url,related:[],relations:[],weight:1};
 });
 const numberedExercises=tasks.filter(t=>t.number);
 function buildMethods(){

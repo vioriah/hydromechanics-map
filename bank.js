@@ -49,7 +49,7 @@ function sources(){
 function row(t){
  const custom=t.text!=null,ref=t.ref;
  const kind=custom?(t.solved?'С разбором':'Уточнить'):ref?'Сборник':'С разбором';
- const sub=custom?new Date(t.date).toLocaleDateString('ru-RU'):t.first?I.names[t.source]+' № '+t.first+(t.last!==t.first?'–'+t.last:''):I.label(t);
+ const sub=custom?new Date(t.date).toLocaleDateString('ru-RU'):I.names[t.source];
  const txt=custom?t.text:t.title;
  const query=ref&&t.first?'data-group="'+t.id+'"':'data-item="'+esc(t.id)+'"';
  return '<div class="bk-entry">'+btn(query,'<span class="bk-meta">'+esc(sub)+'</span><strong>'+esc(txt)+'</strong><span class="bk-kind'+(kind==='С разбором'?' solved':'')+'">'+kind+'</span>','bk-row-link')+(custom?btn('data-delete="'+esc(t.id)+'" aria-label="Удалить из банка"',icon('close'),'small'):'')+'</div>'
@@ -62,21 +62,22 @@ function catalog(filter=source,term='',scope=null){
 }
 function renderList(){
  const q=I.norm($('bk-find').value),mine=source==='mine';
- const rows=(mine?loaded:Problems).filter(t=>mine||source==='ready'||t.source===source).filter(t=>q.split(' ').every(w=>I.norm(t.text||I.label(t)+' '+t.title+' '+t.question).includes(w)));
+ const rows=(mine?loaded:Problems).filter(t=>mine||source==='ready'||t.source===source).filter(t=>q.split(' ').every(w=>I.norm(t.text||I.names[t.source]+' '+I.label(t)+' '+t.title+' '+t.question).includes(w)));
  let sub=mine?'Личный банк в этом браузере. Сохраняются условия и параметры, без фотографий.':'Задачи с решениями и интерактивными чертежами';
  if(I.books[source])sub=I.names[source]+' · <a href="'+bookURL(source)+'" target="_blank" rel="noopener">Материалы PDF</a>';
  $('bk-files').hidden=source!=='mine';$('bk-summary').innerHTML=sub;
- $('bk-list').innerHTML=rows.length?rows.slice(0,limit).map(row).join('')+(rows.length>limit?btn('data-next','Ещё задачи','bk-secondary'):''):'<div class="bk-empty">'+(source==='mine'&&!q?'Здесь появятся ваши разборы новых задач.':'Ничего не найдено. Попробуйте другой номер или тему.')+btn('data-new','Ввести условие','bk-secondary')+'</div>';
+ $('bk-list').classList.toggle('by-source',!!I.books[source]);
+ $('bk-list').innerHTML=rows.length?rows.slice(0,limit).map(row).join('')+(rows.length>limit?btn('data-next','Ещё задачи','bk-secondary'):''):'<div class="bk-empty">'+(source==='mine'&&!q?'Здесь появятся ваши разборы новых задач.':'Ничего не найдено. Попробуйте другое название или часть условия.')+btn('data-new','Ввести условие','bk-secondary')+'</div>';
 }
 function suggestions(input,matches){
  const q=input.trim(),list=matches.slice(),extra=[];
  if(q){
   for(const t of I.search(q)){
    if(list.some(r=>r[0]==='task:'+t.id))continue;
-   extra.push(['bank:'+(t.first?'group:':'')+t.id,(t.first?I.names[t.source]+' № '+t.first+'–'+t.last:I.label(t))+' · '+t.title,'#007b6c',q])
+   extra.push(['bank:'+(t.first?'group:':'')+t.id,I.names[t.source]+' · '+t.title,'#007b6c',q])
   }
   for(const t of loaded.filter(t=>I.norm(t.text).includes(I.norm(q))).slice(0,4))extra.push(['bank:'+t.id,'Мои задачи · '+t.text.slice(0,84),'#8a55a2',q]);
-  if(!/^\d+$/.test(q))extra.push(['bank:new','Разобрать задачу · '+q.slice(0,70),'#206e9a',q])
+  if(!/^\d+$/.test(q))extra.push(['bank:new','Разобрать задачу'+(/№|\d$/.test(q)&&I.refs(q).length?'':' · '+q.slice(0,70)),'#206e9a',q])
  }
  const mathFirst=!matches.length&&/[=≠≤≥<>∫∬∭^²³]|решить|найти|вычисл/i.test(q);
  if(mathFirst&&extra.at(-1)?.[0]==='bank:new')list.unshift(extra.pop());
@@ -98,13 +99,12 @@ const examples=[
  ['Ротор','rot F=(2*y,0,0)'],
  ['Поток','Поток F=(x,y,z) через сферу x^2+y^2+z^2=4'],
  ['Циркуляция','Циркуляция F=(-y,x,0) по окружности x^2+y^2=4'],
- ['Теплопроводность','14.21'],
- ['Билет','Билет 9'],
+ ...['T14.21','B9'].map(id=>{const t=I.get(id);return [t.title,t.question]}),
  ['Сечение трубы','Площадь области x^2+y^2 <= 4'],
  ['Объём','Объём: x^2+y^2<=1; 0<=z<=2']
 ];
 $('bk-symbols').innerHTML=['∫','∬','∭','²','³','√','π','≤','≥','∞'].map((s,i)=>btn('data-symbol="'+i+'"',s)).join('');
-$('bk-examples').innerHTML='<h3>Примеры ввода</h3>'+btn('data-demo',icon('camera')+'Пример с фото','bk-demo')+examples.map(([title],i)=>btn('data-sample="'+i+'"',title)).join('');
+$('bk-examples').innerHTML='<h3>Примеры ввода</h3>'+btn('data-demo',icon('camera')+'Пример с фото','bk-demo')+examples.map(([title],i)=>btn('data-sample="'+i+'"',esc(title))).join('');
 function intro(){
  $('bk-head').innerHTML='<div class="bk-welcome">'+icon('doc')+'<h2>Условие и решение</h2><p>Вставьте снимок или запишите задачу слева. Проверьте показатели степеней и пределы интегрирования, затем нажмите «Разобрать задачу».</p><p>Для области укажите неравенства через точку с запятой. Для потока задайте поле, поверхность и ориентацию.</p></div>';
 }
@@ -162,19 +162,20 @@ function showGraph(data){
  }catch{note('Откройте формулы в редакторе и проверьте параметры чертежа.')}
 }
 function header(name,title){
- $('bk-head').innerHTML='<div class="bk-meta">'+esc(name)+'</div><h2>'+esc(title)+'</h2>';
+ $('bk-head').innerHTML=(name?'<div class="bk-meta">'+esc(name)+'</div>':'')+'<h2>'+esc(title)+'</h2>';
  result.scrollTop=0
 }
 function stepHtml(step,i){
  return '<section class="bk-step"><b>'+(i+1)+'</b><div><h3>'+esc(step.title)+'</h3>'+(step.body?'<p>'+esc(step.body)+'</p>':'')+(step.tex?'<div class="bk-math">'+math(step.tex)+'</div>':'')+'</div></section>'
 }
+const pdfTitle=t=>t.source==='P'?Hydro.lectureLabel(t):t.source==='T'?I.names.T:'Вопросы и билеты';
 function showKnown(t){
  panelTask=t;current=field.value;
- $('bk-crumb').textContent=I.label(t);header(I.label(t),t.title);
+ $('bk-crumb').textContent=I.names[t.source];header('',t.title);
  const data={...t,options:Sections.taskOptions(t.id)};
  showGraph(data);$('bk-source').hidden=false;
- $('bk-source').innerHTML='<strong>'+esc(t.source==='P'?Hydro.lectureLabel(t):I.label(t))+'</strong>'+btn('data-original="'+t.id+'"','Страница PDF');
- const lines=t.steps.map((s,i)=>'<section class="bk-step"><b>'+(i+1)+'</b><div>'+(t.theory&&(i===0||i===t.theory)?'<h3>'+(i===0?'Вопрос 1 · Теория':'Вопрос 2 · Течение')+'</h3>':'')+'<p>'+Hydro.rich(s)+'</p></div></section>').join('');
+ $('bk-source').innerHTML='<strong>'+esc(pdfTitle(t))+'</strong>'+btn('data-original="'+t.id+'"','Страница PDF');
+ const lines=t.steps.map((s,i)=>'<section class="bk-step"><b>'+(i+1)+'</b><div>'+(t.theory&&(i===0||i===t.theory)?'<h3>'+(i===0?'Теория':'Течение')+'</h3>':'')+'<p>'+Hydro.rich(s)+'</p></div></section>').join('');
  const test=({B:'tickets/test-b'+t.number,Q:'colloquium/test-colloquium/control-question-'+(t.number-1),K:'control/test-kr1/control-question-'+(t.number-1),L:'control/test-kr2/control-question-'+(t.number-1)})[t.source];
  $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Главное в примере':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Материалы под картой','bk-secondary')+(test?' <a class="bk-secondary" href="control.html#'+test+'">Самопроверка</a>':'');
  showSimilar(t.question,t,t);
@@ -198,7 +199,7 @@ function analyze(save=true){
  }
  const refs=I.refs(text);
  if(!manual&&refs.length&&/^(?:(?:задача|№)\s*)?\d+\.?$/i.test(text)){
-  header('Выберите раздел','Этот номер есть в нескольких разделах');
+  header('Выберите раздел','Есть несколько совпадений');
   $('bk-steps').innerHTML=refs.map(row).join('');land();return
  }
  const input={text:text||region.value,region:region.value.trim(),density:density.value.trim(),mode:order.value,explicit:manual};
@@ -219,7 +220,7 @@ function analyze(save=true){
   else{
    header('Проверьте условие','Требуется уточнение');
    $('bk-steps').innerHTML='<p>'+esc(error||'Этот тип задачи пока не поддерживается.')+'</p><p>Проверьте знаки и скобки или выберите один из примеров ввода. Неполный расчёт не считается решением.</p>';
-   if(refs.length)$('bk-steps').innerHTML+='<h3>Номера из условия</h3>'+refs.map(row).join('');
+   if(refs.length)$('bk-steps').innerHTML+='<h3>Задачи из условия</h3>'+refs.map(row).join('');
    showSimilar(text,null)
   }
   land()
@@ -255,7 +256,7 @@ function focusPage(sheet,box){
  const draw=()=>{
   displayImage(sheet);
   if(!box)return;
-  whole.textContent=zoom?'Вся страница':'К номеру';
+  whole.textContent=zoom?'Вся страница':'К задаче';
   $('bk-tip').textContent='';
   if(zoom){
    const [,left,top,w,h]=box;
@@ -321,11 +322,11 @@ async function recognize(){
   if(!source&&found.exact&&!refs.some(t=>t.id===found.exact.id))refs.unshift(found.exact);
   if(source&&!refs[0].ref&&String(I.number(str))===String(source.number)){
    panelTask=refs[0];current=field.value.trim();
-   status.textContent='Для этого номера есть готовый разбор. Измените запись, чтобы решить свой вариант.';
+   status.textContent='Для этой задачи есть готовый разбор. Измените запись, чтобы решить свой вариант.';
   }
   header('Снимок прочитан','Проверьте условие');
   $('bk-steps').innerHTML='<p class="bk-transcript">'+esc(str)+'</p>'+
-   (refs.length?'<h3>Возможные совпадения по номеру</h3>'+refs.map(row).join(''):'')+
+   (refs.length?'<h3>Возможные совпадения</h3>'+refs.map(row).join(''):'')+
    '<p>Исправьте неточности в редакторе выражения и нажмите «Разобрать задачу».</p>';
   field.focus({preventScroll:true});field.scrollIntoView({block:'center',behavior:'smooth'})
  }catch(e){if(token===revision)status.textContent=e.message}
@@ -351,10 +352,10 @@ async function loadPage(t,page){
  page=page??box?.[0]??t.page;
  detail();if(t.source==='P'&&pageTask?.url!==t.url)delete pdfs.P;pageTask=t;book=t.source;pdfPage=page;
  const token=revision,code=book;
- const label=I.label(t);$('bk-crumb').textContent=label;
- header(label,t.title);showSimilar(t.title,t,t);
+ $('bk-crumb').textContent=I.names[t.source];
+ header('',t.title);showSimilar(t.title,t,t);
  $('bk-source').hidden=false;
- $('bk-source').innerHTML='<strong>'+esc(label)+'</strong>'+btn('data-filter="'+code+'"','К разделу');
+ $('bk-source').innerHTML='<strong>'+esc(pdfTitle(t))+'</strong>'+btn('data-filter="'+code+'"','К разделу');
  const known=I.get(t.id);
  $('bk-steps').innerHTML=(known&&!known.ref?btn('data-item="'+known.id+'"','Открыть готовый разбор','bk-primary'):'')+
   (box?.[0]===page?'<p>Проверьте фрагмент слева и нажмите «Распознать задачу». Если условие начинается выше, откройте всю страницу и выделите его целиком.</p>':

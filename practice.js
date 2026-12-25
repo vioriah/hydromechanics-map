@@ -16,9 +16,8 @@ function savePracticeDrafts() {
 }
 
 function sourceForTask(task) { return task.url || ''; }
-const exerciseAuthors = taskSources;
 function taskCitation(task) {
-  return [task.sourceName,task.number ? '№ '+task.number : '',task.page ? 'с. '+task.page : ''].filter(Boolean).join(' · ') || 'Моя задача';
+  return task.sourceName || 'Моя задача';
 }
 
 function numberedTaskButton(task) {

@@ -115,11 +115,11 @@
     & button[data-advance]:hover { background:color-mix(in srgb,var(--seq) 15%,var(--surface)) }
   }
 
-  #syllabus button[data-unit][aria-current] span, .g-trail button, .g-deps b, #lesson .g-edge > span {
-    font-family:var(--digit-font); font-weight:700; letter-spacing:-.035em;
+  .g-trail button, #lesson .g-edge > strong {
+    font-weight:700; letter-spacing:-.015em;
     color:color-mix(in srgb,var(--seq) 88%,var(--ink));
   }
-  #syllabus [data-unit] span { font-size:.825rem }
+  #syllabus [data-unit]:hover { background:color-mix(in srgb,var(--seq) 8%,var(--surface)) }
   #syllabus [data-unit][aria-current=step] {
     color:var(--ink); background:color-mix(in srgb,var(--seq) 11%,var(--surface));
     box-shadow:inset 3px 0 var(--seq);
@@ -127,7 +127,7 @@
   .g-trail button { background:color-mix(in srgb,var(--seq) 10%,var(--bg)) }
   .g-trail button:hover { background:color-mix(in srgb,var(--seq) 17%,var(--bg)) }
   #lesson .g-trail button[aria-current=step] { background:var(--seq);color:var(--on-accent) }
-  #lesson .g-deps b, #lesson .g-edge > span, #lesson .g-head .g-meta > span.g-lecture, #lesson .g-center > span { color:var(--seq) }
+  #lesson .g-head .g-meta > span.g-lecture, #lesson .g-center > span { color:var(--seq) }
   #lesson .g-choices button:not(.right,.wrong) b { color:var(--seq) }
   #lesson .g-choices :is(.right,.wrong) b { color:inherit }
   .calculus .row .tag:before {

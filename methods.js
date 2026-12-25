@@ -113,7 +113,7 @@ function methodTaskLabel(reference) {
   const task = mapTaskById(reference.id);
   if (!task) return '';
   if (reference.id.startsWith('relation:')) return 'Задача на связи «' + task.title + '»';
-  return task.number ? exerciseAuthors[task.source] + ' № ' + task.number + ' · ' + task.title : task.title;
+  return task.title;
 }
 
 function renderMethod(method) {

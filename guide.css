@@ -1,7 +1,19 @@
 /* Reading and lecture navigation share the atlas type, colors and controls. */
 #course-views,#course-views nav,#course-views button,.g-status,#g-progress,.g-meta,.g-actions,.g-paging,.g-under,.g-intro,.g-source{display:flex;align-items:center}
 #course-views{flex:none;justify-content:space-between;padding:0 var(--space);gap:12px;border-bottom:1px solid var(--rule);background:var(--surface)}
-#course-views nav{gap:clamp(20px,2.4cqw,37px)}
+#course-views nav{gap:clamp(20px,2.4cqw,37px);margin-right:auto}
+#course-views #syllabus-toggle {
+  flex:none;justify-content:center;height:35px;gap:7px;padding:0 11px;margin-right:7px;
+  border:1px solid var(--line);border-radius:9px;background:var(--bg);
+  color:var(--text-soft);font-size:.875rem;font-weight:600;
+}
+#syllabus-toggle svg{width:19px;height:19px;color:var(--accent)}
+#syllabus-toggle .fold-arrow{transform-origin:15px 12px}
+#syllabus-toggle[aria-expanded=false] .fold-arrow{transform:scaleX(-1)}
+#course-views #syllabus-toggle:is(:hover,:focus-visible) {background:var(--tint);color:var(--accent);border-color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+ #syllabus-toggle .fold-arrow{transition:transform .18s ease}
+}
 #course-views button{position:relative;gap:8px;height:51px;font-size:.915rem;color:var(--muted);white-space:nowrap}
 #course-views button[aria-pressed=true],#course-views button:hover{color:var(--accent)}
 #course-views button[aria-pressed=true]{font-weight:700}
@@ -19,11 +31,12 @@
 .g-group{font-size:.75rem;text-transform:uppercase;color:var(--muted);font-weight:700;letter-spacing:.095em;margin:21px 12px 8px}
 .g-group:first-child{margin-top:15px}
 #syllabus button{display:flex;align-items:center;padding:10px 8px 10px 10px;gap:6px;line-height:1.3;text-align:left;width:100%;font-size:.888rem;color:var(--text-soft);border-radius:8px;letter-spacing:-.015em}
-#syllabus button span{flex:none;width:41px;font-size:.775rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#syllabus button span{flex:none;width:7px;height:7px;background:var(--seq);border-radius:2px;margin:0 5px 0 2px}
+#syllabus button[aria-current=step] span{box-shadow:0 0 0 3px color-mix(in srgb,var(--seq) 14%,transparent)}
 #syllabus button i{margin-left:auto;color:var(--accent);font-weight:700;font-style:normal}
 #syllabus button:hover{background:var(--soft)}
 #syllabus button[aria-current=step]{background:var(--tint);color:var(--accent);font-weight:700}
-#syllabus button[aria-current=step] span{color:inherit}
+
 #g-picker{display:none}
 #g-scroll{flex:1;min-width:0;overflow:auto;outline:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain;overflow-anchor:none}
 #g-body{max-width:1290px;margin:0 auto;padding:clamp(22px,3.25vh,40px) clamp(26px,3.6cqw,64px) 64px;--edge:var(--line);--note:var(--muted)}
@@ -32,6 +45,8 @@
 .g-meta>span,.g-center>span,.g-edge>span{font-weight:700;color:var(--accent);font-size:.815rem;letter-spacing:.035em}
 .g-source,.g-link,.g-topics summary{color:var(--accent);font-size:.875rem;font-weight:600;line-height:1.4}
 .g-source{gap:5px;font-weight:500;color:var(--muted)}
+.g-head .g-source{white-space:nowrap;flex:none}
+.g-head .g-meta{flex-wrap:wrap}
 .g-source .ico,.g-topics .ico{width:16px;height:16px}
 .g-source:hover,.g-link:hover,.g-topics summary:hover,.g-memory summary:hover,.g-deps button:hover,.g-topics button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 #lesson .g-head h2{font-size:clamp(1.7rem,2.37cqw,2.38rem);line-height:1.17;letter-spacing:-.042em;margin:12px 0;max-width:1000px}
@@ -98,12 +113,13 @@
 #g-feedback:not(:empty){padding:14px;margin-top:12px;border-radius:9px;font-size:1rem;line-height:1.55}
 .g-bridge{margin-top:36px;padding:22px 0 0;border-top:1px solid var(--line)}
 .g-bridge p{max-width:880px}
-.g-paging{margin-top:18px}
+.g-paging{margin-top:18px;flex-wrap:wrap}
+.g-paging button{text-align:left;white-space:normal}
 .g-primary{background:var(--accent);color:var(--on-accent);font-weight:700;padding:12px 18px;font-size:.91rem;border-radius:9px}
 .g-paging .g-primary{margin-left:auto}
 .g-primary:hover{background:var(--accent)}
-.g-trail{display:flex;align-items:center;gap:4px;position:relative;margin:24px 0 32px;overflow:auto;scrollbar-width:thin;padding:4px 0}
-.g-trail button{position:relative;flex:1 0 38px;white-space:nowrap;padding:8px 2px;min-width:fit-content;font-size:.8rem;font-weight:700;border-radius:7px;color:var(--muted);background:var(--soft)}
+.g-trail{display:flex;align-items:center;flex-wrap:wrap;gap:6px;position:relative;margin:24px 0 32px;overflow:auto;scrollbar-width:thin;padding:4px 0}
+.g-trail button{position:relative;flex:0 0 auto;white-space:nowrap;padding:8px 11px;font-size:.855rem;font-weight:700;border-radius:7px;color:var(--muted);background:var(--soft)}
 .g-trail button:hover{background:var(--soft)}
 .g-trail button[aria-current=step]{background:var(--accent);color:var(--on-accent)}
 .g-network{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:clamp(28px,3cqw,52px)}
@@ -129,7 +145,7 @@
 
  #syllabus{flex-basis:223px;padding-inline:7px}
  #syllabus button{font-size:.84rem;padding-inline:7px;gap:3px}
- #syllabus button span{width:39px}
+ #syllabus button span{margin-right:7px}
 }
 @container explain (max-width:1000px){
  #guide-shell{flex-direction:column}
@@ -140,6 +156,10 @@
  #g-picker select{appearance:none;padding:0 0 0 23px;font:inherit;font-weight:700;color:inherit;background:transparent;border:none;border-radius:0;max-width:100%;height:33px;cursor:pointer;font-size:.92rem}
  #g-count{display:none;font-size:.8rem}
  #course-views button{height:46px}
+ #course-views #syllabus-toggle{width:36px;padding:0;margin:0}
+ #syllabus-toggle span{display:none}
+ .g-trail{flex-wrap:nowrap;scroll-padding-inline:6px;padding-bottom:9px}
+ .g-trail button{scroll-snap-align:start}
  #g-progress progress{display:none}
  #g-body{padding-inline:var(--space)}
  .g-step h4>button{font-size:.962rem;gap:10px}
@@ -177,7 +197,9 @@
  .g-primary{font-size:.87rem;padding:12px 14px}
  .g-paging .g-link{flex:none}
  .g-status{display:none}
- #course-views nav{width:100%;gap:10px;justify-content:space-between}
+ #course-views nav{flex:1;gap:6px;justify-content:space-between}
+ #course-views{gap:clamp(6px,2.4cqw,12px)}
+ #course-views #syllabus-toggle{width:32px;height:32px}
  #course-views button{font-size:.875rem;height:43px;gap:5px}
  #course-views .ico{width:16px;height:16px}
  .g-bridge{margin-top:24px}
@@ -187,8 +209,11 @@
  .g-actions .g-link{font-size:.81rem}
  #g-picker select{max-width:82%;font-size:.87rem}
 }
-@container explain (max-width:410px){
+@container explain (max-width:478px){
+ #course-views nav button{font-size:clamp(.74rem,3.35cqw,.86rem)}
  #course-views .ico{display:none}
+}
+@container explain (max-width:410px){
  .g-actions .g-source .ico{display:none}
  .g-paging{align-items:stretch;flex-direction:column-reverse}
  .g-paging .g-primary{margin-left:0}

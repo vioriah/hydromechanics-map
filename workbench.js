@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),bench=$('workbench'),body=document.body;
-const title=Hydro.label,rich=Hydro.rich;
+const rich=Hydro.rich;
 const sorted=Problems.slice().sort((a,b)=>'PBQKLT'.indexOf(a.source)-'PBQKLT'.indexOf(b.source)||a.number.localeCompare(b.number,'ru',{numeric:true}));
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 let currentTask,chosen,topic='',from='',pane='tasks',preview=GraphEditor.make([]);
@@ -77,10 +77,10 @@ bench.ondrop=e=>{
  e.preventDefault();if(body.classList.contains('hb-open'))document.querySelector('.hb-close').click();insert(key)
 };
 function list(){
- const val=$('collection').value,q=$('number').value.trim().toLowerCase().replace(/^№\s*/,'');
- const tasks=(val==='topic'?topicItems():sorted.filter(t=>val==='all'||t.source===val)).filter(t=>(title(t)+' '+t.title+' '+t.question).toLowerCase().includes(q));
+ const val=$('collection').value,q=$('number').value.trim().toLowerCase().replace(/№\s*/g,'');
+ const tasks=(val==='topic'?topicItems():sorted.filter(t=>val==='all'||t.source===val)).filter(t=>(Hydro.sources[t.source]+' '+Hydro.label(t)+' '+t.title+' '+t.question).toLowerCase().replace(/№\s*/g,'').includes(q));
  if(!tasks.includes(chosen))chosen=tasks[0];
- $('choices').innerHTML=tasks.map(t=>'<button data-task="'+t.id+'" aria-pressed="'+(t===chosen)+'"><strong>'+title(t)+'</strong><span>'+escape(t.title)+'</span></button>').join('')||'<div class="no-task">Заданий не найдено. Измените запрос или источник.</div>';
+ $('choices').innerHTML=tasks.map(t=>'<button data-task="'+t.id+'" aria-pressed="'+(t===chosen)+'"><strong>'+escape(t.title)+'</strong>'+(val==='all'||val==='topic'?'<span>'+escape(Hydro.sources[t.source])+'</span>':'')+'</button>').join('')||'<div class="no-task">Заданий не найдено. Измените запрос или источник.</div>';
  $('choices').scrollTop=0;$('choices').scrollLeft=0;
  $('problem-body').hidden=!chosen
 }
@@ -94,7 +94,7 @@ $('choices').onclick=e=>{
 };
 function loadChosen(){
  const t=chosen;
- GraphEditor.load(t.expressions,t.range,title(t)+' · '+t.title,Sections.taskOptions(t.id));
+ GraphEditor.load(t.expressions,t.range,t.title,Sections.taskOptions(t.id));
  currentTask=t.id
 }
 function problem(){
@@ -106,7 +106,7 @@ function problem(){
  const base=t.tags[0],tags=t.tags.length>1?t.tags:[base,...ATLAS.edges.filter(e=>e.a===base||e.b===base).map(e=>e.a===base?e.b:e.a).slice(0,1)];
  const l=t.source==='P'?Hydro.lectureFor(t.page):null;
  const pdf=l?l.url+'#page='+(t.page-l.page+1):t.url+'#page='+t.page;
- const src='<a class="source" href="'+pdf+'" target="_blank" rel="noopener">'+title(t)+' · '+(l?Hydro.lectureLabel(t)+(node.id==='reynolds'?' · по теме вязкости':''):'Материал PDF')+'</a>';
+ const src='<a class="source" href="'+pdf+'" target="_blank" rel="noopener">'+escape(l?Hydro.lectureLabel(t):Hydro.sources[t.source])+' · PDF</a>';
  const study=t.analysis?'<details><summary>Свойства течения</summary>'+t.analysis.map(s=>'<p>'+rich(s)+'</p>').join('')+'</details>':'';
  $('prompt').innerHTML=src+'<h3>'+escape(t.title)+'</h3>'+info+'<p>'+rich(t.question)+'</p>'+
  '<div class="problem-actions"><button id="build-task">Построить в редакторе</button></div>'+

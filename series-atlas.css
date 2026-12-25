@@ -49,8 +49,8 @@
   #extras-list > a :is(svg,small),
   #lecture-menu > div :is(b,button) { color:var(--entry-tone) }
   #lecture-menu > div > a b {
-    font-family:var(--digit-font);
-    letter-spacing:-.035em;
+    min-width:0;flex:none;width:7px;height:7px;margin-right:5px;
+    background:var(--entry-tone);border-radius:2px;
   }
   #extras-list > a:is(:hover,:focus-visible),
   #lecture-pick > summary:is(:hover,:focus-visible),

@@ -83,22 +83,26 @@ function drawTopicFields(entry,base){
   field(extra,'example','Пример',entry?.example,{rows:3});
   field(extra,'image','Ссылка на иллюстрацию',entry?.image,{type:'url',hint:'https://',max:2000});
 }
-function addQuestion(host,value={}){
+function addQuestion(host,value={},test){
   const block=make('div',null,'test-question');
   const remove=button('quiet');
-  remove.textContent='Убрать вопрос';remove.onclick=()=>{block.remove();renumber();};
-  block.append(make('strong'));
+  remove.textContent='Убрать вопрос';remove.onclick=()=>{block.remove();updateRemoveActions();};
+  const heading=materialQuestionTitle(test,value);
+  if(heading)block.append(make('strong',heading));
   field(block,'question','Условие',value.prompt,{rows:2,required:true});
   field(block,'criteria','Критерии самопроверки',value.criteria,{rows:2,required:true});
   block.append(remove);host.append(block);
-  function renumber(){
-    [...host.children].forEach((row,i)=>{
-      row.querySelector('strong').textContent='Вопрос '+(i+1);
-      row.querySelector('button').hidden=host.children.length===1;
-    });
+  function updateRemoveActions(){
+    for(const row of host.children)row.querySelector('button').hidden=host.children.length===1;
   }
-  renumber();
+  updateRemoveActions();
   return block;
+}
+function libraryItems(kind){
+  if(kind==='links')return edges;
+  if(kind==='tasks')return tasks;
+  if(kind==='tests')return paper.tests.map(test=>({...test,title:materialTestTitle(test)}));
+  return paper[kind];
 }
 let editingEntry;
 function openAuthor(kind,entry=null,notice=''){
@@ -106,11 +110,11 @@ function openAuthor(kind,entry=null,notice=''){
   if(kind==='tasks'&&!nodes.length){
     return openAuthor('topics',null,'Задача привязывается к понятию. После сохранения понятия откроется редактор задачи.');
   }
-  const data=entry?paper[kind].find(record=>record.id===entry.id):null;
+  const data=entry?libraryItems(kind).find(record=>record.id===entry.id):null;
   const host=$('author-inputs');
   const dialog=$('author-dialog');
   const base=byId.get(selected);
-  editingEntry={kind,id:entry?.id,thenTask:kind==='topics'&&notice.startsWith('Задача')};
+  editingEntry={kind,id:entry?.id,data,thenTask:kind==='topics'&&notice.startsWith('Задача')};
   host.replaceChildren();
   $('author-error').textContent='';
   $('author-title').textContent=authorKinds[kind][entry?2:1];
@@ -127,7 +131,7 @@ function openAuthor(kind,entry=null,notice=''){
     field(host,'prompt','Условие',data?.prompt,{rows:3,required:true});
     field(host,'explanation','Разбор или ответ',data?.explanation,{rows:3});
     field(host,'check','Как проверить решение',data?.check,{rows:2});
-    const details=inputSection('Источник и номер задачи',!!data?.number);
+    const details=inputSection('Источник задачи');
     const grid=pair(details);
     field(grid,'number','Номер задачи',data?.number,{max:24});
     field(grid,'page','Страница',data?.page,{max:20});
@@ -137,7 +141,7 @@ function openAuthor(kind,entry=null,notice=''){
   if(kind==='tests'){
     field(host,'mode','Вид работы',data?.mode||'control',{choices:Object.entries(testKinds)});
     const questions=make('div',null,'test-questions');host.append(questions);
-    for(const q of data?.questions||[{}])addQuestion(questions,q);
+    for(const q of data?.questions||[{}])addQuestion(questions,q,data);
     const extra=button('secondary');extra.textContent='+ Добавить вопрос';extra.onclick=()=>addQuestion(questions).querySelector('textarea').focus();host.append(extra);
     const ref=inputSection('Источник работы');
     field(ref,'sourceName','Название источника',data?.sourceName);
@@ -192,7 +196,12 @@ function saveEntry(event){
   const form=event.currentTarget;
   const fd=new FormData(form);
   const item={id:id||kind+'-'+(crypto.randomUUID?.()||Date.now())};
-  for(const key of fieldsByKind[kind].split(' ')) item[key]=cleanText(fd.get(key));
+  const original=id&&paper[kind].find(record=>record.id===id);
+  for(const key of fieldsByKind[kind].split(' ')){
+    const value=cleanText(fd.get(key));
+    // Display aliases should never silently rewrite an older personal copy.
+    item[key]=original&&value===editingEntry.data[key] ? original[key] : value;
+  }
   if(kind==='tests'){
     const criteria=fd.getAll('criteria');
     item.questions=fd.getAll('question').map((q,i)=>({prompt:cleanText(q),criteria:cleanText(criteria[i])}));
@@ -246,7 +255,7 @@ function deleteEntry(){
     if(!next.tasks.some(t=>t.id===m.task))m.task='';
     if(!next.links.some(t=>t.id===m.relation))m.relation='';
   }
-  if(!confirm('Удалить «'+current.title+'»?'+note))return;
+  if(!confirm('Удалить «'+editingEntry.data.title+'»?'+note))return;
   if(!savePaper(next)){$('author-error').textContent='Не удалось сохранить изменения.';return;}
   if(kind==='tests')clearAnswers([id],true);
   if(removed.length)clearAnswers(removed);
@@ -257,14 +266,18 @@ function deleteEntry(){
 function showLibrary(){
   const host=$('library-items'),kind=$('library-kind').value;
   const query=searchText($('library-filter').value);
-  const list=(kind==='links'?edges:paper[kind]).filter(item=>searchText(item.title).includes(query));
+  const list=libraryItems(kind).filter(item=>{
+    const lookup=kind==='tests'?materialTestLookup(item):kind==='tasks'?[item.sourceName,item.alias,item.number].join(' '):'';
+    return searchText(item.title+' '+lookup).includes(query);
+  });
   host.replaceChildren();
   for(const item of list){
     const row=make('div',null,'library-row');
     const open=button('practice-option');
     open.append(make('strong',item.title));
     const hint=kind==='topics'?[item.domain,item.section,item.cluster].filter(Boolean).join(' · '):
-      kind==='links'?connectionCaption(item):byId.get(item.to)?.title;
+      kind==='links'?connectionCaption(item):kind==='tasks'?taskCitation(item):
+      kind==='tests'?testKinds[item.mode]:byId.get(item.to)?.title;
     if(hint) open.append(make('span',hint));
     open.onclick=()=>{
       $('map-library').close();

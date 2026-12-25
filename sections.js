@@ -256,7 +256,7 @@ window.Sections=(()=>{
   const ids=is3?['density','mass','continuity']:['flux','gauss','massflow'];
   const extra=[],route=ids;
   const tasks=Problems.filter(t=>t.source==='P'&&ids.includes(t.tags[0]));
-  $('connections').innerHTML='<button class="region-button" id="on-map">Показать путь на карте</button>'+topicLinks([...ids,...extra])+(tasks.length?'<div class="topic-links"><span>Задачи по теме</span>'+tasks.map(t=>'<button data-problem="'+t.id+'">'+escape(Hydro.label(t))+'</button>').join('')+'</div>':'')
+  $('connections').innerHTML='<button class="region-button" id="on-map">Показать путь на карте</button>'+topicLinks([...ids,...extra])+(tasks.length?'<div class="topic-links"><span>Задачи по теме</span>'+tasks.map(t=>'<button data-problem="'+t.id+'">'+escape(t.title)+'</button>').join('')+'</div>':'')
   $('on-map').onclick=()=>{window.courseSheet();CourseAtlas.route(route)}
  }
  const finiteIntervals=xs=>xs.filter(([a,b])=>Number.isFinite(a+b)&&a<=b+1e-9);

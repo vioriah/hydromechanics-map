@@ -162,9 +162,9 @@ function buildSearchDocuments() {
     const related = [task.to, ...(task.related ?? [])];
     const disciplines = searchNodeDisciplines(related);
     const citation = taskCitation(task);
-    const aliases = [...(relatedMethods.get(task.id) ?? [])];
+    const aliases = [task.alias, ...(relatedMethods.get(task.id) ?? [])].filter(Boolean);
 
-    const sourceLabel = task.number ? exerciseAuthors[task.source] : taskSources[task.source];
+    const sourceLabel = taskSources[task.source];
     const sources = [searchSourceName(sourceLabel)];
     const initiative = !task.number && Boolean(node.initiative);
     add({ id:'task:' + task.id, kind:'task', title:task.title,
@@ -173,7 +173,7 @@ function buildSearchDocuments() {
       number:task.number ? String(task.number) : '', target:mapTarget('task', task.id, '#inspector .exercise-prompt'), initiative });
     if (task.explanation) add({
       id:'solution:' + task.id, kind:'solution', title:'Разбор · ' + task.title, label:citation,
-      number:task.number ? String(task.number) : '', text:[task.explanation, task.check], disciplines, sources,
+      number:task.number ? String(task.number) : '', text:[task.explanation, task.check], aliases, disciplines, sources,
       spoiler:true, initiative, target:mapTarget('solve', task.id, '#solver-worksheet .practice-review-answer')
     });
     if (task.notes) recordCitations([[taskCitation(task), '', '', task.notes]], disciplines);
@@ -193,7 +193,7 @@ function buildSearchDocuments() {
       const task = example.ref.kind === 'task' ? mapTaskById(example.ref.id) : null;
       const source = task?.number ? [searchSourceName(taskCitation(task))] : [];
       add({ ...common, id:'solution:method:' + method.id + ':' + i, kind:'solution',
-        title:'Разбор · ' + (task?.number ? example.context : example.title),
+        title:'Разбор · ' + example.title,
         label:method.title, sources:source, text:[method.title, example.title, example.context, ...[example.text].flat()],
         spoiler:true, target:mapTarget('method', method.id, '#method-body .method-examples > article:nth-of-type(' + (i + 1) + ')') });
     }
@@ -208,9 +208,10 @@ function buildSearchDocuments() {
   }
   for (const test of paper.tests){
     const href='control.html#'+test.mode+'/'+test.id;
-    add({id:'test:'+test.id,kind:'assessment',title:test.title,label:testKinds[test.mode],sources:[test.sourceName],
+    const title=materialTestTitle(test);
+    add({id:'test:'+test.id,kind:'assessment',title,label:testKinds[test.mode],sources:[test.sourceName],aliases:[materialTestLookup(test)],
       text:test.questions.map(q=>q.prompt),disciplines:searchNodeDisciplines([test.to]),target:urlTarget(href)});
-    test.questions.forEach((q,i)=>add({id:'testsolution:'+test.id+':'+i,kind:'solution',title:'Критерии · '+test.title,
+    test.questions.forEach((q,i)=>add({id:'testsolution:'+test.id+':'+i,kind:'solution',title:'Критерии · '+(materialQuestionTitle(test,q)||title),label:title,
       text:[q.criteria],spoiler:true,disciplines:searchNodeDisciplines([test.to]),target:{...urlTarget(href),fragment:'control-feedback-'+i}}));
   }
   return [...documents.values()];

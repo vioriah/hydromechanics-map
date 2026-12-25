@@ -78,6 +78,6 @@
   .study-graph-head, .study-graph-modes { gap: 5px; }
   .study-graph .secondary { min-height: 38px; padding: 5px 8px; font-size: .85rem; }
 }
-.study-graph-route { display: flex; align-items: center; gap: 7px; }
-.study-graph-route select { min-height: 34px; }
+.study-graph-route { display: flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; }
+.study-graph-route select { min-height: 34px; min-width: 0; max-width: 56ch; text-overflow: ellipsis; }
 #study-move-hint { color: var(--muted); }

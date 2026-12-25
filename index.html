@@ -16,20 +16,20 @@
 <link rel="stylesheet" href="handbook.css?v=lily1">
 <link rel="stylesheet" href="course.css?v=lily1">
 <script src="atlas-data.js?v=lily1" defer></script>
-<script src="content.js?v=lily1" defer></script>
-<script src="problems.js?v=lily1" defer></script>
+<script src="content.js?v=topics1" defer></script>
+<script src="problems.js?v=topics1" defer></script>
 <script src="diagrams.js?v=lily1" defer></script>
-<script src="atlas.js?v=lily1" defer></script>
+<script src="atlas.js?v=topics1" defer></script>
 <script src="katex/katex.min.js" defer></script>
 <script src="tables.js?v=lily1" defer></script>
 <script src="imports.js?v=lily1" defer></script>
 <script src="handbook.js?v=lily1" defer></script>
-<script src="concepts.js?v=lily1" defer></script>
-<script src="lessons.js?v=lily1" defer></script>
+<script src="concepts.js?v=topics1" defer></script>
+<script src="lessons.js?v=topics1" defer></script>
 <script src="course.js?v=lily1" defer></script>
 <script src="figures.js?v=lily1" defer></script>
-<script src="guide.js?v=flow1" defer></script>
-<link rel="stylesheet" href="workbench.css?v=lily1">
+<script src="guide.js?v=topics1" defer></script>
+<link rel="stylesheet" href="workbench.css?v=topics1">
 <script src="math-engine.js?v=lily1" defer></script>
 <script src="lily-plots.js?v=lily1" defer></script>
 <script src="plot.js?v=lily1" defer></script>
@@ -40,27 +40,27 @@
 <script src="companion.js?v=lily1" defer></script>
 <script src="slice-plane-view.js?v=lily1" defer></script>
 <script src="slice3d.js?v=lily1" defer></script>
-<script src="graph-input.js?v=lily1" defer></script>
-<script src="sections.js?v=lily1" defer></script>
-<script src="workbench.js?v=lily1" defer></script>
+<script src="graph-input.js?v=topics1" defer></script>
+<script src="sections.js?v=topics1" defer></script>
+<script src="workbench.js?v=topics1" defer></script>
 <link rel="stylesheet" href="screen.css?v=lily1">
-<link rel="stylesheet" href="bank.css?v=lily1">
+<link rel="stylesheet" href="bank.css?v=topics1">
 <script src="screen.js?v=lily1" defer></script>
 <script src="bank-drawing.js?v=lily1" defer></script>
-<script src="bank-library.js?v=lily1" defer></script>
+<script src="bank-library.js?v=topics1" defer></script>
 <script src="photo-ocr.js?v=lily1" defer></script>
 <script src="iterated.js?v=lily1" defer></script>
 <script src="bank-calc.js?v=lily1" defer></script>
-<script src="bank.js?v=lily1" defer></script>
-<link rel="stylesheet" href="guide.css?v=lily1">
+<script src="bank.js?v=topics1" defer></script>
+<link rel="stylesheet" href="guide.css?v=topics1">
 <link rel="stylesheet" href="lily.css?v=duo1">
 <link rel="stylesheet" href="lily-map.css?v=lily1">
-<link rel="stylesheet" href="sequence.css?v=colors1">
+<link rel="stylesheet" href="sequence.css?v=topics1">
 <link rel="stylesheet" href="lily-print.css?v=flow1">
 <script src="lily-print.js?v=flow1" defer></script>
 <link rel="stylesheet" href="series.css?v=colors1">
 <link rel="stylesheet" href="series-lab.css?v=colors1">
-<link rel="stylesheet" href="series-atlas.css?v=colors1">
+<link rel="stylesheet" href="series-atlas.css?v=topics1">
 </head>
 <body class="atlas studying">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -110,7 +110,7 @@
 </nav>
 <div id="finder">
  <div class="query"><svg class="ico"><use href="#magnify"/></svg>
- <input type="search" id="query" maxlength="300" autocomplete="off" placeholder="Понятие, лекция или №" spellcheck="false" aria-label="Поиск по карте" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false">
+ <input type="search" id="query" maxlength="300" autocomplete="off" placeholder="Поиск по карте" spellcheck="false" aria-label="Поиск по карте" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false">
  <button id="camera-search" class="small" title="Распознать задачу по фото" aria-label="Распознать задачу по фото"><svg class="ico"><use href="#camera"/></svg></button><kbd>/</kbd><button id="hide-search" class="small" aria-label="Закрыть поиск"><svg class="ico"><use href="#close"/></svg></button></div>
  <div id="results" class="float" role="listbox" aria-label="Результаты поиска" hidden></div>
 </div>
@@ -118,11 +118,11 @@
 <button data-handbook class="reference" aria-expanded="false" aria-label="Справочник"><svg class="ico"><use href="#book"/></svg><span>Справочник</span></button>
 <div id="extras"><button id="extras-btn" aria-expanded="false" aria-label="Конспект и другие материалы" class="square" title="Материалы"><svg class="ico"><use href="#more"/></svg></button>
 <div id="extras-list" class="float" hidden>
-<a href="formulas.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Лекции 3–25 <small>PDF</small></a>
+<a href="formulas.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Лекции по гидромеханике <small>PDF</small></a>
 <details id="lecture-pick"><summary>Выбрать лекцию</summary><div id="lecture-menu"></div></details>
 <a href="atlas.pdf?v=25" target="_blank" rel="noopener"><svg class="ico"><use href="#map"/></svg>Лист А0 <small>PDF</small></a>
 <a href="worked.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Вопросы и билеты <small>PDF</small></a>
-<a href="solutions.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Подготовка к КР 1 и 2 <small>PDF</small></a>
+<a href="solutions.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Подготовка к контрольным <small>PDF</small></a>
 <a href="books/thermal.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Термодинамика <small>PDF</small></a>
 <hr>
 <a href="control.html"><svg class="ico"><use href="#stack"/></svg>Контроль знаний</a>
@@ -140,7 +140,7 @@
  <div id="bank-content">
   <section id="bk-catalog">
    <nav id="bk-sources" aria-label="Разделы банка"></nav>
-   <div class="bk-search"><svg class="ico"><use href="#magnify"/></svg><input id="bk-find" type="search" placeholder="Номер, тема или условие" aria-label="Найти в банке"></div>
+   <div class="bk-search"><svg class="ico"><use href="#magnify"/></svg><input id="bk-find" type="search" placeholder="Название, тема или условие" aria-label="Найти в банке"></div>
    <div id="bk-summary"></div>
    <div id="bk-list"></div>
    <div id="bk-files"><button id="export-bk">Выгрузить свои задачи</button><button id="import-bk">Импортировать</button></div>
@@ -186,6 +186,9 @@
 <main id="atlas-main">
 <section id="lesson" aria-label="Суть курса">
  <div id="course-views">
+  <button type="button" id="syllabus-toggle" aria-label="Скрыть список тем" title="Скрыть список тем" aria-controls="syllabus g-picker" aria-expanded="true">
+   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16"/><path class="fold-arrow" d="m16.5 9-3 3 3 3"/></svg><span>Темы</span>
+  </button>
   <nav aria-label="Виды курса">
    <button data-view="read"><svg class="ico" aria-hidden="true"><use href="#book"/></svg>По лекциям</button>
    <button data-view="links"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.6"/><circle cx="18" cy="5" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M7.5 11 15.5 6M7.5 13 15.5 18"/></svg>Связи лекций</button>
@@ -247,7 +250,7 @@
  </div>
  <div id="task-guide">
   <div id="problems">
-   <div class="filter-line"><select id="collection" aria-label="Источник заданий"><option value="topic">По теме</option><option value="all">Все задания</option><option value="B">Билеты</option><option value="Q">Коллоквиум</option><option value="K">КР 1</option><option value="L">КР 2</option><option value="T">Термодинамика</option><option value="P">Практика</option></select><input id="number" placeholder="№ или тема" type="search" aria-label="Поиск по всем заданиям"></div>
+   <div class="filter-line"><select id="collection" aria-label="Источник заданий"><option value="topic">По теме</option><option value="all">Все задания</option><option value="B">Билеты</option><option value="Q">Коллоквиум</option><option value="K">Кинематика</option><option value="L">Динамика</option><option value="T">Термодинамика</option><option value="P">Практика</option></select><input id="number" placeholder="Название или тема" type="search" aria-label="Поиск по всем заданиям"></div>
    <div id="choices"></div>
   </div>
   <div id="problem-body">

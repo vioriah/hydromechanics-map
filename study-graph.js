@@ -167,7 +167,10 @@ function refreshStudyResults() {
   studyPrerequisiteResult = paths ? null : makeStudyPrerequisites(source, dependencies);
   const route = $('study-route');
   route.replaceChildren();
-  studyPathsForDisplay.forEach((_, index) => addOption(route, index, 'Путь ' + (index + 1)));
+  studyPathsForDisplay.forEach((path, index) => {
+    const via = path.slice(0,-1).map(step => displayName(byId.get(step.to)));
+    addOption(route, index, via.join(' → ') || 'Прямая связь');
+  });
   $('study-route-field').hidden = studyPathsForDisplay.length < 2;
   toggle.disabled = !selectedStudyArrows().length;
   if (toggle.disabled) toggle.checked = false;

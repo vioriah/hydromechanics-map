@@ -11,7 +11,7 @@ function refs(s){
 }
 function search(s){
  const q=norm(s);if(!q)return [];
- return Problems.filter(t=>q.split(' ').every(w=>norm(label(t)+' '+t.title+' '+t.question).includes(w))).sort((a,b)=>Number(norm(label(b))===q)-Number(norm(label(a))===q)).slice(0,9)
+ return Problems.filter(t=>q.split(' ').every(w=>norm(label(t)+' '+names[t.source]+' '+t.title+' '+t.question).includes(w))).sort((a,b)=>Number(norm(label(b))===q)-Number(norm(label(a))===q)).slice(0,9)
 }
 function match(s,data,id){
  const exact=Problems.find(t=>key(t.question)===key(s)||key(label(t))===key(s))||(/^(?:билет|вопрос|задача|термодинамика|практика|кр\s*[12])?\s*№?\s*\d+(\.\d+)?$/i.test(s)&&refs(s).length===1?refs(s)[0]:null);

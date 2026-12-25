@@ -3,8 +3,8 @@
 const $=id=>document.getElementById(id),{units,edges,recall,extras}=CourseGuide;
 const byN=n=>units.find(u=>u.n===n), lecture=n=>Hydro.lectures.find(l=>l.number.split('–').includes(String(n)));
 const group={3:'Кинематика',10:'Масса и вихри',14:'Силы и движение',22:'Энергия и тепло',26:'Итог'};
-const label=n=>n===26?'Сквозная задача':Hydro.lectureName(lecture(n));
-const num=n=>n===26?'Итог':lecture(n).number;
+const label=n=>byN(n)?.short||Hydro.lectureName(lecture(n));
+const nextProblem='Течение Куэтта у теплоизолированной стенки';
 // The same lecture keeps its colour in all navigation lists, including filtered prerequisites.
 const unitTone=n=>' style="--seq:var(--cycle-'+(1+units.findIndex(u=>u.n===n)%10)+')"';
 const math=s=>katex.renderToString(s,{displayMode:true,strict:'ignore',throwOnError:true});
@@ -24,8 +24,8 @@ function syllabus(){
    buttons+='<div class="g-group">'+group[n]+'</div>';
    select+=(select?'</optgroup>':'')+'<optgroup label="'+group[n]+'">';
   }
-  buttons+='<button data-unit="'+n+'"'+unitTone(n)+'><span>'+num(n)+'</span>'+u.short+'<i></i></button>';
-  select+='<option value="'+n+'">'+num(n)+' · '+u.short+'</option>';
+  buttons+='<button data-unit="'+n+'"'+unitTone(n)+'><span aria-hidden="true"></span>'+u.short+'<i></i></button>';
+  select+='<option value="'+n+'">'+u.short+'</option>';
  }
  rail.innerHTML=buttons;menu.innerHTML=select+'</optgroup>';
 }
@@ -36,16 +36,45 @@ function progress(){
  rail.querySelectorAll('button').forEach(b=>{
   const n=+b.dataset.unit,done=passed.has(n);
   b.querySelector('i').textContent=done?'✓':'';
-  b.title=label(n)+(done?' · Самопроверка пройдена':'');
+  b.title=(n===26?label(n):lecture(n).title)+(done?' · Самопроверка пройдена':'');
   b.setAttribute('aria-current',n===current?'step':'false');
  });
  menu.value=current;
+ revealActive();
+}
+function revealActive(){
+ if(!rail.clientHeight)return;
  const here=rail.querySelector('[aria-current=step]');
+ if(!here)return;
  if(here.offsetTop<rail.scrollTop+8 || here.offsetTop+here.offsetHeight>rail.scrollTop+rail.clientHeight-8)rail.scrollTop=here.offsetTop-rail.clientHeight*.35;
+}
+// The same control folds the list on desktop and the compact selector on phones.
+const fold=$('syllabus-toggle'),foldKey='hydro.course.hideTopics.v1';
+function setTopics(open){
+ rail.hidden=$('g-picker').hidden=!open;
+ fold.setAttribute('aria-expanded',String(open));
+ fold.title=(open?'Скрыть':'Показать')+' список тем';
+ fold.setAttribute('aria-label',fold.title);
+ if(open)revealActive();
+}
+function setupTopics(){
+ let hidden=false;
+ try{hidden=localStorage.getItem(foldKey)==='1'}catch{}
+ setTopics(!hidden);
+ fold.onclick=()=>{
+  // Keep the current paragraph in view when the article reflows.
+  const top=scroll.getBoundingClientRect().top;
+  const anchor=scroll.scrollTop>8&&[...body.querySelectorAll('.g-head,.g-step h4,.g-text>p,.g-eq,.g-memory,.g-take,.g-topics,.g-quiz,.g-bridge,.g-network')]
+   .find(el=>el.getClientRects().length&&el.getBoundingClientRect().bottom>top);
+  const y=anchor&&anchor.getBoundingClientRect().top-top;
+  setTopics(rail.hidden);
+  if(anchor)scroll.scrollTop+=anchor.getBoundingClientRect().top-scroll.getBoundingClientRect().top-y;
+  try{localStorage.setItem(foldKey,rail.hidden?'1':'0')}catch{}
+ };
 }
 function switchView(next){
  view=next;CourseViews.setMode(true);
- $('guide-shell').hidden=view==='lab';$('steps').hidden=$('lesson-scroll').hidden=view!=='lab';
+ fold.hidden=$('guide-shell').hidden=view==='lab';$('steps').hidden=$('lesson-scroll').hidden=view!=='lab';
  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',view===b.dataset.view);
  $('capstone').setAttribute('aria-current',current===26&&view==='read'?'page':'false');
  progress();
@@ -58,14 +87,14 @@ function mark(push){
  if(location.hash==='#'+url())return;
  if(push)history.pushState(null,'','#'+url());else CourseViews.hash(url());
 }
-const anchor=(n,p=0)=>'<a class="g-source" target="_blank" rel="noopener" href="'+lecture(n).url+(p?'#page='+p:'')+'">'+icon('doc')+(p?label(n)+' · с. '+p:'Слайды PDF')+'</a>';
+const anchor=(n,p=0)=>'<a class="g-source" target="_blank" rel="noopener" href="'+lecture(n).url+(p?'#page='+p:'')+'">'+icon('doc')+(p?label(n):'Слайды PDF')+'</a>';
 const data=(name,value,caption,cls='')=>'<button class="'+cls+'" data-'+name+'="'+value+'">'+caption+'</button>';
 const incoming=n=>edges.filter(x=>x[1]===n);
 const outgoing=n=>edges.filter(x=>x[0]===n);
 function memory(n,j){
  const m=recall[n+'-'+j];if(!m)return '';
  const [old,i,title]=m,s=byN(old).steps[i-1];
- return '<details class="g-memory"><summary>'+caret+title+'</summary><div><strong>'+label(old)+' · Шаг '+i+'</strong><p>'+r(s.why)+'</p><div class="g-eq">'+math(s.eq)+'</div><p>'+r(s.meaning)+'</p>'+data('revisit',old+'-'+i,'Перейти к выводу','g-link')+'</div></details>';
+ return '<details class="g-memory"><summary>'+caret+title+'</summary><div><strong>'+label(old)+' · '+r(s.name)+'</strong><p>'+r(s.why)+'</p><div class="g-eq">'+math(s.eq)+'</div><p>'+r(s.meaning)+'</p>'+data('revisit',old+'-'+i,'Перейти к выводу','g-link')+'</div></details>';
 }
 function details(n,j){
  return (extras[n+'-'+j]||[]).map(note=>{
@@ -82,7 +111,7 @@ function step(u,s,j){
  data('advance',j+1,j<u.steps.length?'Дальше':'К выводу','g-link')+'</div></div></section>';
 }
 function diagram(u){
- const deps=incoming(u.n).map(([n,,why])=>'<button data-read="'+n+'" title="'+why+'"'+unitTone(n)+'><b>'+num(n)+'</b> '+byN(n).short+'</button>').join('');
+ const deps=incoming(u.n).map(([n,,why])=>'<button data-read="'+n+'" title="'+why+'"'+unitTone(n)+'>'+label(n)+'</button>').join('');
  return '<aside class="g-model"><div class="g-illustration"><div class="g-visual"><svg class="drawing" id="g-art" viewBox="0 0 460 294" role="img" aria-label="'+u.short+'"></svg></div>'+
  '<div class="g-control"><div class="readout"><label for="g-input" id="g-name"></label><output for="g-input" id="g-value"></output></div><input type="range" min="0" max="100" id="g-input" value="'+position[u.n]+'"><div class="limits"><button data-set="0" id="g-min"></button><button data-set="100" id="g-max"></button></div></div>'+
  '<div class="g-caption">'+r(u.demo)+'</div></div>'+
@@ -115,14 +144,14 @@ function answer(i){
  msg.innerHTML=i===null?'':'<svg class="quiz-cat" viewBox="0 0 24 20" aria-hidden="true"><use href="#kitten"/><use href="#'+(correct?'kitten-happy':'kitten-puzzled')+'"/></svg><strong>'+(correct?'Верно. ':'Проверьте ход мысли. ')+'</strong>'+r(q.explain)+(correct?'':' Попробуйте ещё раз.');
 }
 function topics(u){
- const list=Object.entries(Hydro.topics).filter(([id,t])=>u.n===26?u.steps.some(s=>s.key===id):t.lecture===num(u.n));
+ const list=Object.entries(Hydro.topics).filter(([id,t])=>u.n===26?u.steps.some(s=>s.key===id):t.lecture===lecture(u.n).number);
  return '<details class="g-topics"><summary>'+icon('map')+'Понятия на карте · '+list.length+caret+'</summary><div>'+list.map(([id,t])=>data('topic',id,r(t.title))).join('')+'</div></details>';
 }
 function footer(u){
  const next=units[units.indexOf(u)+1],prev=units[units.indexOf(u)-1];
  return '<div class="g-bridge"><div><strong>'+(next?'Переход к следующей теме':'Задача с другим условием')+'</strong><p>'+r(u.bridge)+'</p></div>'+
- '<div class="g-paging">'+(prev?data('read',prev.n,'Назад · '+label(prev.n),'g-link'):'')+
- (next?data('read',next.n,label(next.n)+' · '+next.short,'g-primary'):data('problem','T14.23','Решить задачу 14.23','g-primary'))+'</div></div>';
+ '<div class="g-paging">'+(prev?data('read',prev.n,'← '+prev.short,'g-link'):'')+
+ (next?data('read',next.n,next.short+' →','g-primary'):data('problem','T14.23',nextProblem+' →','g-primary'))+'</div></div>';
 }
 const flower='<button type="button" class="lily-art" data-lily-open aria-label="Оформление и фотография «Неоновая лилия»" title="Неоновая лилия · Настроить оформление"><img src="neon-lily.webp" alt="Розовая лилия с бирюзовыми листьями" fetchpriority="high"><lily-print aria-hidden="true"></lily-print></button>';
 function reading(u){
@@ -171,10 +200,10 @@ const core={
 };
 function links(u){
  const condition={3:'Движение вдоль одной оси',6:'Простой сдвиг',19:'Несжимаемая жидкость',21:'Условие прилипания',22:'Простой сдвиг',25:'Несжимаемая жидкость'};
- const n=u.n,trail=units.map(v=>'<button data-links="'+v.n+'" title="'+v.short+'"'+unitTone(v.n)+' aria-current="'+(v.n===n?'step':'false')+'">'+num(v.n)+'</button>').join('');
- const edge=(id,why)=>data('links',id,'<span'+unitTone(id)+'>'+label(id)+'</span><strong>'+byN(id).short+'</strong><p>'+r(why)+'</p>','g-edge');
+ const n=u.n,trail=units.map(v=>'<button data-links="'+v.n+'" title="'+v.short+'"'+unitTone(v.n)+' aria-current="'+(v.n===n?'step':'false')+'">'+v.short+'</button>').join('');
+ const edge=(id,why)=>data('links',id,'<strong'+unitTone(id)+'>'+label(id)+'</strong><p>'+r(why)+'</p>','g-edge');
  const left=incoming(n).map(([a,,why])=>edge(a,why)).join('')||'<div class="g-origin"><strong>Наблюдение</strong><p>Отметим частицу воды. В разное время она занимает разные положения. Сравнивая координаты и время, получаем скорость.</p></div>';
- const right=outgoing(n).map(([,b,why])=>edge(b,why)).join('')||'<div class="g-origin"><strong>Следующий опыт</strong><p>'+r(u.bridge)+'</p>'+data('problem','T14.23','К задаче 14.23','g-link')+'</div>';
+ const right=outgoing(n).map(([,b,why])=>edge(b,why)).join('')||'<div class="g-origin"><strong>Следующий опыт</strong><p>'+r(u.bridge)+'</p>'+data('problem','T14.23',nextProblem+' →','g-link')+'</div>';
  body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span>Связи лекций</span></div><h2>'+u.short+'</h2><p>Выберите связанную тему, чтобы увидеть, на чём она основана и где понадобится дальше.</p></header>'+
  '<div class="g-trail" aria-label="Цепочка лекций">'+trail+'</div>'+
  '<div class="g-network"><section><h3>Что уже знаем</h3>'+left+'</section>'+
@@ -216,7 +245,7 @@ $('brand').onclick=()=>open(3,'read',1);
 $('course-views').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='capstone')return open(26,'read',1);
- change(b.dataset.view);
+ if(b.dataset.view)change(b.dataset.view);
 };
 rail.onclick=e=>{const b=e.target.closest('[data-unit]');if(b)open(+b.dataset.unit,view,1)};
 menu.onchange=()=>open(+menu.value,view,1);
@@ -235,5 +264,5 @@ body.onclick=e=>{
  if(d.answer!==undefined)return answer(+d.answer);
  if(d.set!==undefined){$('g-input').value=d.set;update()}
 };
-syllabus();window.addEventListener('hashchange',init);init();
+syllabus();setupTopics();window.addEventListener('hashchange',init);init();
 })();

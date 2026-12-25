@@ -322,8 +322,14 @@ function refresh(){
  const list=nodes.map(n=>[n.id,n.t,c(n),norm(n.t+' '+(alias[n.id]||'')+' '+Hydro.topics[n.id].title+' '+n.sub.math)]);
  if(term.length>2)edges.forEach((e,i)=>list.push([':'+i,e.txt.join(' '),c(e),norm(e.txt.join(' '))]));
  if(term)for(const t of Problems){
-  const label=Hydro.label(t)+' · '+t.title;
-  list.push(['task:'+t.id,label,'#148678',norm(label+' '+t.number+' '+label.replace('№ ',''))])
+  const label=Hydro.sources[t.source]+' · '+t.title,reference=Hydro.label(t);
+  list.push(['task:'+t.id,label,'#148678',norm(label+' '+reference+' '+reference.replace('№ ',''))])
+ }
+ if(term)for(const l of Hydro.lectures){
+  const title=window.CourseGuide?.units.find(u=>u.n===parseInt(l.number))?.short||l.title;
+  const keywords=norm(title+' '+l.title+' лекция лекции');
+  list.push(['guide:'+l.number,title+' · Суть курса','#bc5a25',keywords],
+            ['lecture:'+l.number,l.title+' · PDF','#087668',norm(l.title+' '+title+' лекция лекции PDF')]);
  }
  matches=(term?list.filter(e=>term.split(/\s+/).every(w=>e[3].includes(w))).sort((a,b)=>(a[3].includes(term)?a[3].indexOf(term):1000)-(b[3].includes(term)?b[3].indexOf(term):1000)):['lagrange','material','strain','continuity','flow-couette','cauchy','ns','fourier','heatbalance'].map(k=>list.find(n=>n[0]===k))).slice(0,60);
  const input=q.value.trim();
@@ -336,8 +342,8 @@ function refresh(){
  const lectureQuery=term.match(/^лекц(?:и[июяй])?[.\s№-]*(\d{1,2})?(?:\s*[,-]\s*(\d{1,2}))?$/);
  if(lectureQuery){
   const no=lectureQuery[1],hits=Hydro.lectures.filter(l=>!no||l.number.split('–').includes(no));
-  matches=hits.map(l=>['lecture:'+l.number,Hydro.lectureName(l)+' · '+l.title+' · PDF','#087668']);
-  if(hits.length===1 && window.Guide)matches.unshift(['guide:'+hits[0].number,Hydro.lectureName(hits[0])+' · Суть курса · Пошаговый разбор','#bc5a25']);
+  matches=hits.map(l=>['lecture:'+l.number,l.title+' · PDF','#087668']);
+  if(hits.length===1 && window.Guide)matches.unshift(['guide:'+hits[0].number,hits[0].title+' · Суть курса','#bc5a25']);
   if(hits.length===1)matches.push(...list.filter(v=>Hydro.topics[v[0]]?.lecture===hits[0].number));
  }else if(window.Bank)matches=Bank.suggestions(input,matches);
  res.innerHTML=matches.length?matches.map(([id,t,color],j)=>'<div id="opt'+j+'" class="result" role="option" data-pos="'+j+'" aria-selected="'+(j===0)+'"><i style="--dot:'+color+'"></i>'+enc(t)+'</div>').join(''):'<p>Ничего не найдено</p>';
@@ -370,7 +376,7 @@ function setIndex(next,scroll=true){
 q.onkeydown=e=>{if(e.key==='Enter')accept(idx);else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();setIndex(idx+(e.key==='ArrowDown'?1:-1))}}
 const menu=$('extras-list'),mb=$('extras-btn');
 function more(v){menu.hidden=!v;mb.setAttribute('aria-expanded',v)}
-$('lecture-menu').innerHTML=Hydro.lectures.map(l=>'<div><a href="'+l.url+'" rel="noopener" target="_blank"><b>'+l.number+'</b><span>'+enc(l.title)+'</span></a><button data-lesson="'+l.id+'" aria-label="На карте · '+enc(l.title)+'" title="Показать на карте"><svg class="ico"><use href="#map"/></svg></button></div>').join('');
+$('lecture-menu').innerHTML=Hydro.lectures.map(l=>'<div><a href="'+l.url+'" rel="noopener" target="_blank"><b aria-hidden="true"></b><span>'+enc(l.title)+'</span></a><button data-lesson="'+l.id+'" aria-label="На карте · '+enc(l.title)+'" title="Показать на карте"><svg class="ico"><use href="#map"/></svg></button></div>').join('');
 $('lecture-menu').onclick=e=>{const k=e.target.closest('[data-lesson]')?.dataset.lesson;if(!k)return;
  more(false);window.Bank?.leave();window.courseSheet();window.CourseAtlas.open(k)};
 mb.onclick=()=>more(menu.hidden);

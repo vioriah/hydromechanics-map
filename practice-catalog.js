@@ -17,6 +17,7 @@ function practiceCatalogEntries() {
       kind: numbered ? 'numbered' : 'concept',
       title: markedName(numbered ? {} : node, task.title),
       citation: taskCitation(task),
+      lookup: [task.alias,task.number,task.page].filter(Boolean).join(' '),
       sources: [task.source],
       concepts: [node, ...(task.related ?? []).map(id => byId.get(id)).filter(Boolean)],
       description: task.prompt
@@ -34,7 +35,7 @@ function practiceCatalogEntries() {
     });
   }
   for(const test of paper.tests) entries.push({
-    kind:test.mode,title:test.title,citation:test.sourceName || 'Самопроверка',sources:['tests'],
+    kind:test.mode,title:materialTestTitle(test),lookup:materialTestLookup(test),citation:test.sourceName || 'Самопроверка',sources:['tests'],
     concepts:[byId.get(test.to)].filter(Boolean),description:test.questions.map(q=>q.prompt).join(' '),
     href:'control.html#'+test.mode+'/'+test.id
   });
@@ -55,7 +56,7 @@ function renderPracticeCatalogEntry(entry) {
   title.textContent = entry.title;
   const caption = document.createElement('span');
   const section = !entry.href && entry.kind !== 'relations' ? partTitles[entry.concepts[0].part - 1] : '';
-  caption.textContent = [entry.citation, section].filter(Boolean).join(' · ');
+  caption.textContent = [...new Set([entry.citation, section].filter(Boolean))].join(' · ');
   action.append(title, caption);
   card.append(action);
   if (entry.pdfs?.length) {
@@ -136,7 +137,7 @@ function setUpPracticeCatalog() {
     // Rebuild on opening to reflect changes in the connection editor.
     entries = practiceCatalogEntries();
     for (const entry of entries) {
-      entry.search = searchText([entry.title, entry.citation, entry.description, practiceKinds.get(entry.kind),
+      entry.search = searchText([entry.title, entry.citation, entry.lookup, entry.description, practiceKinds.get(entry.kind),
         ...entry.concepts.map(node => node.title), ...entry.sources.map(id => sourceNames.get(id))].join(' '));
     }
     filterSources();

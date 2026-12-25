@@ -16,7 +16,12 @@ const controlDocs = document.getElementById('control-docs');
 const availableTests=Object.entries(testKinds).filter(([key])=>paper.tests.some(t=>t.mode===key));
 const controlVariants=Object.fromEntries(availableTests.map(([key])=>[key,paper.tests.filter(test=>test.mode===key).map(test=>{
   const topic=nodes.find(n=>n.id===test.to);
-  return {...test,questions:test.questions.map((q,i)=>({...q,title:'Вопрос '+(i+1),topics:topic ? [[topic.id,topic.title]]:[]}))};
+  const topics = topic ? [[topic.id,topic.title]] : [];
+  return {
+    ...test,
+    title:materialTestTitle(test),
+    questions:test.questions.map(q=>({...q,title:materialQuestionTitle(test,q),topics}))
+  };
 })]));
 for(const [key,label] of availableTests) document.querySelector('.control-switch').append(controlLink(label,'#'+key,''));
 const controlNav = [...document.querySelectorAll('.control-switch a')];
@@ -56,12 +61,18 @@ function controlResponse(variant, index) {
 }
 
 function renderControlQuestion(question, index, state, updateStatus) {
-  const heading = controlElement('h3', question.title);
+  const heading = controlElement('h3');
+  // A custom question may have no title. Show its prompt once, with its formulas.
+  renderMathText(heading, question.title || question.prompt);
   heading.id = 'control-question-' + index;
   const card = controlElement('section', '', 'control-card surface');
   card.setAttribute('aria-labelledby', heading.id);
-  const prompt = controlElement('p');
-  renderMathText(prompt, question.prompt);
+  card.append(heading);
+  if (question.title && question.title !== question.prompt.replace(/\.$/, '')) {
+    const prompt = controlElement('p');
+    renderMathText(prompt, question.prompt);
+    card.append(prompt);
+  }
 
   const field = controlElement('label', 'Мой ответ', 'practice-field');
   const input = controlElement('textarea');
@@ -121,7 +132,7 @@ function renderControlQuestion(question, index, state, updateStatus) {
     item.append(controlLink(label, './#concept=' + encodeURIComponent(id), 'reading-tag reading-tag-link'));
     list.append(item);
   }
-  card.append(heading, prompt, field, review, feedback, list);
+  card.append(field, review, feedback, list);
   return card;
 }
 

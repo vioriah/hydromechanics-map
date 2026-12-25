@@ -19,7 +19,10 @@ const serialize=()=>JSON.stringify({...current,drawings:[]});
 try{
  const saved=JSON.parse(localStorage.getItem(key));
  if(saved&&Array.isArray(saved.rows)&&saved.rows.every(r=>typeof r.value==='string'&&/^#[0-9a-f]{6}$/i.test(r.color))&&saved.extent>=.1&&saved.extent<=1000&&saved.zoom>0&&saved.params){
-  current={...current,...saved,drawings:[]};initial=false
+  current={...current,...saved,drawings:[]};
+  // Restore a saved diagram without the old printed exercise prefix.
+  current.label=String(current.label||'').replace(/^(?:Билет|Коллоквиум|КР [12]|Практика|Термодинамика) № [\d.]+ · /,'');
+  initial=false
  }
 }catch{}
 function save(){if(!initial)try{localStorage.setItem(key,serialize())}catch{}}
