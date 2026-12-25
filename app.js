@@ -223,15 +223,15 @@ function icon(name) {
 
 const markerColors = {
   initiative: ['151,151,151', '78,78,78'],
-  analysis: ['122,148,215', '63,90,146'],
-  geometry: ['93,175,139', '39,105,78'],
-  mechanics: ['224,144,102', '151,76,50'],
-  continuum: ['106,161,194', '56,104,134'],
+  analysis: ['78,185,199', '0,106,120'],
+  geometry: ['131,185,151', '53,105,71'],
+  mechanics: ['234,138,136', '166,57,49'],
+  continuum: ['241,113,154', '172,24,84'],
   differential: ['207,134,162', '144,65,99'],
   applicants: ['156,179,92', '84,112,46'],
-  physics: ['224,177,73', '135,96,27'],
+  physics: ['246,163,29', '146,75,0'],
   ocean: ['92,173,180', '32,101,109'],
-  waves: ['162,112,203', '96,53,132'],
+  waves: ['169,136,216', '112,64,146'],
   atmosphere: ['211,108,103', '125,49,48']
 };
 
@@ -1050,7 +1050,7 @@ function drawPulse(pointOnLine, progress, tone, r) {
   ctx.lineWidth = r * .76;
   ctx.strokeStyle = rgba(tone, .7);
   ctx.stroke();
-  ctx.fillStyle = '#db9d37';
+  ctx.fillStyle = '#f6a31d';
   ctx.beginPath();
   ctx.arc(position.x, position.y, r, 0, 2 * Math.PI);
   ctx.fill();
@@ -1061,7 +1061,7 @@ function drawMarkerNode(item, emphasized) {
   const r = displayRadius(item);
   const phase = (item.id.charCodeAt(0) + item.id.length * 3) % 17;
   const paint = rgba(item, 1);
-  ctx.fillStyle = emphasized ? paint : 'color-mix(in srgb, ' + paint + ' 72%, #fffdf5)';
+  ctx.fillStyle = emphasized ? paint : 'color-mix(in srgb, ' + paint + ' 72%, #f0e6de)';
 
   // The fixed variations give each painted circle a slightly uneven edge.
   ctx.beginPath();

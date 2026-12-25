@@ -2,7 +2,7 @@
 window.PlaneDrawing=(canvas,onPick)=>{
  'use strict';
  const g=canvas.getContext('2d');
- const tau=2*Math.PI,blue='#2466a0',rust='#c95017',teal='#08766b';
+ const tau=2*Math.PI,theme=window.LilyPlots;
  let last=null,model,transform,zoom=1,panX=0,panY=0,raf=0,grid=true,drag=null;
  const digits=n=>Number.isFinite(n)?String(+n.toFixed(3)).replace('.',',').replace('-','−'):'';
  const polar=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
@@ -39,10 +39,11 @@ window.PlaneDrawing=(canvas,onPick)=>{
  }
  function paint(){
   raf=0;if(!last||!canvas.clientWidth||!canvas.clientHeight)return;
+  const {cyan:blue,orange:rust,pink:teal,paper,ink,axis,grid:pale}=theme;
   const {mode,solution,t,lines,part,trial}=last;
   const H=canvas.clientHeight,W=canvas.clientWidth,dpr=Math.min(2,window.devicePixelRatio||1),compact=H<290||W<480;
   if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
-  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#fbfdfd';g.fillRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';
+  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=paper;g.fillRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';
   const [l,r,b,u]=model.bbox,dx=Math.max(1e-8,r-l),dy=Math.max(1e-8,u-b);
   const scale=zoom*Math.min((W-(compact?91:175))/dx,(H-(compact?73:107))/dy);
   if(!(scale>0&&Number.isFinite(scale)))return;
@@ -61,25 +62,25 @@ window.PlaneDrawing=(canvas,onPick)=>{
    if(r<0||!(Number.isFinite(r+lo+hi)))return;
    g.beginPath();g.setLineDash(d);g.arc(X,Y,r*scale,-lo,-hi,true);g.lineWidth=w;g.strokeStyle=col;g.stroke();g.setLineDash([])
   }
-  const text=(s,x,y,col='#61788a',font='13px Inter, sans-serif',align='center')=>{
+  const text=(s,x,y,col=theme.ticks,font='13px Inter, sans-serif',align='center')=>{
    g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;g.fillText(s,x,y)
   };
   function tag(str,x,y,col,white=false){
    const font='600 '+(compact?12:14)+'px Inter, sans-serif';g.font=font;
    const w=g.measureText(str).width+15,h=compact?21:25;
    x=clamp(x,5+w/2,W-w/2-5);y=clamp(y,5+h/2,H-h/2-5);
-   g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,6);g.fillStyle=white?'#ffffffef':col;g.fill();
+   g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,6);g.fillStyle=white?paper+'f5':col;g.fill();
    if(white){g.lineWidth=1;g.strokeStyle=col+'4a';g.stroke()}
-   text(str,x,y+.35,white?col:'white',font)
+   text(str,x,y+.35,white?col:paper,font)
   }
   function dot(pt,col,size=4.8){
-   g.beginPath();g.arc(...pt,size,0,tau);g.fillStyle=col;g.fill();g.strokeStyle='#fff';g.lineWidth=1.65;g.stroke()
+   g.beginPath();g.arc(...pt,size,0,tau);g.fillStyle=col;g.fill();g.strokeStyle=paper;g.lineWidth=1.65;g.stroke()
   }
   const radial=mode==='radial',angle=mode==='polar',round=radial||angle,horizontal=mode==='yx';
   const unit=(compact?38:57)/scale,magnitude=10**Math.floor(Math.log10(unit)),step=[1,2,2.5,5,10].map(n=>n*magnitude).find(n=>n>=unit)||magnitude*10;
   const xl=Math.ceil(-X/(scale*step)),xh=Math.floor((W-X)/(scale*step)),yl=Math.ceil((Y-H)/(scale*step)),yh=Math.floor(Y/(scale*step));
   const outer=Math.max(...[[0,0],[0,H],[W,H],[W,0]].map(([x,y])=>Math.hypot(x-X,y-Y)))/scale;
-  const axis='#687f8e',pale='#e0e9ec',numfont=(compact?'11':'13')+'px Inter, sans-serif';
+  const numfont=(compact?'11':'13')+'px Inter, sans-serif';
   if(grid){
    if(round){
     for(let i=1;i<=Math.min(200,outer/step);i++)arc(i*step,0,tau,pale,1);
@@ -92,7 +93,7 @@ window.PlaneDrawing=(canvas,onPick)=>{
   for(const shape of model.paths){
    const {a,b,cap,base}=shape;
    const poly=[...a,...cap,...b.slice().reverse(),...base].map(p);
-   path(poly,null,0,[],shape.part===part?'#bce5dfc9':'#e0f0eeaa');
+   path(poly,null,0,[],teal+(shape.part===part?'3a':'17'));
    for(const pts of [a,b])path(pts.map(p),teal,compact?1.85:2.35);
    if(shape.part===solution.parts[0]||shape.part.lo!==solution.parts[solution.parts.indexOf(shape.part)-1]?.hi)path([b[0],...base,a[0]].map(p),teal,1.9);
    if(shape.part===solution.parts.at(-1)||shape.part.hi!==solution.parts[solution.parts.indexOf(shape.part)+1]?.lo)path([a.at(-1),...cap,b.at(-1)].map(p),teal,1.9);
@@ -101,7 +102,7 @@ window.PlaneDrawing=(canvas,onPick)=>{
   path([[W-17,Y-3.5],[W-10,Y],[W-17,Y+3.5]],axis,1.5);
   path([[X-3.5,17],[X,10],[X+3.5,17]],axis,1.5);
   const labelFont='italic '+(compact?'16':'20')+'px Georgia,serif';
-  text('x',W-18,Y-15,'#264354',labelFont);text('y',X+15,16,'#264354',labelFont);
+  text('x',W-18,Y-15,ink,labelFont);text('y',X+15,16,ink,labelFont);
   if(grid){
    text('0',X-12,Y+14,axis,numfont);
    const tick=n=>String(+n.toPrecision(5)).replace('.',',').replace('-','−');
@@ -122,14 +123,14 @@ window.PlaneDrawing=(canvas,onPick)=>{
   if(solution.parts.length<15)for(const [i,section]of solution.parts.entries()){
    const n=section.lo;
    if(!round){
-    line(ref(n),ref(section.hi),section===part?blue:'#77a3ca',4);
+    line(ref(n),ref(section.hi),section===part?blue:theme.secondary,4);
     dot(ref(n),blue,3.7);dot(ref(section.hi),blue,3.7);
     if(i>0){
      const bands=solution.slice(n+(section.hi-n)*1e-5);
-     for(const [lo,hi]of bands)line(p(cart(mode,n,lo)),p(cart(mode,n,hi)),'#6589a3',1.25,[4,4])
+     for(const [lo,hi]of bands)line(p(cart(mode,n,lo)),p(cart(mode,n,hi)),theme.secondary,1.25,[4,4])
     }
-   }else if(i>0&&angle)line([X,Y],p(polar(n,outer)),'#a0b7c7',1.1,[5,5]);
-   else if(i>0)arc(n,0,tau,'#a0b7c7',1.1,[5,5])
+   }else if(i>0&&angle)line([X,Y],p(polar(n,outer)),theme.guide,1.1,[5,5]);
+   else if(i>0)arc(n,0,tau,theme.guide,1.1,[5,5])
   }
   if(angle){
    line([X,Y],p(polar(t,outer)),blue,1.45,[6,5]);
@@ -151,7 +152,7 @@ window.PlaneDrawing=(canvas,onPick)=>{
    if(radial)arc(t,lo,hi,c,w);else line(a,b,c,w);
    dot(a,c,5.5);dot(b,c,5.5)
   }
-  if(trial)segment(...trial,'#874bb0',9);
+  if(trial)segment(...trial,theme.violet,9);
   for(const [lo,hi]of lines)segment(lo,hi,rust,compact?3.8:5);
   if(lines.length<=3&&!last.practice){
    for(const [lo,hi]of lines){
@@ -196,6 +197,7 @@ window.PlaneDrawing=(canvas,onPick)=>{
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;
  const scaleBy=f=>{zoom=clamp(zoom*f,.35,16);draw()};
  canvas.addEventListener('wheel',e=>{e.preventDefault();scaleBy(Math.exp(clamp(-e.deltaY,-180,180)*.0017))},{passive:false});
+ window.addEventListener('lilychange',draw);
  new ResizeObserver(draw).observe(canvas);
  return {update,paint,scaleBy,grid:flag=>{grid=flag;draw()},home:()=>{zoom=1;panX=panY=0;draw()}}
 };

@@ -122,8 +122,9 @@ function footer(u){
  '<div class="g-paging">'+(prev?data('read',prev.n,'Назад · '+label(prev.n),'g-link'):'')+
  (next?data('read',next.n,label(next.n)+' · '+next.short,'g-primary'):data('problem','T14.23','Решить задачу 14.23','g-primary'))+'</div></div>';
 }
+const flower='<button type="button" class="lily-art" data-lily-open aria-label="Оформление и фотография «Неоновая лилия»" title="Неоновая лилия · Настроить оформление"><img src="neon-lily.webp" alt="Розовая лилия с бирюзовыми листьями" fetchpriority="high"></button>';
 function reading(u){
- body.innerHTML='<header class="g-head"><div class="g-meta"><span>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+
+ body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+
  '<div class="g-main">'+diagram(u)+'<div class="g-reason"><div class="g-intro"><h3>Ход рассуждения</h3>'+data('expand',1,'Развернуть всё','g-link')+'</div>'+
  '<div id="g-steps">'+u.steps.map((s,i)=>step(u,s,i+1)).join('')+'</div>'+
  '<div class="g-take" id="g-take"><strong>Главный вывод</strong><p>'+r(u.take)+'</p></div>'+topics(u)+quiz(u)+'</div></div>'+footer(u);
@@ -172,7 +173,7 @@ function links(u){
  const edge=(id,why)=>data('links',id,'<span>'+label(id)+'</span><strong>'+byN(id).short+'</strong><p>'+r(why)+'</p>','g-edge');
  const left=incoming(n).map(([a,,why])=>edge(a,why)).join('')||'<div class="g-origin"><strong>Наблюдение</strong><p>Отметим частицу воды. В разное время она занимает разные положения. Сравнивая координаты и время, получаем скорость.</p></div>';
  const right=outgoing(n).map(([,b,why])=>edge(b,why)).join('')||'<div class="g-origin"><strong>Следующий опыт</strong><p>'+r(u.bridge)+'</p>'+data('problem','T14.23','К задаче 14.23','g-link')+'</div>';
- body.innerHTML='<header class="g-head"><div class="g-meta"><span>Связи лекций</span></div><h2>'+u.short+'</h2><p>Выберите связанную тему, чтобы увидеть, на чём она основана и где понадобится дальше.</p></header>'+
+ body.innerHTML='<header class="g-head">'+flower+'<div class="g-meta"><span>Связи лекций</span></div><h2>'+u.short+'</h2><p>Выберите связанную тему, чтобы увидеть, на чём она основана и где понадобится дальше.</p></header>'+
  '<div class="g-trail" aria-label="Цепочка лекций">'+trail+'</div>'+
  '<div class="g-network"><section><h3>Что уже знаем</h3>'+left+'</section>'+
  '<section><h3>Что выводим</h3><div class="g-center"><span>'+label(n)+'</span><strong>'+r(u.title)+'</strong><div class="g-eq">'+(condition[n]?'<small>'+condition[n]+'</small>':'')+math(core[n])+'</div><p>'+r(u.take)+'</p>'+data('read',n,'Разобрать по шагам','g-primary')+'</div></section>'+

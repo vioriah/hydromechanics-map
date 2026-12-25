@@ -3,7 +3,6 @@
 window.Slice3D=(()=>{
  'use strict';
  const {sin,cos,PI,hypot,abs,min,max}=Math;
- const blue='#25649c',orange='#cf561a',white='#ffffff';
  const cache=new WeakMap();
  const good=Number.isFinite;
  const intervals=arr=>(arr||[]).filter(([a,b])=>good(a)&&good(b)&&a<=b);
@@ -102,6 +101,7 @@ window.Slice3D=(()=>{
  }
  function paint({g,width,height,project,scale,state,cut}){
   if(!cut?.solution||!good(cut.t)||width<=0||height<=0)return;
+  const {cyan:blue,orange,paper:white,violet}=window.LilyPlots;
   const {mode,t,s}=cut,{point,patches,edges,rulings,ranges}=section(cut);
   const names=mode==='sph'?'φθρ':mode==='cyl'?'φrz':mode;
   const arcs=mode==='sph'||mode==='cyl';
@@ -126,7 +126,7 @@ window.Slice3D=(()=>{
    function marker(p,color,r){
     g.beginPath();g.arc(p[0],p[1],r,0,PI*2);g.fillStyle=color;g.fill();stroke(white,1.8)
    }
-   world(patches,true);g.fillStyle='rgba(72,145,220,.34)';g.fill('evenodd');
+   world(patches,true);g.fillStyle=blue+'52';g.fill('evenodd');
    if(state.mesh!==false){
     world(rulings);stroke(blue,1,.42)
    }
@@ -157,8 +157,8 @@ window.Slice3D=(()=>{
    }
    if(good(s)&&Array.isArray(cut.trial)&&cut.trial.length===2&&cut.trial.every(good)){
     const trial=cut.trial.map(n=>project(point(s,n)));
-    g.beginPath();path(trial);stroke('#874bb0',10,.85);
-    for(const p of trial)marker(p,'#874bb0',5.5)
+    g.beginPath();path(trial);stroke(violet,10,.85);
+    for(const p of trial)marker(p,violet,5.5)
    }
    const ends=[];
    for(const [lo,hi]of spans){
@@ -179,7 +179,7 @@ window.Slice3D=(()=>{
    g.font='500 '+pixel+'px Inter,Arial,sans-serif';g.textBaseline='middle';g.textAlign='center';
    const h=pixel+11;
    function tag(x,y,w,text,color){
-    g.beginPath();g.roundRect(x,y,w,h,6);g.fillStyle='rgba(255,255,255,.95)';g.fill();
+    g.beginPath();g.roundRect(x,y,w,h,6);g.fillStyle=white+'f5';g.fill();
     stroke(color,1,.24);g.fillStyle=color;g.fillText(text,x+w/2,y+h/2+.5);
     occupied.push([x,y,x+w,y+h])
    }
@@ -207,7 +207,7 @@ window.Slice3D=(()=>{
     const {a,b}=best;
     const tip=[clamp(x,a+3,a+w-3),clamp(y,b+3,b+h-3)];
     g.beginPath();path([lerp([x,y],tip,.36),tip]);stroke(orange,1.25,.9);
-    tag(a,b,w,text,'#a6410d')
+    tag(a,b,w,text,orange)
    }
   }finally{g.restore()}
  }

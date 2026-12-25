@@ -1,55 +1,60 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-lily="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#1b111e">
+<script src="lily.js?v=lily1"></script>
+<link rel="preload" as="image" href="neon-lily.webp">
 <meta name="description" content="Гидромеханика. Интерактивные модели течений, карта понятий, контрольные работы и билеты коллоквиума.">
 <title>Нейрокарта гидромеханики</title>
-<link rel="icon" href="atlas-logo.svg" type="image/svg+xml">
+<link rel="icon" href="atlas-logo.svg?v=lily" type="image/svg+xml">
 <link rel="preload" href="fonts/atlas-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/atlas-700.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="atlas.css?v=9">
-<link rel="stylesheet" href="handbook.css">
-<link rel="stylesheet" href="course.css">
-<script src="atlas-data.js?v=f1857625" defer></script>
-<script src="content.js" defer></script>
-<script src="problems.js" defer></script>
-<script src="diagrams.js?v=9" defer></script>
-<script src="atlas.js?v=9" defer></script>
+<link rel="stylesheet" href="atlas.css?v=lily1">
+<link rel="stylesheet" href="handbook.css?v=lily1">
+<link rel="stylesheet" href="course.css?v=lily1">
+<script src="atlas-data.js?v=lily1" defer></script>
+<script src="content.js?v=lily1" defer></script>
+<script src="problems.js?v=lily1" defer></script>
+<script src="diagrams.js?v=lily1" defer></script>
+<script src="atlas.js?v=lily1" defer></script>
 <script src="katex/katex.min.js" defer></script>
-<script src="tables.js" defer></script>
-<script src="imports.js" defer></script>
-<script src="handbook.js" defer></script>
-<script src="concepts.js" defer></script>
-<script src="lessons.js" defer></script>
-<script src="course.js" defer></script>
-<script src="figures.js" defer></script>
-<script src="guide.js" defer></script>
-<link rel="stylesheet" href="workbench.css">
-<script src="math-engine.js" defer></script>
-<script src="plot.js?v=9" defer></script>
-<link rel="stylesheet" href="sections.css">
-<script src="plane-sections.js" defer></script>
-<script src="solid-sections.js" defer></script>
-<script src="quadrature.js" defer></script>
-<script src="companion.js" defer></script>
-<script src="slice-plane-view.js" defer></script>
-<script src="slice3d.js" defer></script>
-<script src="graph-input.js" defer></script>
-<script src="sections.js?v=9" defer></script>
-<script src="workbench.js?v=9" defer></script>
-<link rel="stylesheet" href="screen.css?v=9">
-<link rel="stylesheet" href="bank.css?v=9">
-<script src="screen.js?v=9" defer></script>
-<script src="bank-drawing.js" defer></script>
-<script src="bank-library.js?v=9" defer></script>
-<script src="photo-ocr.js?v=9" defer></script>
-<script src="iterated.js" defer></script>
-<script src="bank-calc.js?v=9" defer></script>
-<script src="bank.js?v=9" defer></script>
-<link rel="stylesheet" href="guide.css">
+<script src="tables.js?v=lily1" defer></script>
+<script src="imports.js?v=lily1" defer></script>
+<script src="handbook.js?v=lily1" defer></script>
+<script src="concepts.js?v=lily1" defer></script>
+<script src="lessons.js?v=lily1" defer></script>
+<script src="course.js?v=lily1" defer></script>
+<script src="figures.js?v=lily1" defer></script>
+<script src="guide.js?v=lily1" defer></script>
+<link rel="stylesheet" href="workbench.css?v=lily1">
+<script src="math-engine.js?v=lily1" defer></script>
+<script src="lily-plots.js?v=lily1" defer></script>
+<script src="plot.js?v=lily1" defer></script>
+<link rel="stylesheet" href="sections.css?v=lily1">
+<script src="plane-sections.js?v=lily1" defer></script>
+<script src="solid-sections.js?v=lily1" defer></script>
+<script src="quadrature.js?v=lily1" defer></script>
+<script src="companion.js?v=lily1" defer></script>
+<script src="slice-plane-view.js?v=lily1" defer></script>
+<script src="slice3d.js?v=lily1" defer></script>
+<script src="graph-input.js?v=lily1" defer></script>
+<script src="sections.js?v=lily1" defer></script>
+<script src="workbench.js?v=lily1" defer></script>
+<link rel="stylesheet" href="screen.css?v=lily1">
+<link rel="stylesheet" href="bank.css?v=lily1">
+<script src="screen.js?v=lily1" defer></script>
+<script src="bank-drawing.js?v=lily1" defer></script>
+<script src="bank-library.js?v=lily1" defer></script>
+<script src="photo-ocr.js?v=lily1" defer></script>
+<script src="iterated.js?v=lily1" defer></script>
+<script src="bank-calc.js?v=lily1" defer></script>
+<script src="bank.js?v=lily1" defer></script>
+<link rel="stylesheet" href="guide.css?v=lily1">
+<link rel="stylesheet" href="lily.css?v=lily1">
+<link rel="stylesheet" href="lily-map.css?v=lily1">
 </head>
 <body class="atlas studying">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -73,7 +78,7 @@
 <symbol id="expand" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><rect x="6" y="8" width="7" height="5" rx=".5"/></symbol>
 </defs></svg>
 <header class="bar">
-<button id="brand" title="К началу курса"><img src="atlas-logo.svg" alt="" width="44" height="44"><span>Нейрокарта</span></button>
+<button id="brand" title="К началу курса"><img src="atlas-logo.svg?v=lily" alt="" width="44" height="44"><span>Нейрокарта</span></button>
 <h1>Гидромеханика</h1>
 <nav class="modes" aria-label="Режим просмотра">
  <button id="study-mode" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="7" r="2.5"/><path d="M8 17h8a2.5 2.5 0 0 0 0-5H8a2.5 2.5 0 0 1 0-5h8"/></svg>Суть курса</button>

@@ -6,10 +6,10 @@ const params=[[48,55,49,58,34],[65,54,64,75],[50,50,50,50],[30,19,33],[78,80,20]
 const math=(s,displayMode=false)=>katex.renderToString(s,{displayMode,strict:'ignore',throwOnError:true});
 const icon=s=>'<svg class="ico" aria-hidden="true"><use href="#'+s+'"/></svg>';
 const num=x=>Number(x.toFixed(2)).toLocaleString('ru');
-const teal='#007967',blue='#2c79a5',orange='#d16827',grey='#597586',dark='#193d50';
+const teal='var(--cyan,#007967)',blue='var(--aqua,#2c79a5)',orange='var(--marker-point,#d16827)',grey='var(--muted,#597586)',dark='var(--ink,#193d50)';
 const path=(d,c=teal,w=2,extra='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" '+extra+'/>';
 const line=(x,y,u,v,...args)=>path('M'+x+' '+y+'L'+u+' '+v,...args);
-const pin=(x,y,r=5,c=orange)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#fff" stroke-width="2"/>';
+const pin=(x,y,r=5,c=orange)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="var(--panel,#fff)" stroke-width="2"/>';
 const arrow=(x,y,u,v,c=teal,w=2,k=7)=>{
  const a=Math.atan2(v-y,u-x),p=d=>[u-k*Math.cos(a+d),v-k*Math.sin(a+d)].join(' ');
  return line(x,y,u,v,c,w)+path('M'+p(.49)+'L'+u+' '+v+'L'+p(-.49),c,w)
@@ -21,11 +21,11 @@ function channel(i,f,mass){
  const b=mass?1-f*.68:.53,mid=152;
  const h=x=>86*(1-(mass?1-b:b)*Math.exp(-((x-246)**2)/11200));
  const y=(x,t)=>mid+t*h(x),s=(t,a=12,d=448)=>curve(x=>[x,y(x,t)],a,d);
- let g='<path d="'+s(-1)+'L'+s(1,448,12).slice(1)+'Z" fill="#d9f2ed" fill-opacity=".77"/>';
+ let g='<path d="'+s(-1)+'L'+s(1,448,12).slice(1)+'Z" fill="var(--water,#d9f2ed)" fill-opacity=".77"/>';
  if(mass&&i===3)for(let a=0;a<83;a++){let x=18+((a*71)%425);g+=pin(x,y(x,Math.sin(a*83)*.8),2.6,orange)}
  for(const k of [-1,1])g+=path(s(k),dark,3);
  for(const t of [-.72,-.36,0,.36,.72]){
-  g+=path(s(t),t===0?teal:'#6db6b1',t===0?1.85:1.2);
+  g+=path(s(t),t===0?teal:'var(--stream,#6db6b1)',t===0?1.85:1.2);
   for(let x of [39,111,189,263,345,411]){
    const l=11*86/h(x);
    g+=arrow(x-l*.5,y(x-l*.5,t),x+l*.5,y(x+l*.5,t),t===0?teal:blue,1.8,5.5);
@@ -68,7 +68,7 @@ function deform(i,f){
  const a=f*1.57,b=Math.exp(f*.96);
  const finish=corners.map(([x,y])=>i===0?[cx+r*x+220*f,cy+r*y]:i===1?[cx+r*(x*Math.cos(a)+y*Math.sin(a)),cy+r*(y*Math.cos(a)-x*Math.sin(a))]:i===2?[cx+r*x*b,cy+r*y/b]:[cx+r*(x-f*1.65*y),cy+r*y]);
  g+=path(shape(base),grey,2,dash);
- g+='<path d="'+shape(finish)+'" fill="#70d3bf" fill-opacity=".28" stroke="'+teal+'" stroke-width="3"/>';
+ g+='<path d="'+shape(finish)+'" fill="var(--cyan,#70d3bf)" fill-opacity=".28" stroke="'+teal+'" stroke-width="3"/>';
  finish.forEach(([x,y],j)=>{
   if(i===1)g+=arrow(x,y,x+(y-cy)*.37,y-(x-cx)*.37,blue);
   else g+=arrow(x,y,x+(i===0?34:i===2?(x-cx)*.35:(cy-y)*26/r),y+(i===2?(y-cy)*-.48:0),blue);
@@ -101,9 +101,9 @@ function warmth(i,f){
   return [g,'Температура',Math.round(300+300*f)+' К','300 К','600 К']
  }
  g+=label(46,21,'T, °C',dark,'start')+label(443,260,'y/h',dark,'end');
- for(let n=0;n<=9;n+=3)g+=line(55,238-n*19,405,238-n*19,'#bdd7d6',1,dash)+label(42,244-n*19,String(20+n),grey,'end',14);
+ for(let n=0;n<=9;n+=3)g+=line(55,238-n*19,405,238-n*19,'var(--divider,#bdd7d6)',1,dash)+label(42,244-n*19,String(20+n),grey,'end',14);
  const fn=s=>[53+350*s,238-19*u*u*s*(1-s)];
- g+='<path d="'+curve(fn)+'Z" fill="#f9c68a" fill-opacity=".32"/>'+path(curve(fn),orange,3.7);
+ g+='<path d="'+curve(fn)+'Z" fill="var(--warm-fill,#f9c68a)" fill-opacity=".32"/>'+path(curve(fn),orange,3.7);
  g+=line(228,238,228,fn(.5)[1],grey,1.5,dash)+pin(...fn(.5),6)+label(228,fn(.5)[1]-15,num(t)+' °C',orange,'middle',18);
  if(u>.6&&i===0)g+=arrow(182,211,97,211,blue,2.5)+arrow(274,211,359,211,blue,2.5);
  for(let n=0;n<3;n++)g+=label(53+175*n,261,['0','0,5','1'][n],grey);
@@ -112,8 +112,8 @@ function warmth(i,f){
 function blend(i,f){
  const c=Math.round(16*f),j=0.4*(8-c),l=65,r=400,Y=a=>224-10.2*a;
  let g=arrow(l,225,l,32,grey)+arrow(l,224,433,224,grey)+label(50,23,'c, %')+label(427,245,'x, м');
- for(let a=0;a<=16;a+=4)g+=line(l,Y(a),r,Y(a),'#ccddde',1,dash)+label(46,Y(a)+5,a,grey);
- g+='<path d="M65 224V'+Y(8)+' L400 '+Y(c)+' V224Z" fill="#d1eeeb" opacity=".72"/>'+line(l,Y(8),r,Y(c),teal,3);
+ for(let a=0;a<=16;a+=4)g+=line(l,Y(a),r,Y(a),'var(--divider,#ccddde)',1,dash)+label(46,Y(a)+5,a,grey);
+ g+='<path d="M65 224V'+Y(8)+' L400 '+Y(c)+' V224Z" fill="var(--water,#d1eeeb)" opacity=".72"/>'+line(l,Y(8),r,Y(c),teal,3);
  g+=pin(l,Y(8),5,teal)+pin(r,Y(c))+label(l,246,'0')+label(r,Y(c)-13,c+' %',orange)+label(393,246,'0,5');
  if(i===0)g+=label(231,37,'Доля воды справа   '+(100-c)+' %',blue);
  else{
@@ -125,7 +125,7 @@ function blend(i,f){
 }
 function rotating(i,f){
  const w=(f-.5)*4,k=i===0?42:26,dy=i===0?w*k:2*w*k*(i===1?1:-1);
- let g='<circle cx="191" cy="147" r="109" fill="#e6f2f1" stroke="#9fbdbf" stroke-width="1.6"/>';
+ let g='<circle cx="191" cy="147" r="109" fill="var(--water,#e6f2f1)" stroke="var(--divider,#9fbdbf)" stroke-width="1.6"/>';
  g+=line(50,147,399,147,grey,1.1,dash)+line(191,30,191,263,grey,1.1,dash)+line(191,147,286,147,teal,3);
  const polar=t=>[191+86*Math.cos(t),147-86*Math.sin(t)],sign=Math.sign(w);
  if(sign){g+=path(curve(polar,Math.PI,Math.PI-sign*.92),blue,2)+arrow(...polar(Math.PI-sign*.90),...polar(Math.PI-sign*.95),blue,2,7)}
@@ -159,7 +159,7 @@ function compressGas(i,f){
  const v=(100-Math.round(60*f))/100,X=v=>60+500*(v-.4),Y=p=>243-p*46;
  const powers=[1,1.4,1.2],colors=[teal,orange,blue],n=powers[i],p=v**(-n),paint=colors[i];
  let g=arrow(54,243,435,243,grey)+arrow(54,243,54,26,grey)+label(29,22,'p/p₁')+label(426,267,'V/V₁');
- for(let j=1;j<5;j++)g+=line(54,Y(j),375,Y(j),'#c6dadd',1,dash)+label(36,Y(j)+5,j,grey);
+ for(let j=1;j<5;j++)g+=line(54,Y(j),375,Y(j),'var(--divider,#c6dadd)',1,dash)+label(36,Y(j)+5,j,grey);
  for(let z of [.4,.6,.8,1])g+=label(X(z),265,num(z),grey);
  for(let j of [0,2,1])g+=path(curve(t=>[X(t),Y(t**(-powers[j]))],.4,1),colors[j],i===j?3.5:1.6,i===j?'':'opacity=".45"');
  g+=line(X(v),Y(p),X(v),243,paint,1.5,dash)+pin(X(v),Y(p),6,paint);

@@ -1,0 +1,237 @@
+/* The six unmodified colours from photograph 04. Light paper uses darker
+   accents so the same marks remain legible at small sizes. */
+:root[data-lily]{
+ --wine:#2b0000;--violet:#4c3069;--fuchsia:#df3877;--blossom:#fc7aa1;--ivory:#f0e6de;--lagoon:#62cfdc;
+ --accent:var(--pink);--tint:color-mix(in srgb,var(--accent) 14%,var(--surface));
+ --tint-hover:color-mix(in srgb,var(--accent) 21%,var(--surface));
+ --marker-point:var(--accent);--warm-fill:var(--marker-point);--text:var(--ink);
+ --green:var(--accent);--canvas:var(--bg);--paper:var(--surface);
+ --text-soft:color-mix(in srgb,var(--ink) 84%,var(--muted));
+ --paper-grid:color-mix(in srgb,var(--cyan) 9%,transparent);
+ --shadow:0 13px 45px #0d03102b;
+ --ly-gap:clamp(24px,3.35cqw,54px);
+ color-scheme:dark;accent-color:var(--accent)
+}
+:root[data-lily="dark"]{
+ --bg:#1b111e;--surface:#211625;--panel:#291d31;--soft:#33243b;
+ --ink:#f9eee9;--muted:#c1b1c4;--line:#433047;--divider:#745476;
+ --on-accent:#280d1b;--cyan:#62cfdc;--pink:#fc7aa1;--lilac:#cea8ff;--gold:#ffc26c;--sage:#9ed4b0;
+ --aqua:#92e6ee;--water:#174653;--stream:#449eac;--cool:#25416b;
+ --warn:#ffaf96;--warn-bg:#462731;--success-bg:#183a32;--plot-bg:#241a2c;--plot-text:#f0e6de;
+ --pic-border:#ffffff20;--pic-shade:#1b111e
+}
+:root[data-lily="light"]{
+ color-scheme:light;
+ --bg:#fffaf7;--surface:#fffefd;--panel:#f8f1ef;--soft:#f4ebef;
+ --ink:#2b1121;--muted:#6b566b;--line:#e7d9e0;--divider:#b899ab;
+ --on-accent:#ffffff;--cyan:#006a78;--pink:#ac1854;--lilac:#704092;--gold:#924b00;--sage:#356947;
+ --aqua:#005765;--water:#cdeff2;--stream:#5199a1;--cool:#cbdff6;
+ --warn:#9d392f;--warn-bg:#ffe9da;--success-bg:#e2f5e9;--plot-bg:#f3f7f8;--plot-text:#2b1121;
+ --tint:color-mix(in srgb,var(--accent) 10%,var(--surface));
+ --tint-hover:color-mix(in srgb,var(--accent) 16%,var(--surface));
+ --pic-border:#43153419;--pic-shade:#fffaf7
+}
+:root[data-accent="lagoon"],:root[data-accent="sage"]{--marker-point:var(--pink)}
+:root[data-lily] ::selection{color:var(--on-accent);background:var(--accent)}
+html[data-lily],html[data-lily] body{background-color:var(--bg);color:var(--ink);scrollbar-color:var(--divider) var(--bg)}
+html[data-lily] input::placeholder,html[data-lily] textarea::placeholder{color:var(--muted);opacity:.89}
+html[data-lily] option,html[data-lily] optgroup{background:var(--surface);color:var(--ink)}
+html[data-lily] *:focus-visible{outline-color:var(--accent)}
+html[data-lily] .bar{gap:clamp(7px,.85vw,15px)}
+.bar #brand{gap:8px}
+#brand>img,.control-topbar .brand img{display:block;flex:none;object-fit:contain}
+.bar .modes{background:var(--panel);margin-left:clamp(1px,.6vw,10px);border-radius:11px}
+.bar .modes button{color:var(--muted);padding-inline:clamp(9px,.94vw,15px)}
+.bar .modes button[aria-pressed=true]{color:var(--accent);border-color:var(--line);background:var(--surface);box-shadow:0 1px 5px #12091712}
+.bar .modes button:hover{color:var(--accent)}
+.bar .query{background:var(--bg);border-color:var(--line)}
+.bar .query:focus-within{border-color:var(--accent)}
+.bar #finder:not(.search-open){min-width:160px;flex-shrink:1}
+.bar .reference{padding-inline:14px;font-weight:600}
+.bar .reference:hover,.g-primary:hover,#bank button.bk-primary:hover{filter:brightness(1.09)}
+.bar #extras{margin-left:0}
+.ly-tools,.ly-modes,#lily-settings header,#lily-settings footer,.ly-credit{display:flex;align-items:center}
+.ly-tools{gap:2px;flex:none;color:var(--muted);align-self:center}
+.ly-tools button,#lily-settings button{display:flex;align-items:center;justify-content:center;border:0;margin:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:normal;box-shadow:none;min-width:0;transition:background .15s,color .15s}
+.ly-tools button,#lily-settings header button{height:38px;width:36px;border-radius:10px}
+.ly-tools button:hover,#lily-settings header button:hover{background:var(--soft);color:var(--accent)}
+.ly-tools [data-lily-open]{color:var(--accent)}
+.ly-tools svg,#lily-settings svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+html[data-lily=dark] .ly-tools [data-swap] svg:last-child,html[data-lily=light] .ly-tools [data-swap] svg:first-child{display:none}
+.topbar .ly-tools{margin:0 13px 0 0}
+
+.topbar.control-topbar .control-nav{margin-left:auto}
+#lily-settings{box-sizing:border-box;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:21px;position:fixed;inset:0;margin:auto 24px auto auto;width:min(414px,100% - 26px);padding:0;max-height:calc(100dvh - 30px);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;font:400 16px/1.45 Inter,system-ui,sans-serif;text-align:left;max-width:none}
+#lily-settings:not([open]){display:none}
+#lily-settings::backdrop{background:#110b1d40}
+#lily-settings .ly-wrap{padding:20px 23px 22px}
+#lily-settings :is(header,footer){position:static;justify-content:space-between;background:transparent;border:none;margin:0;padding:0;gap:6px}
+#lily-settings header{margin:0 -5px 13px 0}
+#lily-settings h2{font:700 1.45rem/1.13 Inter,system-ui,sans-serif;letter-spacing:-.047em;color:var(--ink);margin:0}
+#lily-settings h3{font-size:1rem;letter-spacing:-.02em;color:var(--ink);margin:20px 0 11px}
+#lily-settings .ly-picture{display:block;position:relative;border-radius:13px 13px 0 0;overflow:hidden;text-decoration:none}
+.ly-picture img{display:block;width:100%;height:clamp(105px,20vh,178px);object-fit:cover;object-position:center 79%}
+.ly-picture span{position:absolute;right:10px;bottom:10px;font:500 .8rem/1.3 Inter,system-ui,sans-serif;background:#190d1dd9;color:#fff6ef;padding:7px 10px;border:1px solid #fffcf530;border-radius:8px;display:flex;align-items:center;gap:6px}
+#lily-settings .ly-picture svg{height:15px;width:15px}
+.ly-picture:hover span{background:#2b0000}
+.ly-colors{height:17px;display:grid;grid-template-columns:repeat(6,1fr);border-radius:0 0 10px 10px;overflow:hidden}
+.ly-modes{margin-top:21px;padding:4px;background:var(--panel);border-radius:11px;gap:3px}
+#lily-settings .ly-modes button{width:50%;gap:8px;padding:9px;font-size:.9rem;color:var(--muted);border-radius:8px}
+#lily-settings .ly-modes [aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 5px #1b09201c;font-weight:700}
+#lily-settings .ly-modes svg{width:17px;height:17px}
+#lily-settings .ly-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#lily-settings .ly-options button{border:1px solid var(--line);border-radius:11px;justify-content:flex-start;text-align:left;padding:11px;gap:10px;font-weight:600;font-size:.915rem;line-height:1.23}
+#lily-settings .ly-options button:hover{border-color:var(--sample)}
+#lily-settings .ly-options button[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
+#lily-settings .ly-options i{display:grid;flex:none;place-items:center;width:29px;aspect-ratio:1;background:var(--sample);border-radius:50%;color:var(--on-accent)}
+#lily-settings .ly-options i svg{width:17px;height:17px;stroke-width:2.7}
+#lily-settings .ly-options [aria-pressed=false] svg{display:none}
+#lily-settings small{display:block;font:500 .765rem/1.3 ui-monospace,Consolas,monospace;color:var(--muted);margin-top:4px}
+.ly-credit{justify-content:space-between;flex-wrap:wrap;gap:4px 10px;color:var(--muted);font-size:.79rem;margin:13px 0 18px}
+.ly-credit strong{font-weight:500}
+#lily-settings footer{border-top:1px solid var(--line);padding-top:16px}
+#lily-settings footer button{font-size:.9rem;font-weight:600;color:var(--muted);padding:10px 0}
+#lily-settings footer button:hover{color:var(--accent)}
+#lily-settings footer button.ly-done{font-weight:700;color:var(--on-accent);background:var(--accent);padding:10px 24px;border-radius:10px}
+#lily-settings footer button.ly-done:hover{filter:brightness(1.07)}
+/* Course. The photograph occupies the edge of the reading column.
+   The copy stays on paper even where the longer questions wrap. */
+#course-views{background:var(--surface)}
+#course-views #capstone{color:var(--accent)}
+#syllabus button[aria-current=step]{box-shadow:inset 3px 0 var(--accent)}
+#syllabus .g-group{color:var(--muted);letter-spacing:.11em}
+#syllabus button:hover{color:var(--ink)}
+#syllabus button i{color:var(--sage)}
+#g-body{padding-inline:var(--ly-gap);padding-top:0}
+#lesson .g-head{position:relative;isolation:isolate;overflow:hidden;margin:0 calc(-1 * var(--ly-gap));padding:clamp(24px,3.6vh,42px) 36% clamp(23px,3.65vh,44px) var(--ly-gap);min-height:210px;background:var(--bg)}
+#lesson .g-head .lily-art{position:absolute;display:block;inset:0 0 0 auto;width:45%;z-index:-1;outline-offset:-5px;overflow:hidden;background:var(--bg);border-radius:0}
+#lesson .g-head .lily-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 77%;mask-image:linear-gradient(to right,transparent 0%,#0001 18%,#000c 48%,#000 67%),linear-gradient(to top,transparent 0%,#000c 22%,#000 62%);mask-composite:intersect}
+#lesson .g-head .g-meta{justify-content:flex-start;gap:17px}
+#lesson .g-head .g-source{border-left:1px solid var(--divider);padding-left:16px;font-size:.82rem}
+#lesson .g-head h2{font-size:clamp(1.72rem,2.45cqw,2.46rem);letter-spacing:-.041em;line-height:1.14;text-wrap:balance;margin:12px 0 13px}
+#lesson .g-head p{color:var(--text-soft);font-size:clamp(1rem,1.16cqw,1.08rem);text-wrap:pretty}
+#lesson .g-main{margin-top:5px}
+#lesson .g-trail{margin-top:3px}
+#lesson .g-illustration{background:var(--plot-bg);border-color:var(--line)}
+#lesson .g-visual,#lesson .demonstration{background-color:var(--plot-bg);background-image:radial-gradient(circle,var(--paper-grid) 1px,transparent 1.05px);background-size:17px 17px}
+#lesson .drawing text{stroke:var(--plot-bg);stroke-width:3px}
+#lesson .g-control{background:var(--plot-bg)}
+#lesson .readout label{color:var(--ink)}
+#lesson .g-eq{background:color-mix(in srgb,var(--lilac) 9%,var(--surface));color:var(--ink)}
+#lesson .g-memory summary{color:var(--cyan)}
+#lesson .g-memory{border-left-color:var(--cyan)}
+#lesson .g-take{background:var(--tint)}
+#lesson .g-take strong,.g-bridge strong{color:var(--accent)}
+#lesson .g-source:hover{color:var(--accent)}
+#lesson .g-choices button.right,#g-feedback.right{color:var(--sage);background:var(--success-bg)}
+#lesson .g-choices button.wrong,#g-feedback.wrong{color:var(--warn);background:var(--warn-bg)}
+#lesson .g-center{background:var(--tint)}
+#lesson .g-visual .drawing{overflow:visible}
+#lesson .g-control output,#lesson .adjust output{color:var(--accent)}
+#lesson .g-control input,#adjust{accent-color:var(--accent)}
+#lesson .g-source,#lesson .g-deps,#lesson .g-under .g-link{font-size:.875rem}
+#lesson .g-step h4>button{font-size:1.025rem}
+#lesson .g-step h4>button:not([aria-expanded=true]):hover{color:var(--accent)}
+#lesson .is-open h4 .g-chevron{color:var(--accent)}
+#lesson .g-head .g-meta>span{font-size:.89rem;letter-spacing:.015em}
+#lesson .limits button{color:var(--muted)}
+#lesson .g-deps b{color:var(--accent)}
+#lesson .g-actions .g-link{background:var(--tint);color:var(--accent)}
+#lesson .g-actions .g-link:hover{background:var(--tint-hover)}
+#workbench .track-head{color:var(--cyan)}
+#workbench .lab-track input[type=range]{accent-color:var(--cyan)}
+#workbench #live-limits{color:var(--gold)}
+#workbench :is(input,select),#bank :is(input,select,textarea){color:var(--ink)}
+#bank .bk-search input{background:none}
+#workbench .expr textarea:not(:hover,:focus){background:var(--bg)}
+#workbench .expr textarea:focus{border-color:var(--accent)}
+#workbench select option,#bank select option{background:var(--surface);color:var(--ink)}
+html[data-lily] #bk-photo{color-scheme:light}
+html[data-lily] .float{box-shadow:var(--shadow)}
+@media(min-width:1570px){
+ #lesson .g-head .lily-art img{mask-image:linear-gradient(to right,transparent 8%,#000c 48%,#000 65%,transparent 100%),linear-gradient(to top,transparent,#000c 22%,#000 62%)}
+}
+@media(max-width:1330px){
+ .bar #brand>span{display:none}
+ .bar .modes{margin-left:0}
+ .bar .modes button{padding-inline:11px}
+}
+@media(max-width:1150px){
+ .bar .modes button{padding-inline:9px}
+ .bar .reference span{display:none}
+ .bar .reference{width:40px;padding:0;flex:none}
+}
+@media(max-width:940px){
+ .bar #brand img{width:34px;height:34px}
+ .bar .modes button{padding-inline:9px}
+ .bar #finder.search-open{background:var(--surface)}
+}
+@media(max-width:740px){
+ .bar .modes button{padding-inline:6px}
+ .bar .modes{margin-left:0}
+ .bar #brand img{width:28px;height:28px}
+ .bar{padding-inline:10px}
+ #lily-settings{margin:auto}
+ .ly-tools,.bar #extras{margin:0}
+ .ly-tools button{width:32px}
+}
+@media(max-width:630px){
+ .bar #brand{display:none}
+ html[data-lily] .bar{gap:2px;padding-inline:7px;height:58px}
+ .bar .modes button{font-size:.799rem;padding-inline:5px}
+ .bar .square,.bar .reference,.ly-tools button{width:32px}
+ .bar .reference{background:transparent;color:var(--ink)}
+ .topbar .ly-tools{margin:0 4px}
+ .topbar .brand{padding-inline:8px}
+}
+@media(max-width:490px){
+ .ly-tools [data-swap]{display:none}
+ .topbar.control-topbar{gap:0;padding-inline:0}
+ .topbar.control-topbar .brand{font-size:1rem}
+ .control-topbar .brand:before{width:26px}
+ .topbar:not(.control-topbar) .brand>span:not(.brand-mark){display:none}
+ .bar .modes button{font-size:.75rem;padding-inline:4px}
+ .bar .square,.bar .reference,.ly-tools button{width:29px}
+ #lily-settings .ly-wrap{padding:16px 17px}
+}
+@media(max-width:374px){
+ .bar .modes button{font-size:.715rem;padding-inline:3px}
+ .bar .square,.bar .reference,.ly-tools button{width:26px}
+ html[data-lily] .bar{gap:0;padding-inline:4px}
+ #lily-settings .ly-options button{font-size:.815rem;gap:6px;padding-inline:6px}
+}
+@container explain (max-width:1060px){
+ #g-body{--ly-gap:24px;padding-inline:24px}
+ #lesson .g-head{padding-right:33%}
+ #lesson .g-head .lily-art{width:41%}
+}
+@container explain (max-width:739px){
+ #g-body{--ly-gap:var(--space);padding-inline:var(--space)}
+ #lesson .g-head{padding:18px var(--space) 17px;min-height:0}
+ #lesson .g-head .lily-art{height:170px;width:41%}
+ #lesson .g-head .g-meta{gap:9px}
+ #lesson .g-head .g-source{font-size:.8rem;padding-left:9px}
+ #lesson .g-head h2{font-size:clamp(1.38rem,4.55cqw,1.74rem);max-width:69%;margin:11px 0 14px;line-height:1.18;text-wrap:pretty}
+ #lesson .g-head p{font-size:1rem;line-height:1.5}
+ #lesson .g-head h2{min-height:105px}
+ #lesson .g-head .lily-art img{mask-image:linear-gradient(to right,transparent,#000 54%),linear-gradient(to top,transparent,#0000 3%,#000 51%)}
+ #lesson .g-step h4>button{font-size:1rem}
+ #lesson .g-source{font-size:.8rem}
+ #lesson .g-actions{column-gap:8px}
+}
+@container explain (max-width:510px){
+ #lesson .g-head .lily-art{width:39%;height:148px}
+ #lesson .g-head h2{font-size:1.38rem;min-height:83px}
+ #lesson .g-actions .g-link{padding-inline:8px}
+}
+@media(max-height:680px){
+ #lily-settings .ly-picture img{height:86px}
+ #lily-settings .ly-options button{padding-block:8px}
+ #lily-settings .ly-wrap{padding-block:13px}
+ #lily-settings .ly-modes,#lily-settings h3{margin-top:12px}
+ #lily-settings .ly-credit{margin:10px 0}
+}
+@container explain (max-width:360px){
+ #lesson .g-head .g-source{background:var(--bg);padding-right:6px;border-radius:0 6px 6px 0}
+ #lesson .g-head .lily-art{width:36%}
+}

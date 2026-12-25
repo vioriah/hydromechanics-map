@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const {renderers,teal,blue,orange,grey,dark,num,label,arrow,line,path,curve,pin,dash}=window.HydroFigures;
-const pale='#bdd7d6';
+const pale='var(--divider,#bdd7d6)';
 const circle=(x,y,r,stroke,fill='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+stroke+'" fill="'+fill+'" stroke-width="'+w+'"/>';
 const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
 const area=(d,c,opacity=.35)=>'<path d="'+d+'Z" fill="'+c+'" opacity="'+opacity+'"/>';
@@ -11,7 +11,7 @@ const round=x=>num(Math.abs(x)<.005?0:x);
 function gradient(f){
  const deg=angle(f),a=deg*Math.PI/180,c=Math.cos(a),x=230+108*c,y=171-108*Math.sin(a);
  let g=label(230,24,'T = 20 + 2x (x в метрах)',dark);
- const colors=['#deeff9','#e5f6f7','#f4f7e8','#ffedd9'];
+ const colors=['var(--cool,#deeff9)','var(--water,#e5f6f7)','var(--success-bg,#f4f7e8)','var(--warn-bg,#ffedd9)'];
  for(let k=0;k<5;k++){
   const u=42+94*k;
   if(k<4)g+=rect(u,42,94,158,colors[k]);
@@ -39,7 +39,7 @@ function couette(f){
  // A marked square after a fixed interval. Displacement is proportional to height.
  const x=251,a=64,b=206,t=b-a,xt=x+(242-t)*f,xb=x+(242-b)*f;
  const d='M'+xt+' '+t+'h'+a+'L'+(xb+a)+' '+b+'h-'+a+'Z';
- g+=path('M'+x+' '+t+'h'+a+'v'+a+'h-'+a+'Z',grey,1.6,dash)+area(d,'#97e3d0')+path(d,teal,2.5);
+ g+=path('M'+x+' '+t+'h'+a+'v'+a+'h-'+a+'Z',grey,1.6,dash)+area(d,'var(--cyan,#97e3d0)')+path(d,teal,2.5);
  for(const [l,y] of [[xt,t],[xb,b]])for(const u of [l,l+a])g+=pin(u,y,5,orange);
  return [g,'Скорость верхней пластины',num(u)+' м/с','0 м/с','4 м/с'];
 }
@@ -64,7 +64,7 @@ function vortices(f){
   g+=label(x,25,solid?'Вращение как целое':'Потенциальный вихрь',dark,'middle',15);
   for(let i=1;i<=5;i++)g+=circle(x,122,16*i,pale);
   g+=circle(x,122,R,color,'none',2.6)+line(x,122,x+R,122,grey,1.5,dash);
-  g+=solid?pin(x,122,4,teal):circle(x,122,4,grey,'#ffffff',2);
+  g+=solid?pin(x,122,4,teal):circle(x,122,4,grey,'var(--panel,#ffffff)',2);
   for(const s of [-1,1])g+=arrow(x+s*R,122,x+s*R,122-s*25*v,orange,2.8,7);
   g+=label(x,229,solid?'v = Ωr':'v = m/r',color)+label(x,253,'Γ = '+num(2*Math.PI*r*v)+' м²/с',color,'middle',17);
   g+=label(x,278,solid?'Ω = 1 рад/с':'m = 1 м²/с',grey,'middle',14);
@@ -76,7 +76,7 @@ function masses(f){
  let g=label(230,29,'Центр масс двух точек',dark,'middle',17);
  g+=line(58,137,402,137,pale,5)+line(x,85,x,203,orange,1.8,dash);
  for(const [u,w] of [[58,1],[402,m]]){
-  g+=circle(u,137,17*Math.sqrt(w),teal,'#a7e5d9',2)+pin(u,137,4,teal)+label(u,85,num(w)+' кг',teal,'middle',17);
+  g+=circle(u,137,17*Math.sqrt(w),teal,'var(--stream,#a7e5d9)',2)+pin(u,137,4,teal)+label(u,85,num(w)+' кг',teal,'middle',17);
  }
  g+=label(x,68,'C',orange,'middle',19)+pin(x,137,7,orange);
  g+=arrow(42,203,438,203,grey,1.6);
@@ -90,7 +90,7 @@ function masses(f){
 function stress(f){
  const deg=angle(f),a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),tx=-2*c+s,ty=c-3*s;
  const x=140,y=150;
- let g=circle(x,y,109,pale,'#edf8f6',1.4);
+ let g=circle(x,y,109,pale,'var(--water,#edf8f6)',1.4);
  g+=arrow(17,y,268,y,pale,1.6)+arrow(x,272,x,27,pale,1.6);
  g+=label(268,141,'x',grey)+label(126,28,'y',grey);
  g+=line(x-104*s,y-104*c,x+104*s,y+104*c,dark,4);
@@ -126,7 +126,7 @@ function example(f){
  let g=label(115,29,'Скорость, м/с',teal,'middle',16)+label(345,29,'Температура, °C',orange,'middle',16);
  const at=t=>base-h*t;
  for(const x of [44,272]){
-  g+=rect(x,54,144,h,'#eaf5f5');
+  g+=rect(x,54,144,h,'var(--water,#eaf5f5)');
   for(let k=1;k<4;k++)g+=line(x,at(k/4),x+144,at(k/4),pale,1,dash);
   for(const y of [54,base])g+=line(x-10,y,x+154,y,dark,3);
  }
@@ -135,7 +135,7 @@ function example(f){
   const [x,y]=v(k/6);
   if(x>46)g+=arrow(44,y,x,y,blue,1.9,Math.min(6,(x-44)/2));
  }
- g+=path(curve(v),teal,3)+area(curve(temp),'#ffc582')+path(curve(temp),orange,3);
+ g+=path(curve(v),teal,3)+area(curve(temp),'var(--warm-fill,#ffc582)')+path(curve(temp),orange,3);
  for(const t of [0,.5,1])g+=pin(...v(t),5,teal)+pin(...temp(t),5,orange);
  for(const [y,z] of [[54,'h'],[126,'h/2'],[198,'0']])g+=label(230,y+5,z,grey);
  for(const [x,z] of [[44,'0'],[188,'4'],[272,'20'],[416,'24']])g+=label(x,218,z,grey,'middle',14);

@@ -1,5 +1,6 @@
 // Orthographic camera with a shared scale on the three coordinate axes.
 window.PlotView=(canvas,get,save)=>{
+ const theme=window.LilyPlots;
  const g=canvas.getContext('2d',{alpha:false});
  let width=0,height=0,project,scale,raf=0;
  const drawLine=(a,b,color,w=1)=>{
@@ -9,16 +10,16 @@ window.PlotView=(canvas,get,save)=>{
   drawLine(a,b,color,w);const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
   for(const a of [angle-Math.PI/4,angle+Math.PI/4])drawLine(b,[b[0]-k*Math.cos(a),b[1]-k*Math.sin(a)],color,w)
  }
- const text=(s,x,y,col='#557083',size=12)=>{g.font='500 '+size+'px Inter, sans-serif';g.fillStyle=col;g.fillText(s,x,y)};
+ const text=(s,x,y,col=theme.ticks,size=12)=>{g.font='500 '+size+'px Inter, sans-serif';g.fillStyle=col;g.fillText(s,x,y)};
  function paint(){
   raf=0;
   if(!canvas.clientWidth||!canvas.clientHeight)return;
-  const state=get(),{dim,extent:L,zoom,yaw,pitch,panX,panY,drawings}=state,tilted=dim===3;
+  const state=get(),{dim,extent:L,zoom,yaw,pitch,panX,panY}=state,tilted=dim===3;
   const dpr=Math.min(2,window.devicePixelRatio||1);
   width=canvas.clientWidth;height=canvas.clientHeight;
   if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)}
   g.setTransform(dpr,0,0,dpr,0,0);
-  g.fillStyle='#fbfdfd';g.fillRect(0,0,width,height);g.lineJoin='round';g.lineCap='round';
+  g.fillStyle=theme.paper;g.fillRect(0,0,width,height);g.lineJoin='round';g.lineCap='round';
   scale=Math.min(width,height)*(tilted?.353:.432)/L*zoom;
   let cx=width*.5+panX,cy=height*.5+panY;
   const cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -38,14 +39,14 @@ window.PlotView=(canvas,get,save)=>{
    }
   }
   const major=Math.pow(10,Math.floor(Math.log10(L*.62))),step=[.2,.5,1,2,5,10].map(x=>major*x).find(h=>h>=L/5.2)||major;
-  const axes=tilted?['x','y','z']:['x','y'],col=tilted?['#ba5031','#027965','#285f9c']:['#496575','#496575'];
+  const axes=tilted?['x','y','z']:['x','y'],col=tilted?theme.axes:[theme.axis,theme.axis];
   if(state.grid){
    for(let i=-Math.floor(L/step);i<=Math.floor(L/step);i++){
     const s=i*step;
     if(i===0)continue;
     for(let j=0;j<2;j++){
      const q=k=>project(j?[s,k]:[k,s]);
-     drawLine(q(-L),q(L),'#dfe9ec');
+     drawLine(q(-L),q(L),theme.grid);
      if(state.axes&&(!tilted||i%2===0)){const p=q(0);text(+s.toPrecision(4),p[0]+(j?-4:5),p[1]+(j?16:-4))}
     }
    }
@@ -58,6 +59,7 @@ window.PlotView=(canvas,get,save)=>{
    }
    if(!tilted)text('0',cx-13,cy+15);
   }
+  const drawings=state.drawings.map(d=>({geo:d.geo,color:theme.series(d.color,d.customColor)}));
   const faces=[];
   for(const {geo,color} of drawings){
    if(!geo)continue;
@@ -81,7 +83,9 @@ window.PlotView=(canvas,get,save)=>{
     const a=face[0],u=face[1].map((v,i)=>v-a[i]),v=face[3].map((v,i)=>v-a[i]);
     const nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
     const l=Math.hypot(nx,ny,nz)||1,shade=.12+.57*Math.abs((-.31*nx-.52*ny+.79*nz)/l);
-    const rgb=base.map(v=>Math.min(255,Math.round(v+(255-v)*shade)));
+    // Light scenes reflect the surrounding paper. Dark scenes retain the colored mesh.
+    const weight=theme.dark?.81-shade:shade;
+    const rgb=base.map((v,i)=>Math.round(v+(theme.shading[i]-v)*weight));
     faces.push({pts,d:pts.reduce((s,p)=>s+p[2],0),fill:'rgb('+rgb.join(',')+')',color})
    }
   }
@@ -100,7 +104,7 @@ window.PlotView=(canvas,get,save)=>{
    g.strokeStyle=color;g.lineWidth=geo.vertices?1.55:2.45;g.stroke();
    for(const [a,b,m]of geo.arrows){g.globalAlpha=.55+.4*Math.min(1,m);arrow(project(a),project(b),color,1.6,5)}
    g.globalAlpha=1;
-   for(const p of geo.points){const a=project(p);g.beginPath();g.arc(a[0],a[1],5,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle='white';g.lineWidth=1.7;g.stroke()}
+   for(const p of geo.points){const a=project(p);g.beginPath();g.arc(a[0],a[1],5,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle=theme.paper;g.lineWidth=1.7;g.stroke()}
   }
   if(state.cut&&window.Slice3D)Slice3D.paint({g,width,height,project,scale,state,cut:state.cut});
  }
@@ -125,6 +129,7 @@ window.PlotView=(canvas,get,save)=>{
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{fingers.delete(e.pointerId);if(!fingers.size){canvas.classList.remove('moving');save()}};
  canvas.oncontextmenu=e=>e.preventDefault();
  canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();zoomAt(Math.exp(-clamp(e.deltaY,-200,200)*.00165),e.clientX-r.left,e.clientY-r.top);save()},{passive:false});
+ window.addEventListener('lilychange',draw);
  new ResizeObserver(draw).observe(canvas);
  return {draw,paint,zoomAt}
 };

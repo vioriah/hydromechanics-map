@@ -15,8 +15,8 @@
 .study-graph-head h2 { font-size: clamp(1.06rem, 3vw, 1.32rem); margin: 0; }
 .study-graph-modes .secondary { text-align: start; }
 #study-graph-btn[aria-expanded="true"], .study-graph-modes [aria-pressed="true"] {
-  background: #dce6c7;
-  color: #233f31;
+  background: var(--tint);
+  color: var(--accent);
 }
 
 #study-graph-controls {
@@ -65,11 +65,11 @@
 .study-logic h2 { margin: 0 0 .7rem; font-size: clamp(1.1rem, 3vw, 1.4rem); }
 #study-results { max-width: 76ch; overflow-wrap: anywhere; font-size: .96rem; }
 #study-results p { margin: .35rem 0; }
-.study-author-note { color: #4e4e4e; }
-#study-target-legend .study-target-ring { width: 14px; height: 14px; border: 2px solid #504274; border-radius: 50%; background: transparent; }
+.study-author-note { color: var(--ink); }
+#study-target-legend .study-target-ring { width: 14px; height: 14px; border: 2px solid var(--lilac); border-radius: 50%; background: transparent; }
 #study-results .katex { white-space: normal; }
 .study-graph :is(select, input, a, [tabindex]):focus-visible {
-  outline: 2px solid #615489;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

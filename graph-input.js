@@ -1,6 +1,6 @@
 window.GraphEditor=(()=>{
 'use strict';
-const $=id=>document.getElementById(id),palette=['#097e76','#c45126','#375fa4','#8b45a6','#b48810','#1981a3'];
+const $=id=>document.getElementById(id),palette=window.LilyPlots.presets;
 const camera={yaw:.61,pitch:.49,zoom:1,panX:0,panY:0,pan:false};
 const presets=[
  ['Течение Куэтта','F=(a*y,0)'],['Вращение','F=(-m*y,m*x,0)'],['Течение в угле','F=(m*x,-m*y)'],['Точечный вихрь','F=(-m*y/(x^2+y^2),m*x/(x^2+y^2))'],
@@ -61,7 +61,7 @@ function build(auto=false,light=false){
   if(!row.visible){msg.textContent+=' · скрыто';continue}
   try{
    const geo=LabMath.geometry(obj,{...s,resolution:light?25:42});
-   if(geo.count)s.drawings.push({color:row.color,geo});
+   if(geo.count)s.drawings.push({color:row.color,customColor:row.customColor,geo});
    else{msg.className='bad';msg.textContent='Нет точек в окне. Проверьте пределы и параметры.'}
   }catch{msg.className='bad';msg.textContent='Проверьте формулу и границы.'}
  }
@@ -99,8 +99,8 @@ function render(auto=false,focus=-1){
   const line=document.createElement('div');line.className='expr';
   line.innerHTML='<input type="color" title="Цвет графика" aria-label="Цвет графика '+(i+1)+'"><textarea rows="1" spellcheck="false" maxlength="300" autocorrect="off" autocapitalize="off" placeholder="y = sin(x)" aria-label="Формула '+(i+1)+'"></textarea><button class="vis" aria-label="Видимость графика '+(i+1)+'" title="Показать или скрыть"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="del" aria-label="Удалить график '+(i+1)+'"><svg class="ico"><use href="#close"/></svg></button><small></small>';
   const [color,input,vis,del]=line.children;
-  input.value=row.value;color.value=row.color;
-  color.onchange=()=>{record();row.color=color.value;build()};
+  input.value=row.value;color.value=window.LilyPlots.series(row.color,row.customColor);
+  color.onchange=()=>{record();row.color=color.value;row.customColor=true;build()};
   const size=()=>{input.style.height='auto';input.style.height=Math.max(34,input.scrollHeight+2)+'px'};
   let changed=false;
   input.onfocus=()=>changed=false;
@@ -165,6 +165,12 @@ $('save-png').onclick=()=>{
  const link=document.createElement('a');link.download='График.png';link.href=$('graph').toDataURL('image/png');link.click()
 };
 let shown=false;
+window.addEventListener('lilychange',()=>{
+ $('expressions').querySelectorAll('input[type=color]').forEach((swatch,i)=>{
+  const row=current.rows[i];
+  if(row)swatch.value=window.LilyPlots.series(row.color,row.customColor)
+ })
+});
 const show=()=>{if(!shown){render();shown=true}else view.draw()};
 new ResizeObserver(()=>{
  for(const el of $('expressions').querySelectorAll('textarea')){
