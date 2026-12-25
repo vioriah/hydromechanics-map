@@ -1,0 +1,94 @@
+/* Topic links, editor and integration lab. Keep equations and curve colours
+   independent of the controls. All controls get their index from sequence.css. */
+@media screen {
+  #workbench :is(.topic-links,#presets,#methods-action,.tool-line):has(> button:nth-of-type(3)) > button:enabled,
+  #workbench #guide:has(> button:nth-of-type(3)) > .jump-to-cut,
+  #compare-methods #methods-grid section > button {
+    color:var(--seq,var(--accent));
+    background:color-mix(in srgb,var(--seq,var(--accent)) 9%,var(--surface));
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--seq,var(--accent)) 17%,transparent);
+    &:is(:hover,:focus-visible) {
+      color:color-mix(in srgb,var(--seq,var(--accent)) 80%,var(--ink));
+      background:color-mix(in srgb,var(--seq,var(--accent)) 16%,var(--surface));
+      box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--seq,var(--accent)) 60%,transparent);
+    }
+  }
+
+  /* Muted idle controls and an inset rule distinguish the active mode even
+     without colour. This also covers the coordinate buttons for solid sections. */
+  #workbench #bench-nav > button,
+  #workbench #stage :is(#systems,#orders,#graph-modes,#graph-zoom,#cut-zoom):has(> button:nth-of-type(3)) > button,
+  .atlas #workbench .bench-head > :is(#bench-scan,#maximize,#close-bench,#return-solution) {
+    color:color-mix(in srgb,var(--seq,var(--accent)) 84%,var(--ink));
+    &:enabled:is(:hover,:focus-visible) {
+      color:color-mix(in srgb,var(--seq,var(--accent)) 72%,var(--ink));
+      background:color-mix(in srgb,var(--seq,var(--accent)) 12%,var(--surface));
+    }
+    &[aria-pressed=true] {
+      background:color-mix(in srgb,var(--seq,var(--accent)) 14%,var(--surface));
+      box-shadow:inset 0 -2px var(--seq,var(--accent));
+      color:color-mix(in srgb,var(--seq,var(--accent)) 74%,var(--ink));
+    }
+  }
+  #workbench :is(select,optgroup):has(> option:nth-of-type(3)) > option:not(:checked) {
+    color:var(--seq,var(--ink));
+  }
+
+  #workbench #choices:has(> button:nth-of-type(3)) > button {
+    & strong {color:var(--seq,var(--accent))}
+    &:is(:hover,:focus-visible) {background:color-mix(in srgb,var(--seq) 7%,var(--surface))}
+    &[aria-pressed=true] {
+      background:color-mix(in srgb,var(--seq) 12%,var(--surface));
+      box-shadow:inset 3px 0 var(--seq);
+      & strong {color:color-mix(in srgb,var(--seq) 80%,var(--ink))}
+      & span {color:var(--ink)}
+    }
+  }
+  #workbench #prompt .math-lines:has(> code:nth-of-type(3)) > code {
+    box-shadow:inset 3px 0 var(--seq);
+  }
+  #workbench :is(#ranges,#sliders):has(> label:nth-of-type(3)) > label {
+    color:var(--seq,var(--ink));
+    & input[type=range] {accent-color:var(--seq)}
+    & input[type=number] {border-color:color-mix(in srgb,var(--seq) 46%,var(--line))}
+  }
+
+  /* Multiple cards can each have their own headings. Count only actual
+     labels, skipping the text and formula nodes interspersed between them. */
+  #workbench :is(#prompt,#companion):has(> details:nth-of-type(3)) > details > summary {
+    color:color-mix(in srgb,var(--seq) 80%,var(--ink));
+    &::marker {color:var(--seq)}
+  }
+  #companion > details:has(> :nth-child(3 of .rule-name)) > .rule-name {
+    &:nth-child(6n+1 of .rule-name) {color:var(--cycle-1)}
+    &:nth-child(6n+2 of .rule-name) {color:var(--cycle-2)}
+    &:nth-child(6n+3 of .rule-name) {color:var(--cycle-3)}
+    &:nth-child(6n+4 of .rule-name) {color:var(--cycle-4)}
+    &:nth-child(6n+5 of .rule-name) {color:var(--cycle-5)}
+    &:nth-child(6n of .rule-name)   {color:var(--cycle-6)}
+  }
+  #workbench #tools:has(> :is(#limits-box,#companion):not([hidden])) {
+    & #origin-bounds > summary::marker {color:var(--cycle-1)}
+    & #practice-limits > summary::marker {color:var(--cycle-2)}
+    & #companion > details > summary::marker {color:var(--seq,var(--cycle-3))}
+    & #examples > summary::marker {color:var(--cycle-4)}
+    & #ranges > summary::marker {color:var(--cycle-5)}
+  }
+
+  #workbench #integrals:has(> button:nth-of-type(3)) > .int-line {
+    color:var(--ink);
+    background:color-mix(in srgb,var(--seq) 5%,var(--surface));
+    border-color:color-mix(in srgb,var(--seq) 45%,var(--line));
+    &:is(:hover,:focus-visible,.current) {
+      background:color-mix(in srgb,var(--seq) 12%,var(--surface));
+      border-color:var(--seq);
+    }
+    &.current:before {background:var(--seq)}
+  }
+  #compare-methods {background:var(--surface)}
+  #methods-grid:has(> section:nth-of-type(3)) > section {
+    background:color-mix(in srgb,var(--seq) 3%,var(--surface));
+    border-color:color-mix(in srgb,var(--seq) 32%,var(--line));
+    & h3, & .compare-caption {color:color-mix(in srgb,var(--seq) 90%,var(--ink))}
+  }
+}

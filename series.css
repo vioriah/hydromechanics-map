@@ -1,0 +1,116 @@
+/* Keep repeated labels recognisable in both papers. --seq is assigned to the
+   individual items in sequence.css (also for groups created after page load). */
+@media screen {
+  /* Differentiate the main destinations without changing their hit areas. */
+  html[data-lily] .bar .modes button, #course-views nav button {
+    color:color-mix(in srgb,var(--seq) 68%,var(--ink));
+  }
+  html[data-lily] .bar .modes button svg, #course-views nav button svg {color:var(--seq)}
+  html[data-lily] .bar .modes button:is([aria-pressed=true],:hover,:focus-visible) {
+    background:color-mix(in srgb,var(--seq) 13%,var(--surface));
+    color:var(--seq);
+    border-color:color-mix(in srgb,var(--seq) 41%,var(--surface));
+  }
+  html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
+  #course-views nav button:is([aria-pressed=true],:hover,:focus-visible) {color:var(--seq)}
+  #course-views nav button[aria-pressed=true]:after {background:var(--seq)}
+
+  /* Topic groups and the links to earlier steps */
+  #lesson .g-topics > div, #lesson .g-deps {
+    display:flex;flex-wrap:wrap;gap:6px;
+  }
+  #lesson .g-deps>div {flex-basis:100%}
+  #lesson .g-topics > div button,#lesson .g-deps > button {
+    font-size:.91rem;line-height:1.4;
+    padding:6px 10px;border-radius:8px;max-width:100%;
+    color:var(--seq,var(--accent));background:color-mix(in srgb,var(--seq,var(--accent)) 9%,var(--surface));
+  }
+  #lesson :is(.g-deps,.g-topics) button:is(:hover,:focus-visible) {
+    background:color-mix(in srgb,var(--seq,var(--accent)) 16%,var(--surface));text-decoration:none;
+  }
+  #lesson .g-actions:has(> :nth-child(3)) {
+    & > .g-source:first-child svg {color:var(--cycle-1)}
+    & > .g-source:nth-child(2) svg {color:var(--cycle-2)}
+  }
+  #lesson .g-deps > button b {color:inherit}
+  #lesson .g-choices button:not(.right,.wrong) {
+    background:color-mix(in srgb,var(--seq) 4%,var(--bg));
+    border-color:color-mix(in srgb,var(--seq) 22%,var(--line));
+  }
+  #lesson .g-choices button:not(.right,.wrong):is(:hover,:focus-visible) {border-color:var(--seq)}
+  #lesson .g-choices button:not(.right,.wrong) b {
+    display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:7px;
+    background:color-mix(in srgb,var(--seq) 10%,var(--surface));
+  }
+  #lesson .g-choices button:is(.right,.wrong) b { display:grid;place-items:center;flex:none;width:25px;height:25px }
+  #lesson .g-text:has(>details:nth-of-type(3)) .g-memory {border-color:var(--seq)}
+  #lesson .g-text:has(>details:nth-of-type(3)) .g-memory summary {color:var(--seq)}
+  #syllabus .g-group {color:color-mix(in srgb,var(--seq) 68%,var(--muted))}
+  #lesson #steps button {color:color-mix(in srgb,var(--seq) 63%,var(--ink))}
+  #lesson .objects button:not([aria-pressed=true]) {
+    color:color-mix(in srgb,var(--seq) 54%,var(--ink));
+    background:color-mix(in srgb,var(--seq) 4%,var(--surface))
+  }
+  #lesson .objects button:not([aria-pressed=true]):hover {background:color-mix(in srgb,var(--seq) 10%,var(--surface))}
+  #lesson .calculus .row .tag {color:color-mix(in srgb,var(--seq) 77%,var(--ink))}
+  html[data-lily] :is(select,optgroup):has(>option:nth-of-type(3)) > option:not(:checked) {
+    color:color-mix(in srgb,var(--seq) 78%,var(--ink))
+  }
+
+  /* The badge, category number and hover tint in a bank row use one tone. */
+  @media (min-width:651px) {
+    #bank #bk-sources {
+      flex-wrap:wrap;gap:2px 12px;justify-content:space-between;
+    }
+    @media (max-width:1110px) {
+      #bank #bk-sources {display:grid;grid-template-columns:repeat(4,max-content)}
+    }
+    @media (max-width:739px) {
+      #bank #bk-sources {grid-template-columns:repeat(3,max-content)}
+    }
+  }
+  #bank #bk-views:has(>button:nth-of-type(3)) button {
+    color:var(--seq);
+    &[aria-pressed=true] {background:color-mix(in srgb,var(--seq) 10%,var(--surface));box-shadow:inset 0 -2px var(--seq)}
+  }
+  #bank #bk-sources button {color:color-mix(in srgb,var(--seq) 72%,var(--ink))}
+  #bank #bk-sources button small, #bank .bk-entry .bk-kind.solved {
+    color:var(--seq,var(--accent));
+    background:color-mix(in srgb,var(--seq,var(--accent)) 10%,var(--surface));
+    font-variant-numeric:tabular-nums;
+  }
+  #bank #bk-sources button[aria-pressed=true] {color:var(--seq);border-bottom-color:var(--seq)}
+  #bank #bk-sources button[aria-pressed=true] small {color:var(--on-accent);background:var(--seq)}
+  #bank #bk-sources button:hover {background:color-mix(in srgb,var(--seq) 7%,transparent)}
+  #bank .bk-entry .bk-kind.solved {padding:3px 8px;border-radius:7px;white-space:nowrap;font-size:.83rem}
+  #bank .bk-entry .bk-row-link:is(:hover,:focus-visible) {
+    background:color-mix(in srgb,var(--seq,var(--accent)) 7%,var(--surface));
+    color:var(--seq,var(--accent))
+  }
+  #bank :is(#bk-examples,#bk-symbols) button,#hb-panel .hb-nav button {
+    color:var(--seq);
+    background:color-mix(in srgb,var(--seq) 9%,var(--surface));
+    border-color:color-mix(in srgb,var(--seq) 23%,var(--line));
+  }
+  #bank :is(#bk-examples,#bk-symbols) button:is(:hover,:focus-visible),#hb-panel .hb-nav button:hover {
+    background:color-mix(in srgb,var(--seq) 16%,var(--surface));
+    box-shadow:inset 0 0 0 1px var(--seq)
+  }
+
+  /* The heading, formula and plot button remain a recognisable unit. */
+  #hb-panel .hb-nav button[aria-pressed=true] {
+    background:var(--seq);color:var(--on-accent);font-weight:700;
+  }
+  #hb-panel .hb-section h3 {color:var(--seq,var(--ink))}
+  #hb-panel .hb-section tbody:has(>tr:nth-child(3)) tr td+td {
+    color:var(--seq);background:color-mix(in srgb,var(--seq) 4%,var(--surface));
+  }
+  #hb-panel .hb-section tbody:has(>tr:nth-child(3)) tr :is(.hb-shape,.hb-add) {color:var(--seq)}
+  #hb-panel .hb-section .hb-add {
+    background:color-mix(in srgb,var(--seq,var(--accent)) 10%,var(--surface))
+  }
+  #hb-panel .hb-section .hb-add:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 1px var(--seq,var(--accent))}
+  @container explain (max-width:739px) {
+    #lesson .g-deps {display:none}
+  }
+}

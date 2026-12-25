@@ -1,0 +1,96 @@
+/* Notebook and assessment. Keep formulas, diagrams and feedback in their
+   own colours. Sequence numbers come from the common palette. */
+@media screen {
+  /* Links to concepts, methods, prerequisites, and neighbouring tasks. */
+  .reading-tags:has(>li:nth-of-type(3)) > li > .reading-tag,
+  .reading-tags:has(>li:nth-of-type(3)) > li.reading-tag,
+  :is(.levels,.zoom,.practice-paths,.line-tools,.bundle-fragments,.solver-actions):has(>button:nth-of-type(3)) > button:enabled,
+  .control-switch:has(>a:nth-of-type(3)) > a,
+  .page-head .actions:has(>button:nth-of-type(3)) > button:enabled:not(.primary,#new-concept) {
+    color:var(--seq,var(--accent));
+    background:color-mix(in srgb,var(--seq,var(--accent)) 9%,var(--surface));
+    border-color:color-mix(in srgb,var(--seq,var(--accent)) 23%,transparent);
+    &:is(a,button):hover:not([aria-current]:not([aria-current=false]),[aria-pressed=true],[aria-expanded=true]) {
+      background:color-mix(in srgb,var(--seq,var(--accent)) 16%,var(--surface));
+      border-color:var(--seq,var(--accent));
+    }
+    &:is([aria-current]:not([aria-current=false]),[aria-pressed=true],[aria-expanded=true]) {
+      color:var(--on-accent);
+      background:var(--seq,var(--accent));
+      border-color:var(--seq,var(--accent));
+    }
+  }
+  .page-head .actions > :is(.primary,#new-concept):enabled {
+    background:var(--seq,var(--accent));
+    border-color:var(--seq,var(--accent));
+    color:var(--on-accent);
+    &:hover { box-shadow:0 0 0 3px color-mix(in srgb,var(--seq,var(--accent)) 23%,transparent) }
+  }
+  .top-actions:has(>button:nth-of-type(3)) > button,
+  .top-actions:has(>button:nth-of-type(3)) > button > svg,
+  .filter-list:has(>button:nth-of-type(3)) > button :is(.count,svg),
+  .example-list:has(>button:nth-of-type(3)) > button .example-icon,
+  .relation-list:has(>button:nth-of-type(3)) > button .weight {
+    color:var(--seq,var(--accent));
+  }
+  .filter-list:has(>button:nth-of-type(3)) > button .section-dot,
+  .relation-list:has(>button:nth-of-type(3)) > button .dot { background:var(--seq,var(--accent)) }
+  :is(.filter-list,.example-list,.relation-list):has(>button:nth-of-type(3)) > button:is(:hover,[aria-pressed=true],.current) {
+    color:var(--seq,var(--accent));
+    border-color:color-mix(in srgb,var(--seq,var(--accent)) 45%,transparent);
+    background:color-mix(in srgb,var(--seq,var(--accent)) 9%,var(--surface));
+  }
+
+  /* Colour the heading or edge of a larger item, keeping its content neutral. */
+  .direct-relations ul:has(>li:nth-of-type(3)) > li .connection-card,
+  .reading-sources ul:has(>li:nth-of-type(3)) > li,
+  :is(#search-results,#methods-results,#article-numbered-list):has(>:nth-child(3 of .practice-option)) > .practice-option,
+  .practice-catalog-items:has(>li:nth-of-type(3)) > li > .practice-option,
+  .numbered-task-list:has(>.practice-option:nth-child(3)) > .practice-option,
+  #library-items:has(>.library-row:nth-child(3)) > .library-row > .practice-option {
+    background:color-mix(in srgb,var(--seq,var(--accent)) 6%,var(--surface));
+    border-inline-start-color:var(--seq,var(--accent));
+    & > :is(.card-endpoint,strong,.quiet) { color:var(--seq,var(--accent)) }
+    &:is(button,a):hover {
+      background:color-mix(in srgb,var(--seq,var(--accent)) 12%,var(--surface));
+      border-color:var(--seq,var(--accent));
+    }
+  }
+  #search-results:has(>:nth-child(3 of .practice-option)) .search-option mark { background:var(--seq,var(--accent)); color:var(--on-accent) }
+  #library-items:has(>.library-row:nth-child(3)) > .library-row > .secondary,
+  #practice-list:has(>h3:nth-of-type(3)) > h3,
+  .control-form:has(>.control-card:nth-child(3)) > .control-card > h3,
+  :is(.control-docs,.source-actions):has(>a:nth-of-type(3)) > a,
+  :is(.course-toc,.lesson-note):has(>button:nth-of-type(3)) > button.quiet,
+  .source-entry > .author-actions:has(>:nth-child(3)) > :is(a,button),
+  :is(.practice-work,#author-inputs,#material-groups,#course-list):has(>details:nth-of-type(3)) > details > summary {
+    color:var(--seq,var(--accent));
+  }
+  /* The source link precedes two buttons, each type starts its own count. */
+  .source-entry > .author-actions:has(>:nth-child(3)) > a:first-child { --seq:var(--cycle-3) }
+  :is(.course-toc,.lesson-note):has(>button:nth-of-type(3)) > button.quiet:hover {
+    background:color-mix(in srgb,var(--seq,var(--accent)) 10%,var(--surface));
+  }
+  :is(#guide,#study-results):has(>p:nth-of-type(3)) > p {
+    box-shadow:-3px 0 color-mix(in srgb,var(--seq,var(--accent)) 65%,transparent);
+    padding-inline-start:.65em;
+  }
+  :is(.test-questions,.method-sections,.collection-list):has(>:nth-child(3)) > *,
+  .method-examples:has(>article:nth-of-type(3)) > article {
+    background:color-mix(in srgb,var(--seq,var(--accent)) 7%,var(--surface));
+    border-inline-start-color:var(--seq,var(--accent));
+    & > :is(strong,h4,h5) { color:var(--seq,var(--accent)) }
+  }
+
+  /* Only the field labels and check marks carry colour. */
+  :is(.practice-filters,.search-filters,.study-graph-filters,.hierarchy,#author-inputs,.editor-exercise,#edge-form):has(>label:nth-of-type(3)) > label {
+    color:var(--seq,var(--accent));
+    & > :is(textarea,select,input:not([type=checkbox])) { color:var(--ink) }
+    & > input[type=checkbox] { accent-color:var(--seq,var(--accent)) }
+  }
+  :is(.lesson-note ol,.reading-flow,.inspector-proof ol,#properties-list,#proof-steps,.practice-relation-proof):has(>li:nth-of-type(3)) > li::marker {
+    color:var(--seq,var(--accent));
+    font-weight:700;
+  }
+  .reading-flow:has(>li:nth-of-type(3)) > li { border-color:var(--seq,var(--accent)) }
+}

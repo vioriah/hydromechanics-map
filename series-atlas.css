@@ -1,0 +1,62 @@
+/* Navigation is sequenced independently of the subject colours on the sheet.
+   A dot still identifies its subject even when the label has a list colour. */
+@media screen {
+  :is(#shortcuts, #zooms) > button,
+  #results:has(> .result:nth-of-type(3)) > .result,
+  #route-bar nav:has(> button:nth-of-type(3)) > button,
+  #extras-list > a,
+  #lecture-pick > summary,
+  #lecture-menu > div {
+    --entry-tone:var(--seq,var(--accent));
+    --entry-ink:color-mix(in srgb,var(--entry-tone) 76%,var(--ink));
+    --entry-wash:color-mix(in srgb,var(--entry-tone) 9%,var(--surface));
+    --entry-focus:color-mix(in srgb,var(--entry-tone) 16%,var(--surface));
+  }
+  html[data-lily] #shortcuts > button { color:var(--entry-ink) }
+  html[data-lily] #shortcuts > button:is(.active,:hover,:focus-visible) {
+    color:var(--entry-tone);
+    text-shadow:0 0 12px color-mix(in srgb,var(--entry-tone) 24%,transparent);
+  }
+  html[data-lily] #shortcuts > button.active::after { background:var(--entry-tone) }
+
+  #board #zooms > button,
+  #board #route-bar nav:has(> button:nth-of-type(3)) > button {
+    background:var(--entry-wash);
+    color:var(--entry-tone);
+    box-shadow:inset 0 0 0 1px var(--surface);
+  }
+  #board #zooms.float > button:is(:hover,:focus-visible,.active),
+  #board #route-bar nav:has(> button:nth-of-type(3)) > button:is(:hover,:focus-visible) {
+    color:var(--entry-tone);
+    background:var(--entry-focus);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--entry-tone) 52%,transparent);
+  }
+
+  #results:has(> .result:nth-of-type(3)) > .result {
+    color:var(--entry-ink);
+  }
+  html[data-lily] #results:has(> .result:nth-of-type(3)) > .result i {
+    background:var(--branch,var(--entry-tone));
+  }
+  html[data-lily] #results:has(> .result:nth-of-type(3)) > .result[aria-selected=true] {
+    background:var(--entry-wash);
+    box-shadow:inset 3px 0 var(--entry-tone);
+    color:var(--ink);
+  }
+
+  #lecture-pick > summary { --seq:var(--cycle-8); color:var(--entry-tone) }
+  #extras-list > a { color:var(--entry-ink) }
+  #extras-list > a :is(svg,small),
+  #lecture-menu > div :is(b,button) { color:var(--entry-tone) }
+  #lecture-menu > div > a b {
+    font-family:var(--digit-font);
+    letter-spacing:-.035em;
+  }
+  #extras-list > a:is(:hover,:focus-visible),
+  #lecture-pick > summary:is(:hover,:focus-visible),
+  #lecture-menu > div > :is(a,button):is(:hover,:focus-visible) {
+    color:var(--entry-tone);
+    background:var(--entry-wash);
+    border-radius:8px;
+  }
+}

@@ -2,7 +2,35 @@
    from the statement, answer and any adjacent navigation. */
 @media screen {
   :where(
+    /* Navigation, course, handbook and problem bank */
+    :is(.bar .modes,#course-views nav,#bk-sources,#bk-examples,#bk-symbols,#bk-views,.hb-nav):has(>button:nth-of-type(3)) > button,
+    .hb-scroll:has(>section:nth-of-type(3)) > section,
+    #syllabus > .g-group,
+    .g-text:has(>details:nth-of-type(3)) > details,
     :is(#g-steps,.g-topics>div,.g-choices,#steps,.objects):has(> :nth-child(3)) > *,
+    /* Atlas controls, search and materials */
+    #shortcuts > button, #zooms > button,
+    #results:has(> .result:nth-of-type(3)) > .result,
+    #route-bar nav:has(> button:nth-of-type(3)) > button,
+    #extras-list > a, #lecture-menu > div,
+    /* 3D editor and the problem panel */
+    #workbench :is(.topic-links,#presets,#bench-nav,#choices,.tool-line,#methods-action,#systems,#orders,#graph-modes,#graph-zoom,#cut-zoom,#integrals,#guide,.bench-head):has(>button:nth-of-type(3)) > button,
+    #workbench :is(#ranges,#sliders):has(>label:nth-of-type(3)) > label,
+    #workbench :is(#prompt,#companion):has(>details:nth-of-type(3)) > details,
+    #prompt .math-lines:has(>code:nth-of-type(3)) > code,
+    #methods-grid:has(>section:nth-of-type(3)) > section,
+    :is(select,optgroup):has(>option:nth-of-type(3)) > option,
+    /* Personal map, materials, authoring, practice and assessment */
+    :is(.top-actions,.page-head .actions,.levels,.zoom,.practice-paths,.line-tools,.bundle-fragments,.solver-actions,.course-toc,.lesson-note,.source-entry,.filter-list,.example-list,.relation-list):has(>button:nth-of-type(3)) > button,
+    :is(.lesson-note ol,.reading-tags,.reading-flow,.direct-relations ul,.reading-sources ul,.inspector-proof ol,#properties-list,#proof-steps,.practice-relation-proof):has(>li:nth-of-type(3)) > li,
+    :is(.practice-filters,.search-filters,.study-graph-filters,.hierarchy,#author-inputs,.editor-exercise,#edge-form):has(>label:nth-of-type(3)) > label,
+    :is(.control-switch,.control-docs,.source-actions):has(>a:nth-of-type(3)) > a,
+    :is(#material-groups,#course-list,.practice-work,#author-inputs):has(>details:nth-of-type(3)) > details,
+    :is(#search-results,#methods-results,#article-numbered-list):has(>:nth-child(3 of .practice-option)) > .practice-option,
+    :is(.test-questions,.method-sections,.collection-list,#library-items,.source-entry>.author-actions):has(>:nth-child(3)) > *,
+    .method-examples:has(>article:nth-of-type(3)) > article,
+    :is(#guide,#study-results):has(>p:nth-of-type(3)) > p,
+    #practice-list:has(>h3:nth-of-type(3)) > h3,
     .calculus:has(> .row:nth-last-of-type(3)) > .row,
     #bk-steps:has(> .bk-step:nth-of-type(3)) > .bk-step,
     :is(#bk-list,#bk-steps,#bk-similar):has(> :nth-child(3 of .bk-entry)) > .bk-entry,
@@ -102,7 +130,7 @@
   #lesson .g-deps b, #lesson .g-edge > span, #lesson .g-head .g-meta > span.g-lecture, #lesson .g-center > span { color:var(--seq) }
   #lesson .g-choices button:not(.right,.wrong) b { color:var(--seq) }
   #lesson .g-choices :is(.right,.wrong) b { color:inherit }
-  .g-topics > div:has(> :nth-child(3)) button:before, .calculus .row .tag:before {
+  .calculus .row .tag:before {
     content:"";display:inline-block;width:6px;height:6px;margin-right:8px;
     vertical-align:.11em;background:var(--seq);border-radius:1px;
   }
