@@ -12,14 +12,14 @@ for(const [kind,ids] of Object.entries({
  parallel:'translation steady uniform flow-couette navier viscous noslip dissipation'
 }))for(const id of ids.split(' ')) types[id]=kind;
 for(const [kind,ids] of Object.entries({
- vector:'mix-speed newton direct-motion inverse-motion system-impulse fluid-impulse work power body-force',
- volume:'partial-density bulk-viscosity compressibility pressure-work',
- plane:'frame-force principal symmetry stress-work mean-pressure',
- fields:'species fick entropy second-law diffusivity first-law equilibrium pascal',
- curve:'nonnewtonian kinetic point-work barotropic gas-entropy gibbs gas-processes adiabat mayer polytrope',
- parallel:'kin-viscosity traction-parts initial-data system-work',
+ vector:'pressure-force shear-force volume-force viscous-force div-stress mix-speed newton direct-motion inverse-motion system-impulse fluid-impulse work power body-force',
+ volume:'second-viscosity partial-density bulk-viscosity compressibility pressure-work',
+ plane:'particle-deformation pressure-tensor volume-stress viscous-stress frame-force principal symmetry stress-work mean-pressure',
+ fields:'pressure grad-div vector-lap species fick entropy second-law diffusivity first-law equilibrium pascal',
+ curve:'mechanical-heat dynamic-viscosity nonnewtonian kinetic point-work barotropic gas-entropy gibbs gas-processes adiabat mayer polytrope',
+ parallel:'velocity-gradient shear-tensor kin-viscosity traction-parts initial-data system-work',
  sheet:'surface-force free-stress free-motion live-forces',
- spin:'cyclone vortex-line winding moving-basis torque coriolis-force fluid-torque',
+ spin:'spin-tensor cyclone vortex-line winding moving-basis torque coriolis-force fluid-torque',
  source:'solenoidal exchange barycenter'
 }))for(const id of ids.split(' '))types[id]=kind;
 const point=([x,y])=>x.toFixed(2)+','+y.toFixed(2);
@@ -34,7 +34,28 @@ const oval=(rx,ry,x=0,y=0,attr='')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" 
 const disk='fill="currentColor" fill-opacity=".08"', hair='stroke-width="1" opacity=".62"', dash='stroke-dasharray="3 3" opacity=".62"';
 function plot(id){
 let s='',kind=types[id]||'vector';
-if(['adiabat','polytrope','gas-processes','barotropic','gibbs'].includes(id)){
+if(id==='mechanical-heat'||id==='dynamic-viscosity'){
+ s+=arrow([-43,29],[43,29])+arrow([0,36],[0,-38]);
+ if(id==='mechanical-heat')s+=path(loop(t=>[36*t,29-56*t*t],-1,1,36));
+ else s+=line([0,29],[35,-29])+line([0,29],[35,0],hair);
+}else if(['pressure-tensor','volume-stress','viscous-stress'].includes(id)){
+ s+=path('M-19 -19H19V19H-19Z',disk);
+ for(const sign of [-1,1]){
+  if(id==='viscous-stress')s+=arrow([-12*sign,-26*sign],[12*sign,-26*sign])+arrow([26*sign,12*sign],[26*sign,-12*sign]);
+  else{
+   const [a,b]=id==='pressure-tensor'?[40,23]:[23,40];
+   s+=arrow([a*sign,0],[b*sign,0])+arrow([0,a*sign],[0,b*sign]);
+  }
+ }
+}else if(id==='particle-deformation'){
+ s+=oval(26,26,0,0,dash)+oval(41,17,0,0,disk)+arrow([-11,0],[30,0]);
+}else if(['vector-lap','grad-div','pressure-force','volume-force','shear-force','viscous-force','div-stress'].includes(id)){
+ // The same example as the full-size plots, with positive y upwards.
+ const [dx,dy]={'vector-lap':[22,0],'grad-div':[0,-22],'pressure-force':[-22,0],
+  'volume-force':[0,-22],'shear-force':[16,-16],'viscous-force':[11,-22],'div-stress':[0,-26]}[id];
+ for(let x=-26;x<=26;x+=26)for(let y=-26;y<=26;y+=26)
+  s+=arrow([x-dx/2,y-dy/2],[x+dx/2,y+dy/2],5);
+}else if(['adiabat','polytrope','gas-processes','barotropic','gibbs'].includes(id)){
  s+=arrow([-40,31],[42,31])+arrow([-40,31],[-40,-37]);
  const graph=(n,t)=>[-32+66*t,38-65/Math.pow(1+3*t,n)];
  const selected=id==='adiabat'?1.4:id==='polytrope'?1.2:1;

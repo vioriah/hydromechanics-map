@@ -8,7 +8,7 @@ const fmt=s=>s.replace(/\$([^$]+)\$/g,(_,tex)=>formula(tex));
 const icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const tabs=document.createElement('div'),lab=document.createElement('section');
 tabs.id='map-navigation';
-tabs.innerHTML='<div class="map-switch" role="group" aria-label="Режим карты"><button id="guided-map">Маршруты</button><button id="atlas-all">Вся карта</button></div><nav id="map-topics" aria-label="Задачи на карте">'+MapCases.map((q,i)=>'<button data-case="'+i+'">'+q.name+'</button>').join('')+'</nav>';
+tabs.innerHTML='<div class="map-switch" role="group" aria-label="Режим карты"><button id="guided-map">Маршруты</button><button id="viscosity-map">Вязкость</button><button id="atlas-all">Вся карта</button></div><nav id="map-topics" aria-label="Задачи на карте">'+MapCases.map((q,i)=>'<button data-case="'+i+'">'+q.name+'</button>').join('')+'</nav>';
 lab.id='map-lab';lab.setAttribute('aria-label','Решение по карте');
 sheet.insertBefore(tabs,$('shortcuts'));tabs.append($('shortcuts'));sheet.append(lab);
 const threads=MapCases.map(()=>({round:0,attempts:[{},{},{}]}));
@@ -63,6 +63,7 @@ new ResizeObserver(resizeMath).observe(lab);
 document.fonts.ready.then(resizeMath);
 function setMode(flag){
  guided=flag;
+ $('viscosity-map').setAttribute('aria-pressed','false');
  window.MapObjects?.refresh();
  sheet.classList.toggle('learning-map',flag);
  $('guided-map').setAttribute('aria-pressed',flag);

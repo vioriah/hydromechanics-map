@@ -14,19 +14,23 @@
 <link rel="stylesheet" href="atlas.css?v=petals1">
 <link rel="stylesheet" href="handbook.css?v=lily1">
 <link rel="stylesheet" href="course.css?v=lily1">
-<script src="atlas-data.js?v=dew1" defer></script>
-<script src="content.js?v=dew1" defer></script>
-<script src="problems.js?v=dew1" defer></script>
-<script src="diagrams.js?v=lily1" defer></script>
-<script src="atlas.js?v=delta1" defer></script>
+<script src="atlas-data.js?v=branches1" defer></script>
+<script src="content.js?v=branches1" defer></script>
+<script src="problems.js?v=branches1" defer></script>
+<script src="diagrams.js?v=branches1" defer></script>
+<script src="atlas.js?v=branches1" defer></script>
 <script src="katex/katex.min.js" defer></script>
 <script src="solution-transfer.js?v=delta1" defer></script>
-<script src="tables.js?v=keys1" defer></script>
+<script src="tables.js?v=branches1" defer></script>
 <script src="imports.js?v=lily1" defer></script>
 <script src="handbook.js?v=keys1" defer></script>
 <script src="concepts.js?v=dew1" defer></script>
-<script src="lessons.js?v=dew1" defer></script>
-<script src="course.js?v=delta1" defer></script>
+<script src="lessons.js?v=branches1" defer></script>
+<script src="lab-heating.js?v=branches1" defer></script>
+<script src="lab-fluids.js?v=branches1" defer></script>
+<script src="lab-wave.js?v=branches1" defer></script>
+<script src="book-lab.js?v=branches1" defer></script>
+<script src="course.js?v=branches1" defer></script>
 <script src="figures.js?v=dew1" defer></script>
 <script src="guide.js?v=delta1" defer></script>
 <link rel="stylesheet" href="workbench.css?v=petals1">
@@ -51,7 +55,7 @@
 <script src="photo-ocr.js?v=keys1" defer></script>
 <script src="iterated.js?v=keys1" defer></script>
 <script src="bank-calc.js?v=keys1" defer></script>
-<script src="bank.js?v=delta1" defer></script>
+<script src="bank.js?v=branches1" defer></script>
 <link rel="stylesheet" href="guide.css?v=topics1">
 <link rel="stylesheet" href="lily.css?v=duo1">
 <link rel="stylesheet" href="lily-map.css?v=petals1">
@@ -76,13 +80,19 @@
 <link rel="stylesheet" href="map-space.css?v=delta1">
 <script src="map-cases.js?v=delta1" defer></script>
 <script src="map-drawing.js?v=delta1" defer></script>
-<script src="map-lab.js?v=delta1" defer></script>
+<script src="map-lab.js?v=branches1" defer></script>
 <script src="atlas-plan.js?v=delta1" defer></script>
 <script src="atlas-experiment.js?v=delta1" defer></script>
 <script src="atlas-captions.js?v=delta1" defer></script>
-<script src="atlas-reading.js?v=delta1" defer></script>
+<script src="branches.js?v=branches1" defer></script>
+<script src="atlas-reading.js?v=branches1" defer></script>
 <script src="map-space.js?v=delta1" defer></script>
 <link rel="stylesheet" href="lecture-ink.css?v=delta1">
+<link rel="stylesheet" href="branches.css?v=branches1">
+<link rel="stylesheet" href="book-lab.css?v=branches1">
+<link rel="stylesheet" href="lab-heating.css?v=branches1">
+<link rel="stylesheet" href="lab-fluids.css?v=branches1">
+<link rel="stylesheet" href="lab-wave.css?v=branches1">
 </head>
 <body class="atlas studying">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -192,7 +202,7 @@
 <a href="#home" id="bl-home-link"><svg class="ico"><use href="#home"/></svg>Главная</a>
 <a href="formulas.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Лекции по гидромеханике <small>PDF</small></a>
 <details id="lecture-pick"><summary>Отдельные лекции</summary><div id="lecture-menu"></div></details>
-<a href="atlas.pdf?v=delta1" target="_blank" rel="noopener"><svg class="ico"><use href="#map"/></svg>Карта <small>PDF</small></a>
+<a href="atlas.pdf?v=branches1" target="_blank" rel="noopener"><svg class="ico"><use href="#map"/></svg>Карта <small>PDF</small></a>
 <a href="worked.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Вопросы и билеты <small>PDF</small></a>
 <a href="solutions.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Подготовка к контрольным <small>PDF</small></a>
 <a href="books/thermal.pdf" target="_blank" rel="noopener"><svg class="ico"><use href="#doc"/></svg>Термодинамика <small>PDF</small></a>
@@ -298,12 +308,13 @@
 <button data-view="boundaries"><svg class="map-flower" style="--dot:#007462" aria-hidden="true" focusable="false"><use href="#bloom-4"/></svg>Свойства и границы</button>
 <button data-view="workforce"><svg class="map-flower" style="--dot:#AD4C1C" aria-hidden="true" focusable="false"><use href="#bloom-5"/></svg>Работа</button>
 <button data-view="thermodynamics"><svg class="map-flower" style="--dot:#AD4C1C" aria-hidden="true" focusable="false"><use href="#bloom-6"/></svg>Термодинамика</button>
-
+<button data-view="rheology"><svg class="map-flower" style="--dot:#614293" aria-hidden="true"><use href="#bloom-7"/></svg>Вязкость</button>
+<button data-view="operators"><svg class="map-flower" style="--dot:#155887" aria-hidden="true"><use href="#bloom-2"/></svg>Операторы</button>
 </nav>
 <div id="board">
  <svg id="scene" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-label="Карта. Стрелки перемещают карту. Плюс и минус меняют масштаб. Для поиска нажмите косую черту."><defs id="glyphs"></defs><g id="world"></g></svg>
  <div id="miniholder" class="float"><button id="mini-toggle" class="small" aria-expanded="true" title="Свернуть мини-карту" aria-label="Свернуть мини-карту"><svg class="ico"><use href="#shrink"/></svg></button>
- <svg id="mini" viewBox="0 0 8020 5530" role="group" aria-label="Мини-карта. Щелчок переносит к выбранной области."></svg></div>
+ <svg id="mini" viewBox="0 0 10040 5530" role="group" aria-label="Мини-карта. Щелчок переносит к выбранной области."></svg></div>
  <div id="zooms" class="float">
  <button id="less" class="square" aria-label="Уменьшить" title="Уменьшить (−)"><svg class="ico"><use href="#minus"/></svg></button>
  <button id="scale" aria-label="Масштаб 100 процентов" title="Установить 100 %">100%</button>

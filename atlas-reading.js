@@ -21,6 +21,7 @@ const aside=$('read-aside'),info=$('read-info'),plan=$('read-overview');
 aside.before(board);
 const isTask=location.hash.startsWith('#problem=');
 let level=isTask?'detail':'plan',panel=isTask?'':'law',law=0,point=null,diagram=false;
+let branch=null;
 const versions=[false,false,false],saved=new Set();
 let writing='';
 const supported=()=>!document.body.matches('.studying,.bank-on,.studio,.board-on')&&!board.hidden;
@@ -31,7 +32,11 @@ const saveButton=keys=>{
  return '<button class="read-small" data-save="'+keys.join(' ')+'" aria-pressed="'+all+'">'+(all?'Убрать из схемы':'Добавить в схему')+'</button>'
 };
 function bar(){
- $('read-plan').setAttribute('aria-pressed',level==='plan');
+ if(level!=='plan')branch=null;
+ plan.classList.toggle('branches',!!branch);
+ $('viscosity-map').setAttribute('aria-pressed',!!branch&&!MapLab.guided);
+ $('atlas-all').setAttribute('aria-pressed',!branch&&!MapLab.guided);
+ $('read-plan').setAttribute('aria-pressed',level==='plan'&&!branch);
  $('read-sheet').setAttribute('aria-pressed',level==='detail');
  $('read-build').setAttribute('aria-pressed',panel==='build');
  $('read-count').textContent=saved.size;
@@ -42,7 +47,7 @@ function bar(){
  plan.hidden=level!=='plan';
  window.MapObjects?.refresh();
  if(supported()&&location.hash.startsWith('#atlas')){
-  CourseViews.hash('atlas/'+(level==='plan'?'plan':panel==='build'?'scheme':panel==='experience'?'experiment':'sheet'))
+  CourseViews.hash('atlas/'+(branch?branch.id:level==='plan'?'plan':panel==='build'?'scheme':panel==='experience'?'experiment':'sheet'))
  }
 }
 function showPanel(name,html){
@@ -82,7 +87,7 @@ function close(){
 }
 function overview(i=law){
  if(level==='detail')CourseAtlas.clear();
- level='plan';diagram=false;point=null;law=i;drawPlan();explain();highlight();
+ branch=null;level='plan';diagram=false;point=null;law=i;drawPlan();explain();highlight();
  $('read-layout').scrollTop=0
 }
 function explain(){
@@ -274,7 +279,7 @@ function layout(x,y,k,width,height){
  [...labels.children].forEach((el,i)=>{
   const [,cx,cy]=areas[i];
   const narrow=k*2000<153;
-  el.textContent=narrow?['Движение','Поля','Тело','Сдвиг','Масса','Вихри','Потоки','Силы','Тепло','Смеси','Точки','Тензор','Среды','Работа','Газ'][i]:areas[i][0];
+  el.textContent=narrow?['Движение','Поля','Тело','Сдвиг','Масса','Вихри','Потоки','Силы','Тепло','Смеси','Точки','Тензор','Среды','Работа','Газ','Вязкость','Операторы'][i]:areas[i][0];
   el.title=areas[i][0];
   el.style.left=width/2+(cx-x)*k+'px';el.style.top=height/2+(cy-y)*k+'px'
  })
@@ -289,12 +294,24 @@ function savedButton(b){
  const all=keys.every(k=>saved.has(k));
  b.textContent=all?'Убрать из схемы':'Добавить в схему';b.setAttribute('aria-pressed',all)
 }
+function branches(id='viscosity'){
+  MapLab.reveal();
+  if(level==='detail')CourseAtlas.clear();
+  level='plan';diagram=false;point=null;
+  branch=AtlasBranches.build(id,plan,{math,txt,readButton,saveButton,sourceButton,showPanel});
+  branch.select(null);
+  $('read-layout').scrollTop=plan.scrollTop=0;
+}
+$('viscosity-map').onclick=()=>branches();
+$('atlas-all').addEventListener('click',()=>{if(branch)overview()});
 function revealInfo(){
  if(innerWidth<=860&&level==='plan')$('read-layout').scrollTop=plan.offsetHeight
 }
 space.addEventListener('click',event=>{
  const b=event.target.closest('button');if(!b)return;
  const d=b.dataset;
+ if(d.diagram){branches(d.diagram);return}
+ if(d.concept){branch.select(d.concept);revealInfo();return}
  if(b.id==='read-plan'){overview();return}
  if(b.id==='read-sheet'){
   detail();CourseAtlas.focus('all',false);return
@@ -343,16 +360,18 @@ function printMap(){
 }
 window.AtlasReading={detail,inspect,layout,sync:bar,
  context(){
+  if(branch)return branch;
   if(level==='plan')return {name:'Общий план',keys:[...new Set(laws.flatMap(l=>l.nodes))],focus:laws[law].key};
   if(panel==='build'&&diagram&&saved.size)return {name:'Схема связей',keys:[...saved]};
   return null
  },
  dismiss(){if(!panel)return false;close();CourseAtlas.clear();return true}
 };
-if(isTask){bar()}else overview();
+if(isTask){bar()}else if(!AtlasBranches.matches(location.hash))overview();
 function fromLink(){
  const h=location.hash;
  if(h==='#atlas'){if(!MapLab.guided)bar();return}
+ if(AtlasBranches.matches(h)){window.Bank?.leave();window.courseSheet();branches(h.split('/')[1]);return}
  if(!/^#atlas\/(plan|sheet|scheme|experiment|routes(?:\/[a-z-]+)?)$/.test(h))return;
  window.Bank?.leave();window.courseSheet();
  if(h.startsWith('#atlas/routes')){MapLab.open(h.split('/')[2]);return}

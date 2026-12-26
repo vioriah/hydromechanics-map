@@ -1,0 +1,82 @@
+.fl-lab {
+  container: fluid / inline-size;
+  color:var(--ink);
+  font-family:var(--bl-code);
+  min-width:0;
+}
+.fl-lab .fl-question p {max-width:88ch;margin:0 0 1.3rem}
+.fl-lab .fl-panel {
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(19rem,1fr);
+  align-items:center;
+  gap:clamp(1.2rem,3.5cqw,3.2rem);
+  padding-block:1.1rem;
+  border-block:1px solid var(--line);
+}
+.fl-lab figure {margin:0;min-width:0}
+.fl-lab .fl-view {
+  background:radial-gradient(ellipse at 65% 100%,#2f214d 0%,transparent 65%),
+    radial-gradient(ellipse at 20% 24%,#113240 0%,transparent 70%),#160e21;
+  border-radius:10px;
+  border:1px solid var(--line);
+}
+.fl-lab .fl-view svg {display:block;fill:none;stroke:none;width:100%;height:auto;max-height:27rem}
+.fl-lab .fl-view text {
+  font:500 21px var(--bl-code);
+  paint-order:stroke;stroke:#180f21;stroke-width:3;
+}
+.fl-lab figcaption {
+  margin-top:.8rem;color:var(--muted);
+  font:400 .94rem/1.5 var(--bl-body);
+}
+.fl-lab figcaption span {color:var(--gold)}
+.fl-lab figcaption b {color:var(--cyan);font-weight:500}
+.fl-lab figcaption i {color:var(--pink);font-style:normal}
+.fl-lab .fl-tools {display:grid;gap:.68rem;min-width:0}
+.fl-lab .fl-tools label {
+  display:grid;grid-template-columns:1fr auto;
+  gap:3px 10px;align-items:center;
+  font:400 .94rem/1.4 var(--bl-code);
+  color:var(--ink);
+}
+.fl-lab .fl-tools .fl-value {color:var(--cyan);font-variant-numeric:tabular-nums}
+.fl-lab input[type=range] {
+  width:100%;min-width:0;grid-column:1/-1;height:32px;margin:0;
+  accent-color:var(--cyan);cursor:pointer;
+}
+.fl-lab .fl-actions {display:flex;flex-wrap:wrap;gap:.4rem}
+.fl-lab .fl-actions button {
+  background:var(--surface);border:1px solid var(--line);color:var(--ink);
+  min-height:2.45rem;padding:.47rem .72rem;border-radius:5px;
+  font-size:.87rem;line-height:1.3;
+}
+.fl-lab .fl-actions button:is(:hover,:focus-visible) {border-color:var(--pink);color:var(--pink)}
+.fl-lab dl {margin:.5rem 0 0}
+.fl-lab dl>div {
+  display:flex;align-items:baseline;justify-content:space-between;
+  gap:.8rem;padding:.53rem 0;color:var(--muted);
+  border-top:1px solid var(--line);
+  font:400 .92rem/1.38 var(--bl-code);
+}
+.fl-lab dd {margin:0;color:var(--cyan);white-space:nowrap}
+.fl-lab dl>div:nth-child(3) dd {color:var(--pink)}
+.fl-lab dl>div:last-child dd {color:var(--gold)}
+.fl-lab p.fl-read {padding-left:1rem;margin:1.25rem 0;border-left:3px solid var(--gold);max-width:85ch}
+.fl-lab details {border-block:1px solid var(--line);padding:.85rem 0}
+.fl-lab details p {max-width:78ch}
+.fl-lab summary {color:var(--pink);cursor:pointer;font-size:1.02rem}
+.fl-lab .fl-eq {
+  padding:.5rem 0;
+  overflow-x:auto;scrollbar-width:thin;
+  color:var(--cyan);max-width:100%;
+}
+.fl-lab .fl-credit {font-size:.85rem;line-height:1.6;color:var(--muted);margin:1rem 0}
+@container fluid (max-width:710px){
+  .fl-lab .fl-panel {grid-template-columns:minmax(0,1fr);gap:1.45rem}
+  .fl-lab .fl-view svg {max-height:21rem}
+  .fl-lab input[type=range] {height:36px}
+}
+@container fluid (max-width:365px){
+  .fl-lab .fl-tools label,.fl-lab dl>div {font-size:.84rem}
+  .fl-lab .fl-actions button {padding:.45rem .58rem;font-size:.81rem}
+}

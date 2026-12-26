@@ -1,0 +1,57 @@
+.wave-lab{container:wave / inline-size;min-width:0;line-height:1.5;color:var(--ink)}
+.wave-lab .wv-split{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);align-items:center;margin-top:18px;background:var(--surface);border-block:1px solid var(--line)}
+.wave-lab .wv-stage,.wave-lab .wv-tools{min-width:0;padding:16px 20px}
+.wave-lab .wv-tools{border-left:1px solid var(--line)}
+.wave-lab .wv-stage svg{display:block;background:var(--bg);width:100%;height:clamp(189px,25cqw,305px);overflow:hidden}
+.wave-lab :is(.wv-head,.wv-scale,.wv-probe,.wv-play,.wv-switch,.wv-stats div){display:flex;align-items:center;justify-content:space-between;gap:6px 10px}
+.wave-lab :is(.wv-head,.wv-scale,.wv-probe,.wv-stats){flex-wrap:wrap}
+.wave-lab :is(button,summary){font:500 .94rem/1.45 var(--bl-code);cursor:pointer;color:var(--cyan)}
+.wave-lab button{min-height:38px}
+.wave-lab :is(button,summary):hover{color:var(--pink)}
+.wave-lab .wv-head{margin-bottom:12px;color:var(--gold)}
+.wave-lab .wv-head b{font:500 1.22rem var(--bl-code)}
+.wave-lab .wv-scale{font:.875rem var(--bl-code);color:var(--muted);margin:7px 0 18px;position:relative}
+.wave-lab .wv-scale span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.wave-lab .wv-probe{color:var(--pink);font:400 .94rem var(--bl-code)}
+.wave-lab .wv-probe b{margin-right:auto;font-weight:400}
+.wave-lab [data-clock]{color:var(--muted)}
+.wave-lab .wv-play{margin-top:7px}
+.wave-lab .wv-play button{flex:none;font-size:.9rem}
+.wave-lab [data-play]{color:var(--pink);text-align:left;min-width:55px}
+.wave-lab input[type=range]{width:100%;min-width:0;height:28px;margin:0;accent-color:var(--pink);cursor:pointer}
+.wave-lab label{display:grid;align-items:center;grid-template-columns:1fr auto;gap:6px 10px;margin-bottom:10px}
+.wave-lab label input{grid-column:1/-1}
+.wave-lab label span{font:400 1rem var(--bl-code);color:var(--pink)}
+.wave-lab .wv-switch{display:flex;gap:7px;flex-wrap:wrap}
+.wave-lab .wv-switch button{flex:auto;padding:5px 7px;border:1px solid var(--line);border-radius:4px;font-size:.885rem}
+.wave-lab .wv-switch button[aria-pressed=true]{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 12%,var(--surface))}
+.wave-lab .wv-stats{border-top:1px solid var(--line);margin-top:14px;padding-top:7px}
+.wave-lab .wv-stats div{flex-wrap:wrap;margin-top:6px}
+.wave-lab .wv-stats div span:last-child{font:400 .94rem var(--bl-code);color:var(--aqua)}
+#lesson .wave-lab .wv-caption{color:var(--muted);font-size:.92rem;max-width:87ch;margin:11px 0}
+.wave-lab .wv-bars{display:grid;gap:8px;padding-block:14px}
+.wave-lab .wv-bars div{display:grid;grid-template-columns:164px 78px 1fr 116px;align-items:center;gap:10px;color:var(--cyan)}
+.wave-lab .wv-bars div:first-child{color:var(--gold)}
+.wave-lab .wv-bars div:last-child{color:var(--lilac)}
+.wave-lab .wv-bars span:nth-child(3){background:var(--surface)}
+.wave-lab .wv-bars i{display:block;height:8px;background:currentColor}
+.wave-lab .wv-bars b{text-align:right;font:400 1rem var(--bl-code)}
+.wave-lab .wv-insight{border-left:2px solid var(--pink);padding-left:14px;max-width:78ch}
+.wave-lab details{padding-top:14px;border-top:1px solid var(--line);margin:15px 0}
+.wave-lab details p{max-width:82ch}
+.wave-lab .wv-eq{overflow-x:auto;max-width:100%;padding:.4em 0;color:var(--pink)}
+@container wave (max-width:750px){
+ .wave-lab .wv-split{grid-template-columns:minmax(0,1fr)}
+ .wave-lab .wv-tools{border-left:0;border-top:1px solid var(--line)}
+ .wave-lab .wv-stage,.wave-lab .wv-tools{padding:12px}
+ .wave-lab .wv-bars div{grid-template-columns:1fr auto auto;gap:6px 9px}
+ .wave-lab .wv-bars span:nth-child(3){grid-column:1/-1;grid-row:2}
+ .wave-lab .wv-bars{gap:15px}
+}
+@container wave (max-width:405px){
+ .wave-lab .wv-probe,.wave-lab .wv-bars div,.wave-lab .wv-bars b{font-size:.875rem}
+ .wave-lab .wv-switch button{padding:4px}
+ .wave-lab .wv-bars div{grid-template-columns:1fr auto}
+ .wave-lab .wv-bars span:nth-child(2){grid-row:2;grid-column:1}
+ .wave-lab .wv-bars span:nth-child(3){grid-row:3}
+}

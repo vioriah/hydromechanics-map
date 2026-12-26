@@ -89,23 +89,26 @@ let paper, loadProblem=false;
 try {
   const saved=localStorage.getItem(paperKeys.map);
   paper=saved ? validatePaper(JSON.parse(saved)) : validatePaper(window.seedHydro());
-  // A private copy of the original course can contain handwritten changes.
-  // Append only the new units in memory and leave custom workspaces alone.
-  if(saved && paper.topics.some(t=>t.id==='topic-continuum') &&
-     paper.links.some(t=>t.id==='local-hydro-0') && !paper.topics.some(t=>t.id==='topic-fick') &&
-     !paper.tasks.some(t=>t.id==='task-p144')){
+  // IDs in a private course copy are stable. Append only units introduced
+  // after that edition, even if the reader edited or removed older cards.
+  if(saved && paper.links.some(t=>/^local-hydro-\d+$/.test(t.id)) &&
+     (paper.topics.some(t=>t.id==='topic-continuum')||paper.tasks.some(t=>/^task-p\d+$/.test(t.id)))){
     const full=validatePaper(window.seedHydro());
     const known=new Set(Object.keys(fieldsByKind).flatMap(k=>paper[k].map(t=>t.id)));
-    const extraTopics=full.topics.slice(90);
-    const extra=new Set(extraTopics.map(t=>t.id));
-    const append=(key,items)=>{for(const item of items)if(!known.has(item.id)){
-      if((item.to&&!known.has(item.to))||(item.from&&!known.has(item.from)))continue;
-      paper[key].push(item);known.add(item.id)
-    }};
-    append('topics',extraTopics);
-    append('links',full.links.slice(138));
-    append('tasks',full.tasks.filter(t=>extra.has(t.to)));
-    append('sources',full.sources.filter(t=>extra.has(t.to)));
+    const installed=(n,e)=>full.topics.slice(n).some(t=>known.has(t.id))||
+      full.links.slice(e).some(t=>known.has(t.id));
+    if(!installed(144,225)){
+      const legacy=!installed(90,138);
+      const extraTopics=full.topics.slice(legacy?90:144);
+      const extra=new Set(extraTopics.map(t=>t.id));
+      const append=(key,items)=>{for(const item of items)if(!known.has(item.id)){
+        if((item.to&&!known.has(item.to))||(item.from&&!known.has(item.from)))continue;
+        paper[key].push(item);known.add(item.id)
+      }};
+      append('topics',extraTopics);
+      append('links',full.links.slice(legacy?138:225));
+      for(const key of ['tasks','sources'])append(key,full[key].filter(t=>extra.has(t.to)));
+    }
   }
   if(saved && paper.topics.some(t=>t.id==='topic-continuum'))refreshCourseReferences(paper);
 } catch {paper=blankPaper();loadProblem=true;}

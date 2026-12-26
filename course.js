@@ -190,12 +190,12 @@ function draw(scroll=true){
  const tabs=items.map(([name,key,formula],j)=>'<button data-item="'+j+'" aria-pressed="'+(j===i)+'"><svg viewBox="-53 -46 106 92" aria-hidden="true">'+AtlasArt.plot(key)+'</svg><span>'+name+'</span><i>'+math(formula)+'</i></button>').join('');
  const controls='<div class="adjust"><div class="readout"><label id="control-label" for="adjust"></label><output id="measure" for="adjust"></output></div><input type="range" id="adjust" min="0" max="100" value="'+params[page][i]+'"><div class="limits"><button id="low"></button><button id="high"></button></div></div>';
  const rows=[5,7,9].map(j=>'<div class="row"><div class="tag">'+item[j]+'</div><div class="cm">'+math(item[j+1],true)+'</div></div>').join('');
- root.innerHTML='<div class="question"><h2>'+title+'</h2><p>'+sub+'</p></div><div class="objects" style="--n:'+items.length+'" role="group" aria-label="Варианты">'+tabs+'</div><div class="plate"><div class="demonstration"><div id="drawing"></div>'+controls+'</div><div class="calculus" id="applied"><h3>'+item[3]+'</h3><p>'+item[4]+'</p>'+rows+'</div></div><div class="remark">'+item[11]+' '+lecture+'</div><div class="course-foot"><button id="locate">'+icon('map')+'Показать на карте</button><button id="course-limits">Представь себе</button><button class="continue" id="continue">'+(page<Concepts.length-1?Concepts[page+1][0]+' ...&gt;':'К задачам')+'</button></div>';
+ root.innerHTML='<div class="question"><h2>'+title+'</h2><p>'+sub+'</p></div><div class="objects" style="--n:'+items.length+'" role="group" aria-label="Варианты">'+tabs+'</div><div class="plate"><div class="demonstration"><div id="drawing"></div>'+controls+'</div><div class="calculus" id="applied"><h3>'+item[3]+'</h3><p>'+item[4]+'</p>'+rows+'</div></div><div class="remark">'+item[11]+' '+lecture+'</div><div class="course-foot"><button id="locate">'+icon('map')+'Показать на карте</button><button id="course-limits">Представь себе</button><button class="continue" id="continue">'+(page<Concepts.length-1?Concepts[page+1][0]+' ...&gt;':'Цикл Карно →')+'</button></div>';
  $('adjust').oninput=update;update();
  $('low').onclick=()=>{$('adjust').value=0;update()};$('high').onclick=()=>{$('adjust').value=100;update()};
  $('locate').onclick=()=>{sheet();CourseAtlas.focus(Hydro.topics[item[1]].group);CourseAtlas.locate(item[1])};
  $('course-limits').onclick=()=>{const p=Hydro.plot(page===0?'discharge':item[1]);Lab.openEditor();GraphEditor.load(p.expressions,p.range,p.caption)};
- $('continue').onclick=()=>page<Concepts.length-1?study(page+1):$('bank-mode').click();
+ $('continue').onclick=()=>study(page+1);
  for(const el of $('steps').children){const j=+el.dataset.step;el.setAttribute('aria-current',j===page?'step':'false');el.classList.toggle('done',j<page)}
  if(scroll){scroller.scrollTop=0;const step=$('steps').children[page];$('steps').scrollLeft=step.offsetLeft-($('steps').clientWidth-step.clientWidth)/2}
  fit();document.fonts.ready.then(fit)
@@ -207,13 +207,27 @@ function setMode(v){
  document.body.classList.toggle('studying',v);$('study-mode').setAttribute('aria-pressed',v);$('sheet-mode').setAttribute('aria-pressed',!v)
 }
 const hash=id=>{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)};
-function study(n=page){page=n;setMode(true);window.Guide.experiments();draw();hash(ids[page])}
+ids.push(...BookLab.list.map(x=>x[0]),'heating/21','heating/23','carnot/entropy');
+function study(n=page){
+ page=n;setMode(true);window.Guide.experiments();
+ if(n<Concepts.length)draw();
+ else{
+  root.dataset.stage='book';
+  BookLab.open(root,ids[n]);
+  for(const step of $('steps').children){
+   step.setAttribute('aria-current',step.id==='book-index'?'step':'false');step.classList.remove('done')
+  }
+  scroller.scrollTop=0;
+ }
+ hash(ids[page])
+}
 function sheet(){
  setMode(false);hash('atlas');CourseAtlas.open();
  window.AtlasReading?.sync();window.MapObjects?.refresh()
 }
 window.courseSheet=sheet;
 $('steps').innerHTML=Concepts.map(([title],i)=>'<button data-step="'+i+'"><span></span>'+title+'</button>').join('');
+$('steps').insertAdjacentHTML('beforeend','<button id="book-index" data-step="'+Concepts.length+'" title="Опыты по задачнику Эглит">Эглит · Карно</button>');
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)study(+b.dataset.step)};
 root.onclick=e=>{const b=e.target.closest('[data-item]');if(b){selected[page]=+b.dataset.item;draw(false)}};
 $('sheet-mode').onclick=sheet;

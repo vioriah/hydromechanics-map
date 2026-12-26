@@ -50,7 +50,15 @@ function setup(){
  $('glyphs').innerHTML=Object.entries(glyphs).map(([id,d])=>'<path id="'+id+'" d="'+d+'"/>').join('')+
  Object.values(colors).map(cl=>'<marker markerUnits="strokeWidth" id="tip'+cl.slice(1)+'" refX="4" refY="4" markerWidth="5" markerHeight="8" viewBox="0 0 5 8" orient="auto"><path fill="none" stroke="'+cl+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d="M.8 .8L4 4L.8 7.2"/></marker>').join('');
  const wires=edges.map((e,i)=>'<path d="'+e.path+'" stroke-width="'+(Math.max(3.25,e.weight)+6)+'" stroke="#fbfcfd" class="wire"/>'+path(e,i,'class="wire" id="wire'+i+'" stroke="'+c(e)+'" stroke-width="'+Math.max(3.25,e.weight)+'" opacity=".94" marker-end="url(#tip'+c(e).slice(1)+')"')).join('');
- const badge='<g fill="#19384d"><text class="atlas-wordmark" x="69" y="61" font-size="20" font-weight="400" fill="#225979">Нейрокарта</text><text class="atlas-heading" x="68" y="132" font-size="54" font-weight="700">Гидромеханика</text><text class="atlas-note" x="1200" y="100" font-size="24">По стрелкам можно проследить связь между понятиями. У каждого узла есть свой рисунок и задача.</text><text x="7940" y="103" text-anchor="end" font-size="26" font-weight="700">'+nodes.length+' понятий · '+edges.length+' связей</text><path d="M65 177H7950M65 5473H7950" stroke="#c7d7df" stroke-width="2"/><text class="atlas-note" x="70" y="5510" font-size="18">Здесь вектор вихря равен половине ротора скорости. В теоремах Гаусса и Стокса считаем поле гладким во всей области.</text><text x="7940" y="5510" font-size="18" text-anchor="end">ρ — плотность · v — модуль скорости · p — давление · T — температура</text></g>';
+ const badge=`<g fill="#19384d">
+  <text class="atlas-wordmark" x="69" y="61" font-size="20" font-weight="400" fill="#225979">Нейрокарта</text>
+  <text class="atlas-heading" x="68" y="132" font-size="54" font-weight="700">Гидромеханика</text>
+  <text class="atlas-note" x="1200" y="100" font-size="24">По стрелкам можно проследить связь между понятиями. У каждого узла есть свой рисунок и задача.</text>
+  <text x="${W-80}" y="103" text-anchor="end" font-size="26" font-weight="700">${nodes.length} понятий · ${edges.length} связей</text>
+  <path d="M65 177H${W-70}M65 ${H-57}H${W-70}" stroke="#c7d7df" stroke-width="2"/>
+  <text class="atlas-note" x="70" y="${H-20}" font-size="18">Здесь вектор вихря равен половине ротора скорости. В теоремах Гаусса и Стокса считаем поле гладким во всей области.</text>
+  <text x="${W-80}" y="${H-20}" font-size="18" text-anchor="end">ρ — плотность · v — модуль скорости · p — давление · T — температура</text>
+ </g>`;
  world.innerHTML=badge+wires+edges.map((e,i)=>path(e,i,'class="edge-hit"')).join('')+edges.map(annotation).join('')+nodes.map(vertex).join('');
  mini.innerHTML=edges.map(e=>'<path d="'+e.path+'" stroke="'+c(e)+'" fill="none" stroke-width="10" opacity=".22"/>').join('')+nodes.map(n=>'<rect x="'+(n.x-n.w/2)+'" y="'+(n.y-n.h/2)+'" width="'+n.w+'" height="'+n.h+'" rx="18" fill="'+c(n)+'" opacity="'+(['law','summary'].includes(n.kind)?1:.35)+'"/>').join('')+'<rect id="window" fill="#10645f10" stroke="#10645f" rx="65" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
  // Measure the loaded font at the intended size. Fit long labels without

@@ -65,16 +65,21 @@ function catalog(filter=source,term='',scope=null){
 }
 function renderList(){
  const q=I.norm($('bk-find').value),mine=source==='mine';
- const rows=(mine?loaded:Problems).filter(t=>mine||source==='ready'||t.source===source).filter(t=>q.split(' ').every(w=>I.norm(t.text||I.names[t.source]+' '+I.label(t)+' '+Hydro.taskTitle(t)+' '+t.question).includes(w)));
+ const number=$('bk-find').value.trim().match(/^(?:задача\s*)?№?\s*(\d{1,3}\.\d{1,2})$/i)?.[1];
+ const exact=number&&!mine&&(source==='ready'||source==='T')&&BookLab.find(number,I.norm).length;
+ const rows=(mine?loaded:Problems).filter(t=>mine||source==='ready'||t.source===source).filter(t=>exact?t.number===number:q.split(' ').every(w=>I.norm(t.text||I.names[t.source]+' '+I.label(t)+' '+Hydro.taskTitle(t)+' '+t.question).includes(w)));
  let sub=mine?'В этом браузере остаются условия и параметры. Снимки не сохраняются.':'';
  if(I.books[source])sub='<a href="'+Hydro.file[source]+'" target="_blank" rel="noopener">Источник · PDF</a>';
  $('bk-files').hidden=source!=='mine';$('bk-summary').innerHTML=sub;
- $('bk-list').innerHTML=rows.length?rows.slice(0,limit).map(row).join('')+(rows.length>limit?btn('data-next','Еще задачи','bk-secondary'):''):'<div class="bk-empty">'+(source==='mine'&&!q?'Здесь появятся разборы и черновики.':'Совпадений нет. Можно поискать по части условия.')+btn('data-new','Ввести условие','bk-secondary')+'</div>';
+ const labs=source==='ready'||source==='T'?BookLab.find(q,I.norm).filter(([,no])=>source!=='T'||no.startsWith('14.')):[];
+ const menu=labs.length?'<div class="bk-book-labs"><span>Опыты · Эглит</span>'+labs.map(([route,no,title])=>'<a href="#'+route+'">'+no+' '+title+'</a>').join('')+'</div>':'';
+ $('bk-list').innerHTML=menu+(rows.length?rows.slice(0,limit).map(row).join('')+(rows.length>limit?btn('data-next','Еще задачи','bk-secondary'):''):menu?'':'<div class="bk-empty">'+(source==='mine'&&!q?'Здесь появятся разборы и черновики.':'Совпадений нет. Можно поискать по части условия.')+btn('data-new','Ввести условие','bk-secondary')+'</div>');
 }
 function suggestions(input,matches){
  const q=input.trim(),list=matches.slice(),extra=[];
  if(q){
-  for(const t of I.search(q)){
+  for(const [route,no,title] of BookLab.find(q,I.norm))extra.push(['bank:lab:'+route,'Опыт · '+no+' '+title,'#007b6c',q]);
+  for(const t of (extra.length&&/^(?:задача\s*)?№?\s*\d{1,3}\.\d{1,2}$/i.test(q)?I.refs(q):I.search(q))){
    if(list.some(r=>r[0]==='task:'+t.id))continue;
    extra.push(['bank:'+(t.first?'group:':'')+t.id,I.names[t.source]+' · '+t.title,'#007b6c',q])
   }
@@ -147,6 +152,7 @@ function detail(text='',opts=null){
  setText(text,opts);preview();clearOutput();intro()
 }
 function open(id,text=''){
+ if(id.startsWith('lab:')){const n=CourseViews.ids.indexOf(id.slice(4));if(n>=0)CourseViews.study(n);return}
  if(id==='new'){detail(text);field.focus();return}
  if(id==='photo'){
   detail();$('bk-upload').hidden=false;
@@ -217,6 +223,8 @@ function showKnown(t){
  const lines=t.steps.map((s,i)=>'<section class="bk-step"><b>'+(i+1)+'</b><div>'+(t.theory&&(i===0||i===t.theory)?'<h3>'+(i===0?'Теория':'Течение')+'</h3>':'')+'<p>'+Hydro.rich(s)+'</p>'+aside(t.id,i)+'</div></section>').join('');
  const test=({B:'tickets/test-b'+t.number,Q:'colloquium/test-colloquium/control-question-'+(t.number-1),K:'control/test-kr1/control-question-'+(t.number-1),L:'control/test-kr2/control-question-'+(t.number-1)})[t.source];
  $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Смысл примера':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Задача на карте','bk-secondary')+(test?' <a class="bk-secondary" href="control.html?v=ink1#'+test+'">Самопроверка</a>':'');
+ const experience=({'T14.17':'carnot','T15.1':'carnot/entropy','T14.21':'heating/21','T14.22':'heating','T14.23':'heating/23'})[t.id];
+ if(experience)$('bk-steps').insertAdjacentHTML('afterbegin','<a class="book-jump" href="#'+experience+'">Открыть опыт · '+(experience.startsWith('carnot')?'Цикл Карно':'Нагрев между пластинами')+' ↗</a>');
  const steps=$('bk-steps'),answerBlock=steps.querySelector('.bk-answer');
  if(t.analysis?.length){
   const extra=document.createElement('details');extra.className='st-more';
