@@ -1,28 +1,29 @@
 /* The !! glyphs sit across the card border. Their hit areas move with the map. */
-#case-net{position:relative}
 .portal-layer{position:absolute;inset:0;z-index:3;pointer-events:none}
 .portal-sheet{overflow:hidden;z-index:1}
 #board:is(.overview,.building) .portal-sheet{display:none}
-#map-navigation #portal-list b,#portal-browser b,.portal-layer .math-portal{
+#read-map .math-portal{
  color:var(--pink);font:700 1.04rem/1 var(--bl-code,monospace);letter-spacing:-.12em;
  text-shadow:0 0 4px color-mix(in srgb,var(--pink) 68%,transparent),0 0 13px var(--pink)
 }
 #map-navigation #portal-list{display:flex;align-items:center;gap:7px;color:var(--pink);border-left:1px solid var(--line);justify-content:center}
 #map-navigation #portal-list:hover{background:color-mix(in srgb,var(--pink) 10%,var(--surface))}
-#map-navigation #portal-list b{padding-right:2px}
-#board .portal-layer .math-portal,#read-map .portal-layer .math-portal,#case-net .portal-layer .math-portal{
+#read-map .math-portal{
  position:absolute;top:0;left:0;display:grid;place-items:center;width:30px;height:28px;min-width:0;min-height:0;
  margin:0;padding:0 2px 1px 0;pointer-events:auto;cursor:pointer;touch-action:manipulation;
  border:0;outline-offset:1px;line-height:1;border-radius:42%;box-shadow:none;
  background:radial-gradient(ellipse closest-side,var(--bg) 61%,color-mix(in srgb,var(--bg) 85%,transparent) 84%,transparent 100%);
  transition:color .15s,text-shadow .15s
 }
-#board .portal-layer .math-portal[hidden]{display:none}
-:is(#case-net,#board,#read-map) .portal-layer .math-portal:is(:hover,:focus-visible,[aria-expanded=true]){
+#read-map .math-portal[hidden]{display:none}
+#read-map .math-portal.portal-end{z-index:3;inset:0 0 auto auto;transform:translate(20%,-50%)}
+.portal-balance{display:grid;position:relative;min-width:0}
+
+#read-map .math-portal:is(:hover,:focus-visible,[aria-expanded=true]){
  color:var(--ink);text-shadow:0 0 3px var(--pink),0 0 9px var(--pink),0 0 15px var(--pink);outline:1px solid var(--pink);
  background:var(--surface)
 }
-:root[data-lily=light] :is(.portal-layer .math-portal,#map-navigation #portal-list b,#portal-browser b){text-shadow:0 0 6px color-mix(in srgb,var(--pink) 45%,transparent)}
+:root[data-lily=light] :is(#read-map .math-portal,#portal-browser b){text-shadow:0 0 6px color-mix(in srgb,var(--pink) 45%,transparent)}
 #math-reminder,#portal-browser{
  color:var(--ink);border:1px solid color-mix(in srgb,var(--pink) 47%,var(--surface));border-radius:8px;
  background:radial-gradient(ellipse at 97% 0%,color-mix(in srgb,var(--pink) 10%,transparent),transparent 53%),var(--surface);
@@ -45,15 +46,19 @@
 .portal-compare a:is(:hover,:focus-visible){background:color-mix(in srgb,currentColor 7%,transparent);outline-offset:-2px}
 #math-reminder p,#portal-browser p{margin:.8em 0 0;font:400 1rem/1.45 var(--bl-body);color:var(--ink)}
 #math-reminder footer{border-top:1px solid var(--line);padding-top:9px;margin-top:12px}
-#math-reminder footer :is(button,a){color:var(--cyan);font:.9rem/1.4 var(--bl-code);text-decoration:none;padding:4px 0}
-#math-reminder footer button{color:var(--pink)}
-#math-reminder footer :is(button,a):hover{text-decoration:underline;text-underline-offset:4px}
+#math-reminder footer a{color:var(--cyan);font:.9rem/1.4 var(--bl-code);text-decoration:none;padding:4px 0}
+#math-reminder footer a:hover{text-decoration:underline;text-underline-offset:4px}
 #portal-browser{width:min(750px,94vw);max-width:94vw;max-height:min(86dvh,870px);padding:0;overflow:hidden}
 #portal-browser[open]{display:flex;flex-direction:column}
 #portal-browser::backdrop{background:#0c0814a8;backdrop-filter:blur(4px)}
 #portal-browser header{padding:16px 24px;border-bottom:1px solid var(--line)}
 #portal-browser h2{display:flex;align-items:center;gap:14px;margin:0;font-size:2.25rem}
-#portal-browser h2 b{font-size:1.5rem}
+#portal-browser .formula-notes{margin-top:1rem;border:none}
+#portal-browser .formula-notes summary{display:list-item;color:var(--muted)}
+#portal-browser .formula-notes summary::-webkit-details-marker{display:inline-block}
+#portal-browser .formula-notes details[open] summary,#portal-browser .formula-notes summary:hover{color:var(--pink)}
+#portal-browser summary b{color:var(--pink);text-shadow:none}
+
 #portal-browser .portal-scroll{min-height:0;overflow:auto;scrollbar-width:thin;padding:0 24px 22px;overscroll-behavior:contain}
 #portal-browser .portal-scroll>p{color:var(--muted)}
 #portal-browser h3{font:500 1rem/1.4 var(--bl-code);color:var(--cyan);margin:1.5rem 0 .55rem}
@@ -66,8 +71,7 @@
 #portal-browser .portal-compare{grid-template-columns:1fr 1fr}
 #portal-browser .portal-formula+.portal-formula{border-top:none}
 @media(max-width:970px){
- #map-navigation #portal-list span{display:none}
- #map-navigation #portal-list{flex:0 0 39px;padding-inline:4px}
+ #map-navigation #portal-list{padding-inline:6px}
 }
 @media(max-width:660px){
  #portal-browser .portal-compare{grid-template-columns:1fr}
@@ -80,6 +84,6 @@
 }
 @media(max-width:400px){
  #map-navigation .map-switch button{padding-inline:3px;font-size:.79rem}
- #map-navigation #portal-list{flex-basis:32px}
+ #map-navigation #portal-list{padding-inline:3px}
 }
 @media print{.portal-layer,#math-reminder,#portal-browser,#portal-list{display:none!important}}
