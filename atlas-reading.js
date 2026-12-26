@@ -274,6 +274,7 @@ names.onclick=()=>{
 board.append(names);
 labels.innerHTML=areas.map(([name],i)=>'<button data-region="'+i+'">'+name+'</button>').join('');
 function layout(x,y,k,width,height){
+ window.MathPortals?.layout(x,y,k,width,height);
  AtlasCaptions.position();
  if(!board.classList.contains('overview'))return;
  [...labels.children].forEach((el,i)=>{

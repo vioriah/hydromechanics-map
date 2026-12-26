@@ -35,7 +35,7 @@ function nodeButton(k){
 }
 function lectureLink(n){
  const list=items.filter(t=>t.lectures.includes(n)),withLab=list.filter(t=>t.lab);
- return list.length?'<nav class="eg-related" aria-label="По теме лекции"><a href="'+prefix+'?lecture='+n+'">Задачи Эглита · '+list.length+' ↗</a>'+(withLab.length?'<a href="'+prefix+'?lecture='+n+'&lab=1">С опытом · '+withLab.length+'</a>':'')+'</nav>':'';
+ return list.length?'<nav class="eg-related" aria-label="По теме лекции"><a href="'+prefix+'?lecture='+n+'">Задачи Эглит · '+list.length+' ↗</a>'+(withLab.length?'<a href="'+prefix+'?lecture='+n+'&lab=1">С опытом · '+withLab.length+'</a>':'')+'</nav>':'';
 }
 function matches(query){
  const term=query.trim().toLowerCase().replace(/^(?:э[гґ]лит[а]?\s*)?(?:задач[аиу]?\s*)?№?\s*/,'').replace(/(\d),(\d)/g,'$1.$2');
@@ -192,7 +192,7 @@ function panel(t){
   (old?'<button class="bk-secondary" data-item="'+old.id+'">Пошаговый разбор на сайте ↗</button>':'')+
   '<nav class="eg-links"><span>'+(near?'Смежные лекции':'Лекции')+'</span>'+t.lectures.map(lectLink).join('')+'</nav>'+
   '<nav class="eg-links"><span>Узлы карты</span>'+t.tags.map(nodeLink).join('')+'</nav>'+
-  '<p class="eg-credit">Механика сплошных сред в задачах · под ред. М. Э. Эглит</p>';
+  '<p class="eg-credit">«Механика сплошных сред в задачах» · редактор — Маргарита Эрнестовна Эглит</p>';
  reader($('eg-question'),1,t.q);
  const details=$('eg-answer');
  details.ontoggle=()=>{

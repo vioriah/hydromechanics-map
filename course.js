@@ -227,7 +227,7 @@ function sheet(){
 }
 window.courseSheet=sheet;
 $('steps').innerHTML=Concepts.map(([title],i)=>'<button data-step="'+i+'"><span></span>'+title+'</button>').join('');
-$('steps').insertAdjacentHTML('beforeend','<button id="book-index" data-step="'+(window.Eglit?ids.indexOf('experiments'):Concepts.length)+'" title="Опыты по задачнику Эглит">Опыты Эглита</button>');
+$('steps').insertAdjacentHTML('beforeend','<button id="book-index" data-step="'+(window.Eglit?ids.indexOf('experiments'):Concepts.length)+'" title="Опыты по задачнику Эглит">Опыты Эглит</button>');
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)study(+b.dataset.step)};
 root.onclick=e=>{const b=e.target.closest('[data-item]');if(b){selected[page]=+b.dataset.item;draw(false)}};
 $('sheet-mode').onclick=sheet;

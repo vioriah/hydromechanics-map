@@ -235,7 +235,7 @@ function showKnown(t){
  $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Смысл примера':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Задача на карте','bk-secondary')+(test?' <a class="bk-secondary" href="control.html?v=ink1#'+test+'">Самопроверка</a>':'');
  const experience=({'T14.17':'carnot','T15.1':'carnot/entropy','T14.21':'heating/21','T14.22':'heating','T14.23':'heating/23'})[t.id];
  if(experience)$('bk-steps').insertAdjacentHTML('afterbegin','<a class="book-jump" href="#'+experience+'">Открыть опыт · '+(experience.startsWith('carnot')?'Цикл Карно':'Нагрев между пластинами')+' ↗</a>');
- if(t.source==='T'&&Eglit.byId.has(t.number))$('bk-steps').insertAdjacentHTML('afterbegin','<a class="book-jump" href="#bank/eglit/'+t.number+'">Оригинал задачи и ответ Эглита ↗</a>');
+ if(t.source==='T'&&Eglit.byId.has(t.number))$('bk-steps').insertAdjacentHTML('afterbegin','<a class="book-jump" href="#bank/eglit/'+t.number+'">Условие и ответ из задачника Эглит ↗</a>');
  const steps=$('bk-steps'),answerBlock=steps.querySelector('.bk-answer');
  if(t.analysis?.length){
   const extra=document.createElement('details');extra.className='st-more';
