@@ -3,8 +3,8 @@ window.AtlasCaptions=(()=>{
 'use strict';
 const $=id=>document.getElementById(id),board=$('board'),world=$('world');
 const {edges,nodes}=ATLAS,boxes=[...nodes,...edges];
-const shades={'#614293':'#ffcb82','#155887':'#ace3c6','#007462':'#98e6ef','#AD4C1C':'#ffc587','#1B4359':'#ffafc9'};
-const tint=i=>shades[edges[i].c]||'#ffcb82';
+const shades={lilac:'#dcc5ff',sage:'#ace3c6',aqua:'#98e6ef',gold:'#ffc587',pink:'#ffafc9'};
+const tint=i=>shades[AtlasTone.name(edges[i].a)];
 const source=i=>edges[i].txt.join(' ');
 let overrides=new Map(),editing=null;
 const caption=i=>overrides.get(i)||source(i);

@@ -23,7 +23,7 @@ document.body.append(pop,shelf);
 const cross='<button type="button" class="portal-close" aria-label="Закрыть">×</button>';
 function formula(end,here=false){
  const type=here?'div':'a',attrs=here?'':' href="'+url(end.key)+'" aria-label="Открыть на карте · '+name(end.key)+'"';
- return '<'+type+' class="portal-formula"'+attrs+'><span>'+end.label+'</span><div>'+math(end.formula)+'</div></'+type+'>';
+ return '<'+type+' class="portal-formula" style="--tone:'+AtlasTone.css(end.key)+'"'+attrs+'><span>'+end.label+'</span><div>'+math(end.formula)+'</div></'+type+'>';
 }
 function compare(from,to,pair,here){
  return '<div class="portal-compare">'+formula(from,here)+formula(to)+'</div><p>'+pair.note+'</p>';
@@ -57,7 +57,7 @@ function position(){
 function fill(){
  const {from,to,pair}=byKey.get(anchor.dataset.portal);
  pop.innerHTML='<header><span id="portal-heading">Это напоминает…</span>'+cross+'</header>'+
-  '<h3>'+to.label+'</h3>'+compare(from,to,pair,true)+
+  '<h3 style="color:'+AtlasTone.css(to.key)+'">'+to.label+'</h3>'+compare(from,to,pair,true)+
   '<footer><a href="'+url(to.key)+'">Открыть узел</a></footer>';
  pop.scrollTop=0;pop.hidden=false;position();
 }
@@ -172,7 +172,7 @@ function buildShelf(){
  shelf.innerHTML='<header><h2 id="portal-name">Порталы</h2>'+cross+'</header>'+
  '<div class="portal-scroll"><p>Выберите пару, затем нажмите на формулу, чтобы открыть её на карте.</p>'+
  PortalPairs.map(({title,ends:[a,b],note})=>
-  '<details name="portal-choice"><summary><span>'+a.label+'</span><b aria-hidden="true">↔</b><span>'+b.label+'</span></summary>'+
+  '<details name="portal-choice"><summary><span style="color:'+AtlasTone.css(a.key)+'">'+a.label+'</span><b aria-hidden="true">↔</b><span style="color:'+AtlasTone.css(b.key)+'">'+b.label+'</span></summary>'+
   '<div class="portal-detail"><h4>'+title+'</h4>'+compare(a,b,{note},false)+'</div></details>'
  ).join('')+
  '<details class="formula-notes"><summary>Сравнения отдельных формул</summary><div></div></details></div>';

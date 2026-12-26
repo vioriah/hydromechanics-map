@@ -3,8 +3,8 @@
 const $=id=>document.getElementById(id),S=$('scene'),world=$('world'),board=$('board'),mini=$('mini'),card=$('choice');
 const {width:W,height:H,nodes,edges,glyphs}=ATLAS,byId=new Map(nodes.map(n=>[n.id,n]));
 const enc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const colors={'#007462':'#007766','#155887':'#1b588b','#AD4C1C':'#b04d1d','#614293':'#67459a','#1B4359':'#234657'};
-const c=n=>colors[n.c]||n.c;
+const colors=AtlasTone.inks;
+const c=n=>AtlasTone.ink(n.a||n.id);
 const art=id=>AtlasArt.plot(id);
 const text=(x,y,t,z,opts='')=>'<text x="'+x+'" y="'+(y+z*.35)+'" text-anchor="middle" font-size="'+z+'" '+opts+'>'+enc(t)+'</text>';
 const rect=(w,h,r,opts='')=>'<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+r+'" '+opts+'/>';
@@ -47,6 +47,13 @@ function annotation(e,i){
  return '<g data-e="'+i+'" role="button" aria-label="'+enc(byId.get(e.a).t+' · '+e.txt.join(' ')+' · '+byId.get(e.b).t)+'" class="annotation" transform="translate('+e.x+' '+e.y+')" color="'+c(e)+'">'+rect(e.w,e.h,4)+e.txt.map((t,j)=>text(0,(j-(e.txt.length-1)/2)*size*1.14,t,size,'fill="currentColor" data-span="'+(e.w-6)+'"')).join('')+'</g>'
 }
 function setup(){
+ for(const button of document.querySelectorAll('#shortcuts [data-view]')){
+  const tone=AtlasTone.sections[button.dataset.view];
+  if(!tone)continue;
+  button.style.setProperty('--entry-tone','var(--'+tone+')');
+  button.style.setProperty('--entry-ink','var(--entry-tone)');
+  button.querySelector('.map-flower')?.style.setProperty('--branch','var(--'+tone+')');
+ }
  $('glyphs').innerHTML=Object.entries(glyphs).map(([id,d])=>'<path id="'+id+'" d="'+d+'"/>').join('')+
  Object.values(colors).map(cl=>'<marker markerUnits="strokeWidth" id="tip'+cl.slice(1)+'" refX="4" refY="4" markerWidth="5" markerHeight="8" viewBox="0 0 5 8" orient="auto"><path fill="none" stroke="'+cl+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d="M.8 .8L4 4L.8 7.2"/></marker>').join('');
  const wires=edges.map((e,i)=>'<path d="'+e.path+'" stroke-width="'+(Math.max(3.25,e.weight)+6)+'" stroke="#fbfcfd" class="wire"/>'+path(e,i,'class="wire" id="wire'+i+'" stroke="'+c(e)+'" stroke-width="'+Math.max(3.25,e.weight)+'" opacity=".94" marker-end="url(#tip'+c(e).slice(1)+')"')).join('');
@@ -259,7 +266,7 @@ function route(ids){
  }
  const panel=document.createElement('div');
  panel.id='route-bar';panel.className='float';
- panel.innerHTML='<strong>Путь решения</strong><nav aria-label="Путь решения">'+steps.map(id=>'<button data-step-key="'+id+'">'+enc(byId.get(id).t)+'</button>').join('')+'</nav><button class="small" aria-label="Снять подсветку маршрута" title="Снять подсветку"><svg class="ico"><use href="#close"/></svg></button>';
+ panel.innerHTML='<strong>Путь решения</strong><nav aria-label="Путь решения">'+steps.map(id=>'<button data-step-key="'+id+'" style="--entry-tone:'+AtlasTone.css(id)+'">'+enc(byId.get(id).t)+'</button>').join('')+'</nav><button class="small" aria-label="Снять подсветку маршрута" title="Снять подсветку"><svg class="ico"><use href="#close"/></svg></button>';
  panel.onclick=e=>{
   const button=e.target.closest('button');if(!button)return;
   if(button.dataset.stepKey)window.AtlasReading?.inspect(button.dataset.stepKey,true);
@@ -376,7 +383,12 @@ function refresh(){
   if(hits.length===1 && window.Guide)matches.unshift(['guide:'+hits[0].number,hits[0].title+' · Лекция','#bc5a25']);
   if(hits.length===1)matches.push(...list.filter(v=>Hydro.topics[v[0]]?.lecture===hits[0].number));
  }else if(window.Bank)matches=Bank.suggestions(input,matches);
- res.innerHTML=matches.length?matches.map(([id,t,color],j)=>'<div id="opt'+j+'" class="result" role="option" data-pos="'+j+'" aria-selected="'+(j===0)+'"><i style="--dot:'+color+'"></i>'+enc(t)+'</div>').join(''):'<p>На карте нет совпадений. Можно поискать по части названия.</p>';
+ res.innerHTML=matches.length?matches.map(([id,t,color],j)=>{
+  const key=id[0]===':'?edges[+id.slice(1)]?.a:id;
+  // Keep lecture, exercise and search-command suggestions in their own palette.
+  const style=byId.has(key)?' style="--entry-tone:'+AtlasTone.css(key)+';--entry-ink:var(--entry-tone)"':'';
+  return '<div id="opt'+j+'" class="result" role="option"'+style+' data-pos="'+j+'" aria-selected="'+(j===0)+'"><i style="--dot:'+color+'"></i>'+enc(t)+'</div>'
+ }).join(''):'<p>На карте нет совпадений. Можно поискать по части названия.</p>';
  res.hidden=false;res.scrollTop=0;find.classList.add('search-open');q.setAttribute('aria-expanded','true');q.setAttribute('aria-activedescendant',matches.length?'opt0':'')
 }
 function hideFind(){

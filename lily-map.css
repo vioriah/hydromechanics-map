@@ -4,7 +4,7 @@
 @media screen {
   html[data-lily] :is(#board,#node-title,#shortcuts,#results) :is(
     [color="#007766"],[stroke="#007766"],[fill="#007766"],[style*="--dot:#007766"],[style*="--dot:#007462"]
-  ){--branch:var(--cyan)}
+  ){--branch:var(--aqua)}
   html[data-lily] :is(#board,#node-title,#shortcuts,#results) :is(
     [color="#1b588b"],[stroke="#1b588b"],[fill="#1b588b"],[style*="--dot:#1b588b"],[style*="--dot:#155887"]
   ){--branch:var(--sage)}
@@ -28,8 +28,7 @@
   html[data-lily] :is(#node-title .chosen-dot,#choice .chosen-dot,#results .result i){background:var(--branch,var(--accent))}
   html[data-lily] #results .result[aria-selected=true]{background:var(--tint);color:var(--ink)}
 
-  html[data-lily] #board{background:var(--bg);--law-contrast:black}
-  html[data-lily="dark"] #board{--law-contrast:white}
+  html[data-lily] #board{background:var(--bg)}
   html[data-lily] #board:before{
     background-image:radial-gradient(var(--line) .92px, transparent 1px);
     opacity:.65;
@@ -62,7 +61,7 @@
     stroke:var(--branch);
     stroke-opacity:.65;
   }
-  html[data-lily] #scene .vertex.normal text[fill]{fill:var(--ink)}
+  html[data-lily] #scene .vertex.normal text[fill]{fill:var(--branch)}
   html[data-lily] #scene .vertex:is(.hub,.root) text[fill]{fill:var(--branch)}
   html[data-lily] #scene .vertex:is(.hub,.root)>.shell{
     fill:color-mix(in srgb,var(--branch) 10%,var(--surface));
@@ -70,10 +69,9 @@
   }
   html[data-lily] #scene .vertex.law>.shell{
     fill:var(--branch);
-    fill:color-mix(in srgb,var(--branch) 90%,var(--law-contrast));
     stroke-opacity:1;
   }
-  html[data-lily] #scene .vertex.law>g{color:var(--bg);fill:var(--bg)}
+  html[data-lily] #scene .vertex.law>g{color:var(--on-accent);fill:var(--on-accent)}
   html[data-lily] #scene .vertex.law>g>path[stroke="#ffffff55"]{stroke:var(--bg);stroke-opacity:.4}
   html[data-lily] #scene .vertex:is(.selected,:hover,:focus-visible,.route-part)>.shell{stroke-opacity:1}
   html[data-lily] #scene .vertex.selected{filter:drop-shadow(0 4px 8px color-mix(in srgb,var(--branch) 24%,transparent))}

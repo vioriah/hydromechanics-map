@@ -22,14 +22,15 @@ function context(){
  const q=current(),s=state();
  return {name:q.name,focus:s.node,keys:s.lane==null?[...q.top,...q.lanes.flat(),...q.end]:path(q,s.lane)}
 }
+const branch=id=>' style="--branch:'+AtlasTone.css(id)+'"';
 function node(key){
  const law=['material','shear','mass','discharge','navier','internal','system-work','adiabat'].includes(key);
- return '<button class="path-node'+(law?' map-law':'')+'" data-term="'+key+'" aria-pressed="false">'+
+ return '<button class="path-node'+(law?' map-law':'')+'" data-term="'+key+'"'+branch(key)+' aria-pressed="false">'+
   '<span>'+terms.get(key)+'</span><span class="path-math">'+formula(MapMath[key])+'</span></button>'
 }
 function link(a,b){
  const key=a+'>'+b;
- return '<span class="path-link" title="'+relations.get(key)+'"><i></i><span>'+(short[key]||relations.get(key))+'</span></span>'
+ return '<span class="path-link"'+branch(a)+' title="'+relations.get(key)+'"><i></i><span>'+(short[key]||relations.get(key))+'</span></span>'
 }
 function chain(keys){
  return keys.map((id,i)=>(i?link(keys[i-1],id):'')+node(id)).join('')
@@ -39,13 +40,13 @@ function graph(q){
  // drawn just once. Branch order stays fixed between the two experiments.
  const columns=['patch','nozzle','work','gas'].includes(q.id)?[1,0]:[0,1];
  return '<div id="case-net" data-size="'+(q.top.length+q.lanes[0].length+q.end.length)+'">'+
-  (q.top.length?'<div class="shared-path">'+chain(q.top)+'</div>':'')+
+  (q.top.length?'<div class="shared-path"'+branch(q.top.at(-1))+'>'+chain(q.top)+'</div>':'')+
   '<div class="path-pair">'+columns.map(i=>{
    const keys=q.lanes[i];
    return '<div class="lane" data-lane="'+i+'">'+
-    (q.top.length?'<div class="fork">'+link(q.top.at(-1),keys[0])+'</div>':'')+chain(keys)+
-    (q.end.length?'<div class="merge">'+link(keys.at(-1),q.end[0])+'</div>':'')+'</div>'
-  }).join('')+'</div>'+(q.end.length?'<div class="shared-path">'+chain(q.end)+'</div>':'')+'</div>'
+    (q.top.length?'<div class="fork"'+branch(q.top.at(-1))+'>'+link(q.top.at(-1),keys[0])+'</div>':'')+chain(keys)+
+    (q.end.length?'<div class="merge"'+branch(keys.at(-1))+'>'+link(keys.at(-1),q.end[0])+'</div>':'')+'</div>'
+  }).join('')+'</div>'+(q.end.length?'<div class="shared-path"'+branch(q.end[0])+'>'+chain(q.end)+'</div>':'')+'</div>'
 }
 function focusTab(container,item){
  if(item)container.scrollLeft=item.offsetLeft-container.offsetLeft-(container.clientWidth-item.offsetWidth)/2
@@ -105,10 +106,10 @@ function restoreView(){
  const q=current(),s=state(),ids=s.built||[],box=$('map-restore');
  const total=path(q,0).length,done=ids.length===total;
  const names=Object.keys(q.steps).sort((a,b)=>terms.get(a).localeCompare(terms.get(b),'ru'));
- const links=ids.map((id,i)=>(i?link(ids[i-1],id):'')+'<div class="built-node">'+terms.get(id)+'</div>').join('');
+ const links=ids.map((id,i)=>(i?link(ids[i-1],id):'')+'<div class="built-node"'+branch(id)+'>'+terms.get(id)+'</div>').join('');
  box.innerHTML='<p>Соберите любую из двух цепочек по памяти. Выбирайте понятия в порядке действий, от начала ветви до результата.</p>'+
   '<div class="built-path">'+links+(!done?'<div class="built-empty">'+(ids.length?'Следующий шаг':'С чего начнете?')+'</div>':'')+'</div>'+
-  '<div class="restore-terms">'+(done?'':names.filter(id=>!ids.includes(id)).map(id=>'<button data-place="'+id+'">'+terms.get(id)+'</button>').join(''))+'</div>'+
+  '<div class="restore-terms">'+(done?'':names.filter(id=>!ids.includes(id)).map(id=>'<button data-place="'+id+'"'+branch(id)+'>'+terms.get(id)+'</button>').join(''))+'</div>'+
   '<p class="restore-message" role="status">'+(done?'Цепочка совпадает с картой. Объясните, что изменится, если выбрать другую ветвь.':fmt(s.tip||''))+'</p>'+
   '<div class="restore-tools">'+(ids.length?'<button data-undo>На шаг назад</button><button data-restart>Начать заново</button>':'')+'</div>';
 }
@@ -216,7 +217,7 @@ function paint(){
  }
  $('case-route').disabled=s.lane==null;
  $('case-route').title=s.lane==null?'Сначала выберите одну из двух ветвей':'Подсветить выбранный путь на общей карте';
- $('node-meaning').innerHTML=s.node?'<strong>'+terms.get(s.node)+'</strong> · '+fmt(q.steps[s.node]):
+ $('node-meaning').innerHTML=s.node?'<strong'+branch(s.node)+'>'+terms.get(s.node)+'</strong> · '+fmt(q.steps[s.node]):
   'Нажмите на понятие в одной из ветвей. Проследите по стрелкам, какие действия понадобятся для решения.';
  feedback()
 }

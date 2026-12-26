@@ -27,6 +27,7 @@ function card(id){
 function show(id){
  const t=Hydro.topics[id];if(!t)return;
  selected=id;
+ text.style.setProperty('--tone',AtlasTone.css(id));
  for(const b of list.children)b.setAttribute('aria-pressed',b.dataset.id===id);
  const sample=Hydro.plot(id);
  const linked=ATLAS.edges.filter(e=>e.a===id||e.b===id).map(e=>e.a===id?e.b:e.a);
@@ -34,14 +35,26 @@ function show(id){
  text.innerHTML='<span class="object-section">'+t.section+'</span><h3>'+t.title+'</h3>'+
   '<div class="object-formula">'+katex.renderToString(t.formula,{displayMode:true,strict:'ignore',throwOnError:false})+'</div><p>'+rich(t.intro)+'</p>'+
   '<div class="object-buttons"><button data-cmd="map">На карте</button><button data-cmd="tasks">Задачи и рисунки</button><button data-cmd="studio">Представь себе</button><button data-cmd="card">На доску</button></div>'+
-  (near.length?'<div class="object-links"><h4>Связи в этом фрагменте</h4>'+near.map(k=>'<button data-id="'+k+'">'+nodes.get(k).t+'</button>').join('')+'</div>':'');
+  (near.length?'<div class="object-links"><h4>Связи в этом фрагменте</h4>'+near.map(k=>'<button data-id="'+k+'" style="--tone:'+AtlasTone.css(k)+'">'+nodes.get(k).t+'</button>').join('')+'</div>':'');
  view.scrollTop=0;
  $('object-caption').textContent=sample.caption;
  scene=GraphEditor.make(sample.expressions,sample.range);
  scene.dim=GraphEditor.get3d(scene)?3:2;
  scene.drawings=scene.rows.map(row=>({color:row.color,geo:LabMath.geometry(LabMath.compile(row.value),scene)}));
+ tintPlot()
+}
+// Match the first series to its object. Keep other series distinct and leave
+// the user's colours in the standalone graph editor untouched.
+function tintPlot(){
+ if(!selected||!scene.drawings.length)return;
+ const style=getComputedStyle(document.documentElement);
+ const first=style.getPropertyValue('--'+AtlasTone.name(selected)).trim();
+ const colors=[first,...LilyPlots.presets.map(c=>LilyPlots.series(c))];
+ const unique=[...new Set(colors)];
+ scene.drawings.forEach((row,i)=>{row.color=unique[i%unique.length];row.customColor=true});
  plot.draw()
 }
+window.addEventListener('lilychange',tintPlot);
 // Intersect node bounds with the projected camera frame. A clipped corner
 // alone does not count; at high magnification a node may fill the viewport.
 function visibleNodes(all,c){
@@ -69,7 +82,7 @@ function flush(){
  if(!keys.length){
   list.innerHTML='<p>В этой части карты видны только линии. Переместите карту ближе к узлам или уменьшите масштаб.</p>';return
  }
- list.innerHTML=keys.map(id=>'<button data-id="'+id+'"><svg aria-hidden="true" viewBox="-54 -46 108 92">'+AtlasArt.plot(id)+'</svg><span>'+nodes.get(id).t+'</span></button>').join('');
+ list.innerHTML=keys.map(id=>'<button data-id="'+id+'" style="--tone:'+AtlasTone.css(id)+'"><svg aria-hidden="true" viewBox="-54 -46 108 92">'+AtlasArt.plot(id)+'</svg><span>'+nodes.get(id).t+'</span></button>').join('');
  show(keys.includes(focus)?focus:keys[0]);
  const current=list.querySelector('[aria-pressed=true]');
  list.scrollLeft=current.offsetLeft-list.offsetLeft;list.scrollTop=current.offsetTop-list.offsetTop

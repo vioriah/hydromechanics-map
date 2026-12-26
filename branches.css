@@ -11,8 +11,8 @@
 .br-grid .katex{font-size:1.08em}
 .br-math{color:var(--gold);overflow:auto;text-align:center;background:var(--surface);margin:12px auto;padding:15px 4px}
 .br-neighbors{display:grid;margin:10px 0 16px}
-.br-neighbors button{color:var(--aqua);padding:7px 0;border-bottom:1px solid var(--line)}
-.br-neighbors button:hover{color:var(--pink)}
+.br-neighbors button{color:var(--tone);padding:7px 0;border-bottom:1px solid var(--line)}
+.br-neighbors button:hover{text-decoration:underline;text-underline-offset:4px}
 .br-back{margin-top:14px;display:block}
 @media(max-width:960px){#read-tools{overflow-x:auto}}
 @container read-main (max-width:530px){

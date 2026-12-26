@@ -38,8 +38,8 @@
 :is(#math-reminder,#portal-browser) .portal-close:is(:hover,:focus-visible){background:var(--soft);color:var(--ink)}
 #math-reminder h3,#portal-browser h2{font:600 2rem/1.04 var(--bl-face);color:var(--ink);margin:.3rem 0 .85rem;letter-spacing:0;text-wrap:balance}
 .portal-compare{display:grid;gap:2px;background:var(--bg);border-radius:4px;overflow:hidden}
-.portal-compare .portal-formula{display:block;min-width:0;padding:8px 11px 10px;color:var(--cyan);border-left:2px solid currentColor;text-decoration:none}
-.portal-compare .portal-formula+.portal-formula{color:var(--pink);border-top:1px solid var(--line)}
+.portal-compare .portal-formula{display:block;min-width:0;padding:8px 11px 10px;color:var(--tone);border-left:2px solid currentColor;text-decoration:none}
+.portal-compare .portal-formula+.portal-formula{border-top:1px solid var(--line)}
 .portal-compare .portal-formula>span:first-child{font:400 .86rem/1.37 var(--bl-code)}
 .portal-formula>div{padding:.35rem 0 .1rem;overflow:auto;text-align:center;color:var(--ink);scrollbar-width:thin}
 .portal-compare .katex{font-size:1.12rem}
@@ -63,6 +63,7 @@
 #portal-browser .portal-scroll>p{color:var(--muted)}
 #portal-browser h3{font:500 1rem/1.4 var(--bl-code);color:var(--cyan);margin:1.5rem 0 .55rem}
 #portal-browser summary{display:grid;grid-template-columns:minmax(0,1fr) 1.3em minmax(0,1fr);gap:.85rem;align-items:center;padding:12px 0;cursor:pointer;font-size:.95rem;overflow-wrap:anywhere}
+#portal-browser summary:hover>span{text-decoration:underline;text-underline-offset:4px}
 #portal-browser summary::-webkit-details-marker{display:none}
 #portal-browser details{border-bottom:1px solid var(--line)}
 #portal-browser summary:is(:hover,:focus-visible),#portal-browser details[open] summary{color:var(--pink)}

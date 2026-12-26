@@ -19,17 +19,13 @@ html[data-lily] #map-navigation #shortcuts{height:auto;min-height:52px;flex-flow
 .map-page .map-intro p,#read-overview p,#read-info p,.case-actions p{letter-spacing:0}
 .map-page .map-question{font-family:var(--bl-code);font-size:1rem;line-height:1.48}
 .map-page .case-art{max-height:clamp(140px,21vh,210px)}
-#case-net .lane .path-node:not([aria-pressed=true]):not(:hover) .path-math{color:var(--ink)}
-#case-net .shared-path .path-node:not(.map-law):not([aria-pressed=true]):not(:hover){background:var(--soft);color:var(--gold)}
-#case-net .shared-path .path-node:is(:hover,[aria-pressed=true]){background:var(--lilac);color:var(--on-accent)}
-#case-net .shared-path .map-law{background:color-mix(in srgb,var(--sage) 15%,var(--surface));border-color:var(--sage);color:var(--sage)}
-#case-net .shared-path .map-law:not([aria-pressed=true]):not(:hover) .path-math{color:var(--ink)}
-#case-net .lane:nth-child(2){--branch:var(--pink)}
 #case-net .taken .path-node:not([aria-pressed=true]):not(:hover){background:color-mix(in srgb,var(--branch) 10%,var(--surface));box-shadow:none}
 #case-net .path-node:focus-visible,#case-net .path-node[aria-pressed=true]{outline:2px solid var(--branch);outline-offset:2px}
-#map-restore .built-node{background:var(--panel);color:var(--gold)}
+#map-restore .built-node{background:var(--panel);color:var(--branch);border-color:currentColor}
 #read-info .read-edit,#link-editor :is(button,textarea){color:#1d1423}
 #read-info .read-small{white-space:normal}
+.read-transition [data-read]{color:var(--tone)}
+.read-transition [data-read]:hover,.read-blue[data-read]{color:var(--on-accent);background:var(--tone);border-color:var(--tone)}
 #read-tools .read-actions button[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px}
 #read-aside{scrollbar-gutter:stable}
 #read-plan,#read-sheet,.read-switch button{line-height:1.3}
@@ -38,11 +34,11 @@ html[data-lily] #map-navigation #shortcuts{height:auto;min-height:52px;flex-flow
 #read-overview .read-join[aria-pressed=true],#read-overview .read-join:hover{color:var(--on-accent);background:var(--sector);outline:0}
 .read-math{max-width:100%;min-width:0;display:block}
 .read-side .katex{white-space:nowrap}
-#read-overview .read-side{grid-template-columns:auto minmax(0,1fr)}
+#read-overview .read-side{color:var(--sector);grid-template-columns:auto minmax(0,1fr)}
 #read-overview .read-shape{color:var(--sector)}
 #atlas-regions button{background:var(--surface);font-weight:500;max-width:22cqw;overflow:hidden;text-overflow:ellipsis}
-#board #atlas-regions button{color:var(--ink);border-color:var(--cyan);background:var(--surface)}
-#board #atlas-regions button:is(:hover,:focus-visible){background:var(--cyan);color:var(--on-accent)}
+#board #atlas-regions button{color:var(--tone);border-color:var(--tone);background:var(--surface)}
+#board #atlas-regions button:is(:hover,:focus-visible){background:var(--tone);color:var(--on-accent)}
 #board #atlas-regions button:nth-child(3){margin-top:0}
 #board.building #world .link-caption text{fill:#1a1523}
 #board.building #world .link-caption{pointer-events:all}
@@ -62,17 +58,15 @@ body:is(.studying,.board-on,.studio,.bank-on) #map-objects,#map-objects:has(+ #w
 #object-origin{color:var(--muted);font-size:.94rem}
 .objects-layout{flex:1;min-height:0;display:grid;grid-template-columns:clamp(262px,25vw,390px) 1fr}
 #object-list{overflow:auto;min-width:0;border-right:1px solid var(--line);position:relative;padding:12px;background:var(--surface)}
-#object-list button{padding:9px 12px;display:flex;align-items:center;gap:16px;width:100%;border-radius:4px;text-align:left;color:var(--cyan);font-size:.96rem}
-#object-list button:nth-child(3n+2){color:var(--pink)}
-#object-list button:nth-child(3n+3){color:var(--lilac)}
-#object-list button:hover,#object-list button[aria-pressed=true]{background:var(--soft);box-shadow:inset 3px 0 currentColor}
+#object-list button{padding:9px 12px;display:flex;align-items:center;gap:16px;width:100%;border-radius:4px;text-align:left;color:var(--tone);font-size:.96rem}
+#object-list button:hover,#object-list button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 10%,var(--surface));box-shadow:inset 3px 0 currentColor}
 #object-list svg{width:51px;height:49px;flex:none}
 #object-view{min-width:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;align-items:safe center;gap:3vw;padding:3vw}
 #object-text{min-width:0;margin:auto;max-width:630px}
-#object-view .object-section{color:var(--gold)}
-#object-view h3{margin:10px 0 24px}
+#object-view .object-section{color:var(--muted)}
+#object-view h3{color:var(--tone);margin:10px 0 24px}
 #object-view p{line-height:1.58;font-size:1.08rem}
-.object-formula{border-block:1px solid var(--line);overflow:auto;color:var(--pink);padding:7px 0}
+.object-formula{border-block:1px solid var(--line);overflow:auto;color:var(--tone);padding:7px 0}
 .object-formula .katex-display>.katex{text-align:left;font-size:1.4rem}
 .object-buttons,.object-links{display:flex;gap:10px;flex-wrap:wrap}
 .object-buttons button,.object-links button{font-size:.91rem;padding:9px 11px;border:1px solid var(--divider);background:var(--surface);border-radius:5px}
@@ -81,8 +75,9 @@ body:is(.studying,.board-on,.studio,.bank-on) #map-objects,#map-objects:has(+ #w
 .object-buttons button[data-cmd=tasks]{color:var(--pink)}
 .object-links{border-top:1px solid var(--line);margin-top:24px}
 .object-links h4{width:100%;margin:18px 0 3px;font-weight:500}
-.object-links button{background:transparent;color:var(--cyan);border:0;padding:3px 7px 3px 0}
-.object-buttons button:hover,.object-links button:hover{background:var(--tint)}
+.object-links button{background:transparent;color:var(--tone);border:0;padding:3px 7px 3px 0}
+.object-buttons button:hover{background:var(--tint)}
+.object-links button:hover{background:color-mix(in srgb,var(--tone) 10%,var(--surface))}
 #object-view figure{margin:0;min-width:0}
 #object-drawing{width:100%;height:min(59vh,590px);display:block;touch-action:pan-y;border-radius:8px;outline:1px solid var(--line)}
 #object-view figcaption{font-size:.91rem;color:var(--muted);line-height:1.5;margin-top:14px}

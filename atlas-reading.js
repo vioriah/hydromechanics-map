@@ -25,7 +25,7 @@ let branch=null;
 const versions=[false,false,false],saved=new Set();
 let writing='';
 const supported=()=>!document.body.matches('.studying,.bank-on,.studio,.board-on')&&!board.hidden;
-const readButton=(key,label,style='')=>'<button class="read-small '+style+'" data-read="'+key+'">'+label+'</button>';
+const readButton=(key,label,style='')=>'<button class="read-small '+style+'" style="--tone:'+AtlasTone.css(key)+'" data-read="'+key+'">'+label+'</button>';
 const sourceButton=key=>'<button class="read-small" data-materials="'+key+'">Задачи и рисунки</button>';
 const saveButton=keys=>{
  const all=keys.every(id=>saved.has(id));
@@ -59,11 +59,11 @@ function drawPlan(){
  '<p>Выберите рисунок и измените условие опыта. Нажмите на формулу, чтобы увидеть ее связи на карте.</p></header>'+
  '<div class="read-bands">'+laws.map((l,i)=>{
   const selected=law===i,step=+versions[i];
-  const cells=l.sides.map(([id,title,f],j)=>'<button class="read-side" data-branch="'+id+'" data-index="'+i+'"><span>'+l.labels[j]+'</span>'+
+  const cells=l.sides.map(([id,title,f],j)=>'<button class="read-side" style="--sector:'+AtlasTone.css(id)+'" data-branch="'+id+'" data-index="'+i+'"><span>'+l.labels[j]+'</span>'+
    '<strong>'+title+'</strong><span class="read-math">'+math(f)+'</span></button>').join('');
   const split=merge=>'<svg class="read-split'+(merge?' merge':'')+'" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true">'+
    '<path d="M0 50H19Q27 50 27 42V9Q27 1 35 1H59M19 50Q27 50 27 58V91Q27 99 35 99H59"/></svg>';
-  return '<div class="read-band" style="--sector:var(--'+l.color+')" data-current="'+selected+'">'+
+  return '<div class="read-band" style="--sector:'+AtlasTone.css(l.key)+'" data-current="'+selected+'">'+
    '<button class="read-shape" data-law="'+i+'" aria-pressed="'+selected+'">'+surface(i,step)+'<strong>'+l.shape+' '+math(l.mark)+'</strong></button>'+
    split(false)+'<div class="read-pair">'+cells+'</div>'+split(true)+
    '<button class="read-join" data-law="'+i+'" aria-pressed="'+selected+'"><span>Баланс</span><strong>'+l.name+'</strong></button></div>'
@@ -92,7 +92,7 @@ function overview(i=law){
 }
 function explain(){
  const q=laws[law],v=+versions[law];
- showPanel('law','<div class="read-kicker" style="color:var(--'+q.color+')">'+roles[q.key]+'</div>'+
+ showPanel('law','<div class="read-kicker" style="color:'+AtlasTone.css(q.key)+'">'+roles[q.key]+'</div>'+
   '<h3>'+q.ask+'</h3><p>'+txt(q.scene)+'</p>'+
   '<div class="read-switch" role="group" aria-label="Сменить условие">'+q.states.map((s,j)=>'<button data-shape="'+j+'" aria-pressed="'+(j===v)+'">'+s+'</button>').join('')+'</div>'+
   '<div class="read-test" aria-live="polite">'+surface(law,v)+'<p>'+txt(q.change[v])+'</p></div>'+
@@ -116,14 +116,14 @@ function connected(id,from){
  const items=relations(id).filter(({e})=>e[from?'b':'a']===id);
  if(!items.length)return '';
  return '<h4>'+(from?'Откуда приходим':'Куда можно перейти')+'</h4>'+items.map(({e,i})=>{
-  const k=from?e.a:e.b;return '<div class="read-neighbor"><button data-read="'+k+'">'+byKey(k)+'</button><button title="Разобрать переход" data-read=":'+i+'">'+esc(e.txt.join(' '))+'</button></div>'
+  const k=from?e.a:e.b;return '<div class="read-neighbor"><button style="color:'+AtlasTone.css(k)+'" data-read="'+k+'">'+byKey(k)+'</button><button title="Разобрать переход" style="color:'+AtlasTone.css(e.a)+'" data-read=":'+i+'">'+esc(e.txt.join(' '))+'</button></div>'
  }).join('')
 }
 function mathNode(id){
  const n=by.get(id);
  if(!n.sub||typeof n.sub==='string')return n.sub?'<p>'+esc(n.sub)+'</p>':'';
  const [x,y,w,h]=n.sub.box;
- return '<svg class="read-equation" viewBox="'+[x,y,w,h].join(' ')+'" style="width:'+Math.min(350,w*.069)+'px" aria-hidden="true">'+n.sub.art+'</svg>'
+ return '<svg class="read-equation" viewBox="'+[x,y,w,h].join(' ')+'" style="color:'+AtlasTone.css(id)+';width:'+Math.min(350,w*.069)+'px" aria-hidden="true">'+n.sub.art+'</svg>'
 }
 function inspect(key,center=false){
  if(panel==='build'&&!center){
@@ -143,7 +143,7 @@ function inspect(key,center=false){
  let html='<div class="read-kicker">'+(isEdge?'Действие на стрелке':'Узел карты')+'</div>';
  if(isEdge){
   html+='<h3>'+esc(e.txt.join(' '))+'</h3><div class="read-transition">'+readButton(e.a,byKey(e.a))+mathNode(e.a)+'<span>↓</span>'+readButton(e.b,byKey(e.b))+mathNode(e.b)+'</div>'
- }else html+='<h3>'+byKey(id)+'</h3>'+mathNode(id);
+ }else html+='<h3 style="color:'+AtlasTone.css(id)+'">'+byKey(id)+'</h3>'+mathNode(id);
  if(rule)html+='<p class="read-condition">'+Hydro.rich(rule)+'</p>';
  if(!rule&&isEdge)html+='<p>'+Hydro.rich(Hydro.topics[id].intro)+'</p>';
  const idx=laws.findIndex(q=>q.key===id);
@@ -173,14 +173,14 @@ function toggle(ids){
 }
 function relationRow(e){
  const i=edges.indexOf(e);
- return '<div class="read-relation"><div>'+byKey(e.a)+' <span aria-hidden="true">→</span> '+byKey(e.b)+'</div>'+
+ return '<div class="read-relation"><div><span style="color:'+AtlasTone.css(e.a)+'">'+byKey(e.a)+'</span> <span aria-hidden="true">→</span> <span style="color:'+AtlasTone.css(e.b)+'">'+byKey(e.b)+'</span></div>'+
   '<button class="read-edit" data-caption="'+i+'" style="--link-tint:'+AtlasCaptions.tint(i)+'" title="Изменить подпись">'+
   '<span id="link-text-'+i+'">'+esc(AtlasCaptions.caption(i))+'</span>'+
   '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4"/></svg></button></div>'
 }
 function buildPanel(removed=null){
  const joins=selectedEdges();
- const chosen=[...saved].map(id=>'<div class="chosen-node"><button data-center="'+id+'">'+byKey(id)+'</button><button title="Убрать из схемы" aria-label="Убрать '+byKey(id)+'" data-remove="'+id+'">×</button></div>').join('');
+ const chosen=[...saved].map(id=>'<div class="chosen-node"><button style="color:'+AtlasTone.css(id)+'" data-center="'+id+'">'+byKey(id)+'</button><button title="Убрать из схемы" aria-label="Убрать '+byKey(id)+'" data-remove="'+id+'">×</button></div>').join('');
  showPanel('build','<div class="read-kicker read-build-heading">Схема связей<button type="button" id="read-clear"></button></div><h3>Как связаны понятия?</h3>'+
  '<p>Выберите узлы или стрелку между ними. Нажмите на цветную подпись, чтобы изменить текст.</p>'+
  (!saved.size?'<p class="read-condition">Начните с одного баланса или отметьте два связанных понятия прямо на карте.</p>':'')+
@@ -272,7 +272,7 @@ names.onclick=()=>{
  names.textContent=off?'Показать названия':'Скрыть названия'
 };
 board.append(names);
-labels.innerHTML=areas.map(([name],i)=>'<button data-region="'+i+'">'+name+'</button>').join('');
+labels.innerHTML=areas.map(([name,,,,key],i)=>'<button data-region="'+i+'" style="--tone:var(--'+AtlasTone.sections[key]+')">'+name+'</button>').join('');
 function layout(x,y,k,width,height){
  window.MathPortals?.layout(x,y,k,width,height);
  AtlasCaptions.position();

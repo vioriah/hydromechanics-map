@@ -59,7 +59,7 @@ const labels={
  'div-stress':'Дивергенция тензора напряжений','viscous-force':'Вязкая сила на единицу объема',divergence:'Дивергенция $\\theta$',rotation:'Угловая скорость',work:'Работа стенки',
  temperature:'Нагрев без потерь',internal:'Внутренняя энергия'
 };
-const colors=id=>/^(velocity|strain|divergence|rotation|spin|particle|grad-|vector-)/.test(id)?'aqua':/^(dynamic-|second-|pressure$)/.test(id)?'lilac':/^(ns|heatbalance|internal|temperature|momentum|div-stress|viscous-force)$/.test(id)?'sage':'gold';
+const colors=id=>AtlasTone.name(id);
 let resize;
 function build(id,root,ui){
  const {txt,math,saveButton,readButton,sourceButton,showPanel}=ui;
@@ -95,8 +95,11 @@ function build(id,root,ui){
   selected=k;result.focus=k||spec.focus;
   for(const [key,el] of buttons)el.setAttribute('aria-pressed',k===key);
   const t=Hydro.topics[k],related=links.filter(e=>e.a===k||e.b===k);
-  const note=t?'<h3>'+title(k)+'</h3><div class="br-math">'+math(t.formula)+'</div><p>'+txt(t.intro)+'</p>'+
-   '<div class="br-neighbors">'+related.map(e=>'<button data-concept="'+(e.a===k?e.b:e.a)+'">'+(e.a===k?'→ ':'← ')+title(e.a===k?e.b:e.a)+'</button>').join('')+'</div>'+
+  const note=t?'<h3 style="color:'+AtlasTone.css(k)+'">'+title(k)+'</h3><div class="br-math" style="color:'+AtlasTone.css(k)+'">'+math(t.formula)+'</div><p>'+txt(t.intro)+'</p>'+
+   '<div class="br-neighbors">'+related.map(e=>{
+    const other=e.a===k?e.b:e.a;
+    return '<button data-concept="'+other+'" style="--tone:'+AtlasTone.css(other)+'">'+(e.a===k?'→ ':'← ')+title(other)+'</button>'
+   }).join('')+'</div>'+
    '<div class="read-buttons">'+readButton(k,'На общей карте')+sourceButton(k)+saveButton([k])+'</div><button class="br-back" data-diagram="'+id+'">← Вся схема</button>':
    '<h3>'+spec.name+'</h3><p>'+txt(spec.note)+'</p><p class="read-condition">'+txt(spec.example)+'</p><p>Выберите узел, чтобы подсветить его связи и открыть формулу.</p><div class="read-buttons">'+saveButton(keys)+'</div>';
   showPanel('relation','<div class="read-kicker">Вязкость · '+links.length+' '+(links.length<5?'связи':'связей')+'</div>'+note+
