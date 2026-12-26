@@ -47,7 +47,7 @@ function bar(){
  plan.hidden=level!=='plan';
  window.MapObjects?.refresh();
  if(supported()&&location.hash.startsWith('#atlas')){
-  CourseViews.hash('atlas/'+(branch?branch.id:level==='plan'?'plan':panel==='build'?'scheme':panel==='experience'?'experiment':'sheet'))
+  CourseViews.hash('atlas/'+(panel==='inspect'&&Hydro.topics[point]?'node/'+point:branch?branch.id:level==='plan'?'plan':panel==='build'?'scheme':panel==='experience'?'experiment':'sheet'))
  }
 }
 function showPanel(name,html){
@@ -147,7 +147,7 @@ function inspect(key,center=false){
  if(rule)html+='<p class="read-condition">'+Hydro.rich(rule)+'</p>';
  if(!rule&&isEdge)html+='<p>'+Hydro.rich(Hydro.topics[id].intro)+'</p>';
  const idx=laws.findIndex(q=>q.key===id);
- html+='<div class="read-buttons">'+sourceButton(key)+saveButton(keys)+(idx>=0?'<button class="read-small" data-law="'+idx+'">Изменить условие</button>':'')+'</div>';
+ html+='<div class="read-buttons">'+sourceButton(key)+(window.Eglit?.nodeButton(key)||'')+saveButton(keys)+(idx>=0?'<button class="read-small" data-law="'+idx+'">Изменить условие</button>':'')+'</div>';
  if(!isEdge)html+='<div class="read-buttons"><button class="read-small" data-model="'+id+'">Представь себе</button><button class="read-small" data-card="'+id+'">На доску</button></div>'+connected(id,true)+connected(id,false);
  else html+='<p>Выберите название, чтобы проследить остальные связи этого узла.</p>';
  detail(true);showPanel('inspect',html);
@@ -367,9 +367,14 @@ window.AtlasReading={detail,inspect,layout,sync:bar,
  },
  dismiss(){if(!panel)return false;close();CourseAtlas.clear();return true}
 };
-if(isTask){bar()}else if(!AtlasBranches.matches(location.hash))overview();
+if(isTask){bar()}else if(!AtlasBranches.matches(location.hash)&&!location.hash.startsWith('#atlas/node/'))overview();
 function fromLink(){
  const h=location.hash;
+ const node=h.match(/^#atlas\/node\/([a-z0-9-]+)$/)?.[1];
+ if(node&&Hydro.topics[node]){
+  window.Bank?.leave();window.courseSheet();MapLab.reveal();branch=null;
+  inspect(node,true);revealInfo();return
+ }
  if(h==='#atlas'){if(!MapLab.guided)bar();return}
  if(AtlasBranches.matches(h)){window.Bank?.leave();window.courseSheet();branches(h.split('/')[1]);return}
  if(!/^#atlas\/(plan|sheet|scheme|experiment|routes(?:\/[a-z-]+)?)$/.test(h))return;

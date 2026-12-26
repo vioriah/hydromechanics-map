@@ -188,7 +188,7 @@ function reading(u){
  body.innerHTML='<header class="g-head">'+lectureArt(u.n)+'<div class="g-meta"><span class="g-lecture"'+unitTone(u.n)+'>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+
  '<div class="g-main">'+diagram(u)+'<div class="g-reason"><div class="g-intro"><h3>Ход рассуждения</h3>'+data('expand',1,'Развернуть все','g-link')+'</div>'+
  '<div id="g-steps">'+u.steps.map((s,i)=>step(u,s,i+1)).join('')+'</div>'+
- '<div class="g-take" id="g-take"><strong>Наблюдение</strong><p>'+r(u.take)+'</p></div>'+topics(u)+quiz(u)+'</div></div>'+footer(u);
+ '<div class="g-take" id="g-take"><strong>Наблюдение</strong><p>'+r(u.take)+'</p></div>'+topics(u)+(window.Eglit?.lectureLink(u.n)||'')+quiz(u)+'</div></div>'+footer(u);
  $('g-input').step=u.n===21?100:1;$('g-input').oninput=update;update();answer(state[current].answer);
  showSteps();
 }

@@ -207,7 +207,7 @@ function setMode(v){
  document.body.classList.toggle('studying',v);$('study-mode').setAttribute('aria-pressed',v);$('sheet-mode').setAttribute('aria-pressed',!v)
 }
 const hash=id=>{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)};
-ids.push(...BookLab.list.map(x=>x[0]),'heating/21','heating/23','carnot/entropy');
+ids.push(...BookLab.list.map(x=>x[0]),'heating/21','heating/23','carnot/entropy',...(window.Eglit?.routes||[]));
 function study(n=page){
  page=n;setMode(true);window.Guide.experiments();
  if(n<Concepts.length)draw();
@@ -227,7 +227,7 @@ function sheet(){
 }
 window.courseSheet=sheet;
 $('steps').innerHTML=Concepts.map(([title],i)=>'<button data-step="'+i+'"><span></span>'+title+'</button>').join('');
-$('steps').insertAdjacentHTML('beforeend','<button id="book-index" data-step="'+Concepts.length+'" title="Опыты по задачнику Эглит">Эглит · Карно</button>');
+$('steps').insertAdjacentHTML('beforeend','<button id="book-index" data-step="'+(window.Eglit?ids.indexOf('experiments'):Concepts.length)+'" title="Опыты по задачнику Эглит">Опыты Эглита</button>');
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)study(+b.dataset.step)};
 root.onclick=e=>{const b=e.target.closest('[data-item]');if(b){selected[page]=+b.dataset.item;draw(false)}};
 $('sheet-mode').onclick=sheet;

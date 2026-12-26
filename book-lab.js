@@ -90,7 +90,7 @@ function carnot(root,part){
  '<svg class="cn-chart" viewBox="0 0 510 315" role="img" aria-label="Четыре последовательных состояния газа"><g></g><circle r="7" stroke="var(--bg)" stroke-width="2" fill="var(--ink)"/></svg>'+
  '<div class="cn-scrub"><button id="cn-run">▶ Пуск</button><input id="cn-time" aria-label="Ход цикла" type="range" min="0" max="400" value="32"><button id="cn-reset" aria-label="В начало цикла">↺</button></div></section>'+
  '<section class="cn-chamber"><h3 id="cn-name"></h3><svg viewBox="0 0 424 145" role="img" aria-label="Газ в цилиндре и направление движения поршня"></svg><div id="cn-live"></div><p id="cn-explain"></p><div class="cn-work"></div></section></div>'+
- '<div class="cn-knobs">'+range('hot','Нагреватель T₁',450,400,540,5)+range('cold','Холодильник T₂',300,275,360,5)+range('ratio','Расширение ρ₁/ρ₂',2,1.4,3.2,.1)+range('mass','Масса газа M',1,.5,3,.1)+'</div>'+
+ '<div class="cn-knobs">'+range('hot','Нагреватель T₁',part==='31'?600:450,400,part==='31'?950:540,5)+range('cold','Холодильник T₂',300,275,360,5)+range('ratio','Расширение ρ₁/ρ₂',2,1.4,3.2,.1)+range('mass','Масса газа M',1,.5,3,.1)+'</div>'+
  '<details class="cn-assignment"><summary>Условие задачи 14.17</summary><p>'+Hydro.rich(Hydro.thermal.find(t=>t.title.startsWith('14.17.')).question)+'</p></details>'+
  '<h3 class="cn-balance">Баланс по участкам</h3><p>Работа A положительна, когда газ расширяется. Теплота Q положительна, когда тепло получает газ. На каждом участке ΔU = Q − A.</p>'+
  '<table class="cn-table"><thead><tr><th>Участок</th><th>ΔU, кДж</th><th>A, кДж</th><th>Q, кДж</th><th>ΔS, Дж/К</th></tr></thead><tbody></tbody></table>'+
@@ -103,6 +103,10 @@ function carnot(root,part){
   'На адиабатах $Q=0$ и $\\Delta S=0$. Тогда $A_2=-\\Delta U_2=Mc_v(T_1-T_2)$, а $A_4=-A_2$. Эти работы взаимно компенсируются.',
   'За цикл $\\Delta U=0$. Получаем $A=M R(T_1-T_2)\\ln r$ и $\\eta=A/Q_1=1-T_2/T_1$. Масса и степень расширения меняют работу, но сокращаются в отношении. Площадь на диаграмме давления дает работу на единицу массы. На диаграмме T – S площадь равна всей работе газа.'
  ].map(p=>'<p>'+Hydro.rich(p)+'</p>').join(''));
+ if(part==='31'){
+  q('.cn-intro').innerHTML='В начале нагреватель имеет температуру 600 К, холодильник — 300 К. Оставьте отношение объёмов прежним. До какой температуры нужно нагреть первый резервуар, чтобы удвоить работу? <strong id="cn-factor"></strong>';
+  for(const k of ['cold','mass','ratio'])q('#cn-'+k).disabled=true;
+ }
  const time=q('#cn-time'),run=q('#cn-run'),chart=q('.cn-chart'),body=q('tbody'),knobs=all('.cn-knobs input');
  const rows=all('[data-leg]'),plots=all('[data-plot]');
  let ts=part==="entropy",model,previous=-1,coords,frame;
@@ -125,6 +129,7 @@ function carnot(root,part){
  function reset(){
   const values=knobs.map((el,i)=>{const value=Number(el.value);el.previousElementSibling.value=fmt(value)+[' К',' К','',' кг'][i];return value});
   model=cycle(...values);
+  if(part==='31')q('#cn-factor').textContent='Отношение работ A/A₀ = '+fmt((model.hot-300)/300,3);
   body.innerHTML=model.data.map((row,i)=>'<tr><th scope="row">'+(roman[i]||'Цикл')+'</th>'+row.map((x,j)=>'<td>'+signed(j===3?x:x/1000)+'</td>').join('')+'</tr>').join('');
   q('#cn-eta').textContent=fmt(model.eta*100,1)+' %';
   q('.cn-work').textContent='За цикл '+fmt(model.work/1000)+' кДж работы из '+fmt(model.data[0][2]/1000)+' кДж полученного тепла.';
@@ -152,6 +157,7 @@ function carnot(root,part){
  knobs.forEach(el=>el.oninput=reset);reset()
 }
 function open(root,route){
+ if(window.Eglit)return Eglit.experiment(root,route);
  const [id,part]=route.split('/');
  const index=list.findIndex(d=>d[0]===id),[,no,title,mount]=list[index];
  root.innerHTML='<nav class="book-nav" aria-label="Опыты из задачника Эглит">'+list.map(([hash,n,label])=>'<a href="#'+hash+'" aria-current="'+(hash===id?'page':'false')+'"><span>'+n+'</span> '+label+'</a>').join('')+'</nav><div class="book-heading"><span>Эглит · № '+no+'</span><h2>'+title+'</h2></div><div class="book-page"></div>';

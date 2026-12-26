@@ -44,7 +44,7 @@ function leave(){
 for(const id of ['sheet-mode','study-mode','brand','lab-mode'])$(id).addEventListener('click',leave,true);
 const btn=(attr,name,cls='')=>'<button '+attr+' class="'+cls+'">'+name+'</button>';
 function sources(){
- $('bk-sources').innerHTML=[['ready','Разборы'],['mine','Мои задачи'],...['B','Q','K','L','T','P'].map(k=>[k,k==='B'?'Билеты':I.names[k]])].map(([id,label])=>btn('data-filter="'+id+'" aria-pressed="'+(id===source)+'"',label)).join('')
+ $('bk-sources').innerHTML=[['ready','Разборы'],['eglit','Эглит'],['mine','Мои задачи'],...['B','Q','K','L','T','P'].map(k=>[k,k==='B'?'Билеты':I.names[k]])].map(([id,label])=>btn('data-filter="'+id+'" aria-pressed="'+(id===source)+'"',label)).join('')
 }
 function row(t,index=0){
  if(t.text==null){
@@ -59,11 +59,14 @@ function row(t,index=0){
 }
 let group=null;
 function catalog(filter=source,term='',scope=null){
- enter();resetAsync();
+ enter();resetAsync();Eglit.clear();
+ if(filter==='eglit'&&!/^#bank\/eglit(?:[?]|$)/.test(location.hash))history.replaceState(null,'',Eglit.back());
+ if(filter!=='eglit'&&location.hash!=='#bank')history.replaceState(null,'','#bank');
  $('bk-catalog').hidden=false;$('bk-detail').hidden=true;$('bk-crumb').textContent='';
- source=filter;limit=35;group=scope;$('bk-find').value=term;sources();renderList();$('bank-content').scrollTop=0;
+ source=filter;limit=35;group=scope;$('bk-find').value=term;sources();if(source==='eglit'){Eglit.mountList();return}renderList();$('bank-content').scrollTop=0;
 }
 function renderList(){
+ if(source==='eglit'){Eglit.search($('bk-find').value);return}
  const q=I.norm($('bk-find').value),mine=source==='mine';
  const number=$('bk-find').value.trim().match(/^(?:задача\s*)?№?\s*(\d{1,3}\.\d{1,2})$/i)?.[1];
  const exact=number&&!mine&&(source==='ready'||source==='T')&&BookLab.find(number,I.norm).length;
@@ -72,13 +75,17 @@ function renderList(){
  if(I.books[source])sub='<a href="'+Hydro.file[source]+'" target="_blank" rel="noopener">Источник · PDF</a>';
  $('bk-files').hidden=source!=='mine';$('bk-summary').innerHTML=sub;
  const labs=source==='ready'||source==='T'?BookLab.find(q,I.norm).filter(([,no])=>source!=='T'||no.startsWith('14.')):[];
- const menu=labs.length?'<div class="bk-book-labs"><span>Опыты · Эглит</span>'+labs.map(([route,no,title])=>'<a href="#'+route+'">'+no+' '+title+'</a>').join('')+'</div>':'';
+ const menu=source==='ready'?Eglit.quick($('bk-find').value):labs.length?'<div class="bk-book-labs"><span>Опыты · Эглит</span>'+labs.map(([route,no,title])=>'<a href="#'+route+'">'+no+' '+title+'</a>').join('')+'</div>':'';
  $('bk-list').innerHTML=menu+(rows.length?rows.slice(0,limit).map(row).join('')+(rows.length>limit?btn('data-next','Еще задачи','bk-secondary'):''):menu?'':'<div class="bk-empty">'+(source==='mine'&&!q?'Здесь появятся разборы и черновики.':'Совпадений нет. Можно поискать по части условия.')+btn('data-new','Ввести условие','bk-secondary')+'</div>');
 }
 function suggestions(input,matches){
  const q=input.trim(),list=matches.slice(),extra=[];
  if(q){
-  for(const [route,no,title] of BookLab.find(q,I.norm))extra.push(['bank:lab:'+route,'Опыт · '+no+' '+title,'#007b6c',q]);
+  if(q.length>=2)for(const t of Eglit.matches(q).slice(0,4)){
+   extra.push(['bank:eg:'+t.id,'Эглит · '+t.id+' '+t.title,'#007b6c',q]);
+   if(t.lab)extra.push(['bank:lab:'+t.route,'Опыт · '+t.id+' '+t.lab.title,'#007b6c',q]);
+  }
+  for(const [route,no,title] of BookLab.find(q,I.norm))if(!extra.some(t=>t[0]==='bank:lab:'+route))extra.push(['bank:lab:'+route,'Опыт · '+no+' '+title,'#007b6c',q]);
   for(const t of (extra.length&&/^(?:задача\s*)?№?\s*\d{1,3}\.\d{1,2}$/i.test(q)?I.refs(q):I.search(q))){
    if(list.some(r=>r[0]==='task:'+t.id))continue;
    extra.push(['bank:'+(t.first?'group:':'')+t.id,I.names[t.source]+' · '+t.title,'#007b6c',q])
@@ -143,6 +150,8 @@ function preview(){
  try{out.innerHTML=katex.renderToString(previewTex,{trust:false,strict:'ignore',maxExpand:200,maxSize:12});out.hidden=false}catch{}
 }
 function detail(text='',opts=null){
+ Eglit.clear();
+ if(location.hash.startsWith('#bank/eglit'))history.pushState(null,'','#bank');
  resetAsync();enter();lastId=opts?.id||'';panelTask=null;current=null;
  $('bk-detail').hidden=false;$('bk-catalog').hidden=true;$('bk-crumb').textContent=opts?.id?'Мои задачи':'Свое условие';
  $('bk-photo').hidden=$('bk-source').hidden=true;
@@ -152,6 +161,7 @@ function detail(text='',opts=null){
  setText(text,opts);preview();clearOutput();intro()
 }
 function open(id,text=''){
+ if(id.startsWith('eg:')){location.hash='bank/eglit/'+id.slice(3);return}
  if(id.startsWith('lab:')){const n=CourseViews.ids.indexOf(id.slice(4));if(n>=0)CourseViews.study(n);return}
  if(id==='new'){detail(text);field.focus();return}
  if(id==='photo'){
@@ -225,6 +235,7 @@ function showKnown(t){
  $('bk-steps').innerHTML='<div class="bk-statement">'+Hydro.rich(t.question)+'</div>'+lines+'<div class="bk-answer"><h3>'+(t.theory?'Смысл примера':'Ответ')+'</h3><p>'+Hydro.rich(t.answer)+'</p></div>'+btn('data-lab="'+t.id+'"','Задача на карте','bk-secondary')+(test?' <a class="bk-secondary" href="control.html?v=ink1#'+test+'">Самопроверка</a>':'');
  const experience=({'T14.17':'carnot','T15.1':'carnot/entropy','T14.21':'heating/21','T14.22':'heating','T14.23':'heating/23'})[t.id];
  if(experience)$('bk-steps').insertAdjacentHTML('afterbegin','<a class="book-jump" href="#'+experience+'">Открыть опыт · '+(experience.startsWith('carnot')?'Цикл Карно':'Нагрев между пластинами')+' ↗</a>');
+ if(t.source==='T'&&Eglit.byId.has(t.number))$('bk-steps').insertAdjacentHTML('afterbegin','<a class="book-jump" href="#bank/eglit/'+t.number+'">Оригинал задачи и ответ Эглита ↗</a>');
  const steps=$('bk-steps'),answerBlock=steps.querySelector('.bk-answer');
  if(t.analysis?.length){
   const extra=document.createElement('details');extra.className='st-more';
@@ -480,7 +491,8 @@ for(const area of [$('finder'),$('bank')]){
   e.preventDefault();startPhoto(e.dataTransfer.files[0])
  })
 }
-$('bank-mode').onclick=()=>catalog();$('bank-home').onclick=()=>catalog();
+$('bank-mode').onclick=()=>catalog();$('bank-home').onclick=()=>{if(!$('eg-book').hidden)location.hash=Eglit.back();else catalog('ready')};
+$('bk-list').addEventListener('click',()=>Eglit.remember(),true);
 $('bk-find').oninput=()=>{limit=35;group=null;renderList()};
 $('bk-solve').onclick=()=>analyze();
 $('bk-to-plot').onclick=()=>{
@@ -512,6 +524,7 @@ $('bank').onclick=e=>{
  }
  else if('photo'in d){if($('bk-detail').hidden||$('bk-upload').hidden)open('photo');else $('scan-file').click()}
  else if('new'in d)open('new');
+ else if(d.filter==='eglit'&&source!=='eglit'){location.hash='bank/eglit'}
  else if(d.filter)catalog(d.filter);
  else if(d.item)open(d.item);
  else if(d.original)loadPage(I.get(d.original));
@@ -564,6 +577,16 @@ function openSource(origin){
  return true
 }
 window.Bank={open,openSource,leave,suggestions};
-window.addEventListener('hashchange',()=>{if(location.hash==='#bank')catalog();else leave()});
-if(location.hash==='#bank')catalog();
+function route(){
+ const h=location.hash;
+ if(h==='#bank'){catalog('ready');return}
+ if(/^#bank\/eglit(?:[/?]|$)/.test(h)){
+  const t=Eglit.byId.get(h.split('?')[0].split('/')[2]);
+  if(!t){catalog('eglit');return}
+  enter();resetAsync();Eglit.clear();source='eglit';Eglit.panel(t);return
+ }
+ leave()
+}
+window.addEventListener('hashchange',route);
+if(location.hash.startsWith('#bank'))route();
 })();

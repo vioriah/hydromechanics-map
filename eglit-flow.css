@@ -1,0 +1,24 @@
+/* Extra controls for the experiments using the common fluid lab layout. */
+.fl-lab.ef-lab .fl-view {overflow:hidden}
+.fl-lab.ef-lab .fl-view text {font-size:17px;stroke-width:3px}
+.fl-lab.ef-lab .fl-view path {fill:none;stroke-linejoin:round}
+.fl-lab.ef-lab .fl-view path[fill] {fill:#ff8db8}
+.ef-lab .ef-play.fl-actions {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:.8rem;
+  margin-top:.8rem;
+}
+.ef-lab .ef-play button {min-width:5.5em}
+.ef-lab .ef-play input[type=range] {grid-column:auto}
+.ef-lab .ef-play output {min-width:5.8ch;color:var(--gold);font-variant-numeric:tabular-nums;text-align:end}
+.ef-lab .fl-tools label,.ef-lab .fl-tools dt {overflow-wrap:anywhere}
+.ef-lab .fl-tools input[name=reverse],.ef-lab .fl-tools input[name=creep] {accent-color:var(--pink)}
+.ef-lab .fl-eq .katex {font-size:1.13em}
+.ef-lab .fl-eq {padding-block:.8rem}
+@container fluid (max-width:365px) {
+  .ef-lab .ef-play.fl-actions {gap:.4rem}
+  .ef-lab .ef-play output {font-size:.83rem}
+  .fl-lab.ef-lab .fl-view text {font-size:18px}
+}

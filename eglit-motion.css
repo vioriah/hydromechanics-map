@@ -1,0 +1,31 @@
+/* Опыты Эглит. Контейнером служит область чтения даже при открытой боковой панели. */
+.em-lab{container-type:inline-size;min-width:0;color:var(--ink);font-family:var(--bl-body,system-ui)}
+.em-lab .em-pair{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:clamp(18px,3cqi,40px);align-items:start;margin:1.25em 0}
+.em-lab .em-drawing,.em-lab .em-controls,.em-lab .em-knobs label{min-width:0}
+.em-lab .em-drawing{background:var(--surface);border:1px solid var(--divider);padding:clamp(8px,1.6cqi,20px);border-radius:6px}
+.em-lab .em-drawing>svg{display:block;width:100%;height:auto;overflow:hidden;margin:.55em auto}
+.em-lab .em-drawing text,.em-lab .em-knobs output,.em-lab .em-actions,.em-lab .em-tabs,.em-lab .em-head,.em-lab .em-key,.em-lab .em-stats dd,.em-lab .em-source{font-family:var(--bl-code,monospace)}
+.em-lab .em-key,.em-lab .em-head,.em-lab .em-actions,.em-lab .em-tabs,.em-lab .em-stats>div{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px}
+.em-lab .em-key{color:var(--muted);font-size:.84em;line-height:1.4}
+.em-lab .em-key span::before{content:"";display:inline-block;width:.65em;height:.65em;background:var(--em-c);margin-right:.48em;border-radius:50%}
+.em-lab .em-head,.em-lab .em-stats>div{justify-content:space-between;line-height:1.4}
+.em-lab .em-head strong,.em-lab .em-actions [data-em-play]{color:var(--pink)}
+.em-lab .em-head strong{font-size:1.14em}
+.em-lab .em-tabs{margin:1em 0}
+.em-lab .em-tabs button,.em-lab .em-actions button{font:inherit;cursor:pointer;line-height:1.4;font-size:.9em;color:var(--ink);background:transparent;border:1px solid var(--divider);border-radius:4px;padding:.4em .72em}
+.em-lab .em-tabs button[aria-pressed=true],.em-lab .em-tabs button:hover,.em-lab .em-actions button:hover{color:var(--cyan);border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 7%,transparent)}
+.em-lab button:focus-visible,.em-lab input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.em-lab .em-knobs label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.22em .62em;align-items:baseline;margin:0 0 .6em;line-height:1.42}
+.em-lab .em-knobs input[type=range]{grid-column:1/-1;width:100%;min-width:0;min-height:26px;cursor:pointer;accent-color:var(--pink);margin:0}
+.em-lab .em-knobs output,.em-lab .em-details summary,.em-lab .em-stats dd{color:var(--cyan)}
+.em-lab .em-stats{margin:.8em 0 0;padding:0;font-size:.93em}
+.em-lab .em-stats>div{padding:.43em 0;border-top:1px solid var(--divider)}
+.em-lab .em-stats dt,.em-lab .em-stats dd{margin:0}
+.em-lab .em-take{padding:0 0 0 1em;border-left:2px solid var(--pink);line-height:1.6}
+.em-lab .em-details{margin:1.2em 0;border-block:1px solid var(--divider);padding:0}
+.em-lab .em-details summary{cursor:pointer;padding:.78em 0}
+.em-lab .em-math{overflow-x:auto;text-align:center;padding:.6em 0}
+#chapter .em-lab .em-source{color:var(--muted);font-size:.8em;overflow-wrap:anywhere}
+@container (max-width:780px){.em-lab .em-pair{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:400px){.em-lab .em-knobs,.em-lab .em-stats,.em-lab .em-tabs,.em-lab .em-head{font-size:.89em}.em-lab .em-actions,.em-lab .em-tabs{gap:8px}}
+
