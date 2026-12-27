@@ -18,7 +18,7 @@ const prior=saved();
 const hasFilm=!!root.dataset.film;
 let film=prior.film==='classic'?'classic':'dawn',still=prior.still===true;
 const dawn=()=>hasFilm&&film==='dawn';
-const source=()=>dawn()?'lily-dawn.webp':'neon-lily.webp';
+const source=()=>dawn()?'lily-dawn.webp?v=petal2':'neon-lily.webp';
 const colors=()=>dawn()?['#090F12','#17292F','#C1B5DC','#FF75AC','#F2EEE3','#A7DFE2']:flower;
 const highlight=o=>dawn()?colors()[o[0]==='petal'?3:5]:o[3];
 let mode=modeOk(params.get('lily'))?params.get('lily'):modeOk(prior.mode)?prior.mode:'dark';
@@ -81,7 +81,7 @@ function mount(){
   '<a class="ly-picture" href="'+source()+'" target="_blank" rel="noopener" aria-label="Открыть фотографию в полном размере"><img loading="lazy" src="'+source()+'" alt="Розовая лилия на темном фоне"><span>'+icon('&lt;&gt;',19)+'Открыть фото</span></a>'+
   '<div class="ly-colors" aria-label="Палитра">'+colors().map(c=>'<span style="background:'+c+'" title="'+c+'"></span>').join('')+'</div>'+
   '<div class="ly-modes" role="group" aria-label="Тема"><button type="button" data-mode="dark">'+moon+'Темная</button><button type="button" data-mode="light">'+sun+'Светлая</button></div>'+
-  (hasFilm?'<label class="ly-motion"><input type="checkbox" data-motion>Плавная смена света</label>':'')+
+  (hasFilm?'<label class="ly-motion"><input type="checkbox" data-motion>Плавная смена света и ASCII</label>':'')+
   '<h3>Основной цвет</h3><div class="ly-options" role="group" aria-label="Основной цвет">'+options.map(([id,name,source,hex])=>'<button type="button" data-color="'+id+'" aria-label="'+name+'" title="«'+source+'» · '+hex+'"><i>'+icon('+')+'</i><span>'+name+'<small></small></span></button>').join('')+'</div>'+
   '<div class="ly-credit"><span>Цвет на фото</span><strong class="ly-origin" aria-live="polite"></strong></div>'+
   '<footer><button type="button" data-reset>Сбросить</button><button type="button" class="ly-done" data-close>Готово</button></footer></div>';

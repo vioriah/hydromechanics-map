@@ -1,5 +1,7 @@
 /* A second print of the same atlas. Named inks stay shared by the diagrams,
    their legends and the models. Leave the print stylesheet alone. */
+/* Both masks travel together. The character grid itself stays still. */
+@property --lily-gap{syntax:"<percentage>";inherits:true;initial-value:14%}
 .bl-echo,.bl-exposure,.bl-veins{display:none}
 @media screen {
  :root[data-film=dawn][data-lily=dark]{
@@ -50,14 +52,22 @@
  :root[data-film=dawn] .bl-contents a{letter-spacing:0}
  :root[data-film=dawn] .bl-contents a:is(:hover,:focus-visible) .bl-mark{text-shadow:0 0 .6em currentColor}
  :root[data-film=dawn] .bl-photo{
-  --framing:61% 72%; --strength:.99;
+  --framing:61% 72%; --strength:.99; --lily-gap:14%;
+  background:var(--bl-base);
   top:0;right:0;width:min(73vw,1720px);height:100%;z-index:-3;isolation:isolate;
   mask-image:linear-gradient(to right,transparent 0%,#0001 7%,#0006 24%,#000e 43%,black 60%);
   mask-composite:add
  }
  :root[data-film=dawn] .bl-photo img{
-  object-position:var(--framing);opacity:calc(var(--bl-photo-level,1) * var(--strength));
+  object-position:var(--framing);opacity:calc(var(--petal-core,1) * var(--strength));
   filter:saturate(.83) brightness(.99);
+ }
+ /* The sharp centre is an anchor. Towards the tips the picture is made
+    out of letters. Both layers use the same crop and the same origin. */
+ :root[data-film=dawn] .bl-photo:has(.bl-raster:not(:empty)) img{
+  mask-image:radial-gradient(ellipse 68% 54% at var(--stamen,79% 53%),
+   #000 var(--lily-gap),rgb(0 0 0 / max(.67,var(--petal-fade))) calc(var(--lily-gap) + 31%),
+   rgb(0 0 0 / var(--petal-fade)) calc(var(--lily-gap) + 71%))
  }
  :root[data-film=dawn] .bl-photo::after{
   content:"";position:absolute;inset:0;pointer-events:none;
@@ -69,7 +79,7 @@
   display:block;position:absolute;inset:0;pointer-events:none;
  }
  :root[data-film=dawn] .bl-echo{
-  background:url("lily-dawn.webp") var(--framing)/cover no-repeat;
+  background:var(--petal-photo,none) var(--framing)/cover no-repeat;
   transform:translateX(-.52%);opacity:calc(.22 * var(--bl-photo-level));
   mix-blend-mode:screen;filter:blur(1.8px) saturate(.8)
  }
@@ -77,16 +87,19 @@
   background:linear-gradient(124deg,#124354,#7ad1e0 48%,#b4e0df 69%,#568491);
   mix-blend-mode:color;opacity:.14
  }
- :root[data-film=dawn] .bl-photo lily-print{mask-image:linear-gradient(115deg,transparent 12%,#000 38%,#0004 58%,transparent 82%)}
- :root[data-film=dawn] .bl-photo lily-print canvas{animation:none;transform:none;opacity:.52}
- :root[data-film=dawn] .bl-photo .bl-raster{
-  opacity:var(--bl-letters);filter:brightness(1.38) saturate(1.12);
+ :root[data-film=dawn] .bl-photo lily-print{display:none}
+ :root[data-film=dawn] .bl-photo .bl-raster,:root[data-film=dawn] #lily-settings .ly-picture .bl-raster{
+  font-family:var(--bl-code);font-weight:560;letter-spacing:0;
+  -webkit-text-stroke:.32px #ffedf391;
+  opacity:var(--petal-ink);filter:brightness(1.32) saturate(.98)
  }
- :root[data-film=dawn] .bl-orbits{top:21%;right:3.5%;width:min(61vw,1080px);height:54%;transform:rotate(-24deg)}
- :root[data-film=dawn] .bl-orbits i:first-child{inset:31% -3%;--upright:24deg;border-color:color-mix(in srgb,currentColor 65%,transparent)}
- :root[data-film=dawn] .bl-orbits i:nth-child(2){--upright:24deg;inset:28% -6%;opacity:.75}
- :root[data-film=dawn] .bl-orbits i:nth-child(3){--upright:-26deg;opacity:.54}
- :root[data-film=dawn] .bl-orbits b{text-shadow:0 0 4px #35162d,0 0 12px #fff9}
+ :root[data-film=dawn] .bl-photo .bl-raster{
+  mask-image:radial-gradient(ellipse 68% 54% at var(--stamen,79% 53%),
+   rgb(0 0 0 / calc(1 - var(--petal-core))) calc(var(--lily-gap) - 9%),
+   rgb(0 0 0 / calc(1 - var(--petal-core) * .57)) calc(var(--lily-gap) + 18%),
+   black calc(var(--lily-gap) + 50%))
+ }
+ :root[data-film=dawn] .bl-orbits,:root[data-film=dawn] #lesson .lily-art lily-print svg{display:none}
  :root[data-film=dawn] .bl-veins{
   display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;
   color:#deffff;filter:drop-shadow(0 0 3px #008897) drop-shadow(0 0 8px #62edff);z-index:1
@@ -94,17 +107,14 @@
  :root[data-film=dawn] .bl-veins path{stroke-width:1.4;stroke-dasharray:1}
  .bl-page:has(a[data-entry=sheet]:is(:hover,:focus-visible,:active)) .bl-veins{opacity:.95}
  :root[data-film=dawn][data-lily=light] .bl-photo{
-  --strength:.84;opacity:1;mix-blend-mode:multiply;
+  --strength:.84;opacity:1;mix-blend-mode:multiply;background:white;
   mask-image:linear-gradient(to right,transparent,#0001 17%,#0009 41%,black 67%)
  }
  :root[data-film=dawn][data-lily=light] .bl-photo img{filter:brightness(1.2) saturate(.81)}
  :root[data-film=dawn][data-lily=light] .bl-photo .bl-raster{filter:brightness(.65) saturate(1.35)}
- :root[data-film=dawn][data-lily=light] .bl-orbits{color:#71254c}
- :root[data-film=dawn][data-lily=light] .bl-orbits b{text-shadow:0 0 4px #fff}
  :root[data-film=dawn][data-lily=light] .bl-veins{color:#004d60;filter:drop-shadow(0 0 2px white)}
  @media (min-width:2200px){
   :root[data-film=dawn] .bl-photo{right:calc((100vw - 2200px)/2);mask-image:linear-gradient(90deg,transparent 5%,#0006 32%,black 65%,black 83%,transparent)}
-  :root[data-film=dawn] .bl-orbits{right:calc((100vw - 1940px)/2)}
  }
  @media (max-width:950px){
   :root[data-film=dawn] .bl-page{--gutter:5vw}
@@ -123,7 +133,6 @@
    mask-image:linear-gradient(90deg,transparent 3%,#0003 37%,#0008 61%,black 83%),linear-gradient(0deg,black 10%,black 59%,transparent 93%);
    mask-composite:intersect
   }
-  :root[data-film=dawn] .bl-orbits{top:50%;right:-21%;height:31%;width:87%}
   :root[data-film=dawn] .bl-contents a,:root[data-film=dawn] #bl-heading{ text-shadow:0 1px 7px var(--bl-base),0 0 12px var(--bl-base) }
  }
  @media(max-height:680px){
@@ -162,13 +171,12 @@
  :root[data-film=dawn] #read-map .math-portal:is(:hover,:focus-visible,[aria-expanded=true]){
   box-shadow:0 0 14px color-mix(in srgb,var(--pink) 44%,transparent)
  }
- :root[data-film=dawn][data-still] .bl-orbits b,:root[data-film=dawn][data-still] #lesson .g-print[data-motif]::before{animation:none}
+ :root[data-film=dawn][data-still] #lesson .g-print[data-motif]::before{animation:none}
 }
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
- :root[data-film=dawn]:not([data-still]) #bl-home[open] .bl-photo{animation:develop 36s ease-in-out infinite}
+ :root[data-film=dawn]:not([data-still]) #bl-home[open] .bl-photo{animation:petal-type 22s ease-in-out infinite}
  :root[data-film=dawn]:not([data-still]) #bl-home[open] .bl-exposure{animation:blue-hour 36s ease-in-out infinite}
  :root[data-film=dawn]:not([data-still]) #bl-home[open] .bl-echo{animation:halation 36s ease-in-out infinite}
- :root[data-film=dawn]:not([data-still]) #bl-home[open] .bl-photo lily-print canvas{animation:impression 36s ease-in-out infinite}
  :root[data-film=dawn]:not([data-still]) .bl-veins{transition:opacity .48s ease}
  :root[data-film=dawn]:not([data-still]) .bl-veins path{stroke-dashoffset:1;transition:stroke-dashoffset .85s ease}
  :root[data-film=dawn]:not([data-still]) .bl-page:has(a[data-entry=sheet]:is(:hover,:focus-visible,:active)) .bl-veins path{stroke-dashoffset:0}
@@ -176,7 +184,11 @@
  :root[data-film=dawn]:not([data-still]) .bl-page:has(a[data-entry=sheet]:is(:hover,:focus-visible,:active)) .bl-veins circle{opacity:1;transition-delay:.28s}
 }
 @media(prefers-reduced-motion:reduce){#lily-settings .ly-motion{display:none}}
-@keyframes develop{0%,100%,50%{opacity:1} 78%{opacity:.83} 86%{opacity:.54} 93%{opacity:.75}}
+@keyframes petal-type{
+ 0%,100%{--lily-gap:66%}
+ 25%{--lily-gap:15%}
+ 49%,58%{--lily-gap:-29%}
+ 80%{--lily-gap:28%}
+}
 @keyframes blue-hour{0%,100%,58%{opacity:.12} 30%{opacity:.04} 75%{opacity:.48} 90%{opacity:.84}}
 @keyframes halation{0%,100%{opacity:calc(.18 * var(--bl-photo-level))} 33%{opacity:calc(.42 * var(--bl-photo-level))} 57%{opacity:calc(.1 * var(--bl-photo-level))} 90%{opacity:calc(.03 * var(--bl-photo-level))}}
-@keyframes impression{0%,100%,45%{opacity:.32} 63%,72%{opacity:.97} 90%{opacity:.1}}
