@@ -192,7 +192,7 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
 .bl-photo{position:absolute;z-index:-2;right:0;top:0;width:min(63vw,1220px);height:100%;pointer-events:none;mask-image:linear-gradient(to right,transparent 0%,#0003 13%,#000 48%),linear-gradient(0deg,transparent 0%,#0004 16%,#000 40%,#000 70%,transparent 100%);mask-composite:intersect}
 .bl-photo img{width:100%;height:100%;object-fit:cover;object-position:46% 79%;display:block;filter:saturate(1.02);opacity:.91}
 .bl-photo lily-print{mask-image:linear-gradient(100deg,transparent 9%,#000 32%,#000 71%,transparent 91%);mask-composite:add}
-.bl-photo lily-print canvas{opacity:.95;transform:translate(-6%,1%)}
+.bl-photo lily-print canvas{opacity:.95;animation:none;transform:none}
 .bl-photo lily-print svg{display:none}
 .bl-orbits{
  position:absolute;z-index:-1;color:#fff6fa;width:min(51vw,940px);height:53%;top:22%;right:-1%;
@@ -259,7 +259,7 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
 #lily-settings .ly-picture>span:not(.bl-raster){z-index:1}
 .bl-photo .bl-raster,#lesson .g-head .lily-art .bl-raster,#lily-settings .ly-picture .bl-raster{
  position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none;user-select:none;
- margin:0;padding:0;border:0;background:transparent url('neon-lily.webp') center 75%/cover no-repeat;
+ margin:0;padding:0;border:0;background:transparent url('lily-clean.webp') center 75%/cover no-repeat;
  font:bold 11px/10px 'Courier New',monospace;letter-spacing:normal;word-spacing:normal;
  text-align:left;white-space:pre;overflow-wrap:normal;font-variant-ligatures:none;
  background-clip:text;-webkit-background-clip:text;color:transparent;filter:brightness(1.34) saturate(1.4);opacity:var(--bl-letters,0)

@@ -47,7 +47,7 @@
   const coverImages='.bl-photo img,.ly-picture img,.lily-art img';
   function setScene(img){
    const dawn=root.dataset.film==='dawn'&&img.closest('.lily-art');
-   const src=dawn?'lily-dawn.webp?v=petal2':'neon-lily.webp';
+   const src=dawn?'lily-dawn.webp?v=petal2':'lily-clean.webp';
    if(img.getAttribute('src')!==src)img.src=src;
    if(img.alt)img.alt=dawn?'Неоновая лилия на темном фоне':'Розовая лилия на темном фоне'
   }

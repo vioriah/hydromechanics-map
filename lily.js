@@ -18,7 +18,7 @@ const prior=saved();
 const hasFilm=!!root.dataset.film;
 let film=prior.film==='classic'?'classic':'dawn',still=prior.still===true;
 const dawn=()=>hasFilm&&film==='dawn';
-const source='neon-lily.webp';
+const source='lily-clean.webp';
 const colors=()=>dawn()?['#090F12','#17292F','#C1B5DC','#FF75AC','#F2EEE3','#A7DFE2']:flower;
 const highlight=o=>dawn()?colors()[o[0]==='petal'?3:5]:o[3];
 let mode=modeOk(params.get('lily'))?params.get('lily'):modeOk(prior.mode)?prior.mode:'dark';

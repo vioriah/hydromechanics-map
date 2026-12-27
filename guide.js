@@ -151,7 +151,7 @@ function footer(u){
  '<div class="g-paging">'+(prev?data('read',prev.n,'&lt;... '+prev.short,'g-link'):'')+
  (next?data('read',next.n,next.short+' ...&gt;','g-primary'):data('problem','T14.23',nextProblem+' ...&gt;','g-primary'))+'</div></div>';
 }
-const flower='<button type="button" class="lily-art" data-lily-open aria-label="Оформление и фотография «Неоновая лилия»" title="Неоновая лилия · Настроить оформление"><img src="neon-lily.webp" alt="Розовая лилия с бирюзовыми листьями" fetchpriority="high"><lily-print aria-hidden="true"></lily-print></button>';
+const flower='<button type="button" class="lily-art" data-lily-open aria-label="Оформление и фотография «Неоновая лилия»" title="Неоновая лилия · Настроить оформление"><img src="lily-clean.webp" alt="Розовая лилия с бирюзовыми листьями" fetchpriority="high"><lily-print aria-hidden="true"></lily-print></button>';
 // The ink belongs to the lecture. Contours carry the scalar field, a pair
 // of beads follows the wheel, the folded spectral bands shear, two blooms
 // straddle the throat, particles diffuse and the halftone winds into a vortex.
