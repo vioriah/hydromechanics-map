@@ -14,22 +14,42 @@ const params=new URL(location.href).searchParams, modeOk=m=>m==='dark'||m==='lig
 const pick=c=>options.find(o=>o[0]===c);
 function saved(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
 const prior=saved();
+// A presentation preference, independent of paper colour and the subject palette.
+const hasFilm=!!root.dataset.film;
+let film=prior.film==='classic'?'classic':'dawn',still=prior.still===true;
+const dawn=()=>hasFilm&&film==='dawn';
+const source=()=>dawn()?'lily-dawn.webp':'neon-lily.webp';
+const colors=()=>dawn()?['#090F12','#17292F','#C1B5DC','#FF75AC','#F2EEE3','#A7DFE2']:flower;
+const highlight=o=>dawn()?colors()[o[0]==='petal'?3:5]:o[3];
 let mode=modeOk(params.get('lily'))?params.get('lily'):modeOk(prior.mode)?prior.mode:'dark';
 let selected=pick(params.get('accent'))||pick(prior.accent)||options[0];
 let dialog,bar;
-const value=option=>option[mode==='dark'?4:5];
+const value=option=>mode==='dark'?highlight(option):option[5];
 function apply(write=false){
  root.dataset.lily=mode;root.dataset.accent=selected[0];
+ if(hasFilm){
+  root.dataset.film=film;
+  root.toggleAttribute('data-still',still);
+ }
  root.style.setProperty('--accent',value(selected));
- document.querySelector('meta[name="theme-color"]')?.setAttribute('content',mode==='dark'?'#1b111e':'#fffaf7');
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dawn()?(mode==='dark'?'#090f12':'#f6faf9'):(mode==='dark'?'#1b111e':'#fffaf7'));
  if(write){
-  try{localStorage.setItem(key,JSON.stringify({mode,accent:selected[0]}))}catch{}
+  try{localStorage.setItem(key,JSON.stringify({mode,accent:selected[0],...hasFilm?{film,still}:{}}))}catch{}
   const url=new URL(location.href);
   if(url.searchParams.has('lily')||url.searchParams.has('accent')){
    url.searchParams.set('lily',mode);url.searchParams.set('accent',selected[0]);history.replaceState(history.state,'',url);
   }
  }
  if(!bar)return;
+ if(hasFilm){
+  for(const b of dialog.querySelectorAll('[data-scene]'))b.setAttribute('aria-pressed',b.dataset.scene===film);
+  dialog.querySelector('[data-motion]').checked=!still;
+  dialog.querySelector('.ly-picture').setAttribute('href',source());
+  const palette=colors();
+  [...dialog.querySelector('.ly-colors').children].forEach((swatch,i)=>{
+   swatch.style.background=palette[i];swatch.title=palette[i]
+  })
+ }
  const toggle=bar.querySelector('[data-swap]');
  toggle.title=mode==='dark'?'Включить светлую тему':'Включить темную тему';
  toggle.setAttribute('aria-label',toggle.title);
@@ -38,9 +58,9 @@ function apply(write=false){
   const o=pick(b.dataset.color);
   b.style.setProperty('--sample',value(o));
   b.setAttribute('aria-pressed',selected===o);
-  b.querySelector('small').textContent=value(o);
+  b.querySelector('small').textContent=value(o);b.title='«'+o[2]+'» · '+highlight(o);
  }
- dialog.querySelector('.ly-origin').textContent='«'+selected[2]+'» · '+selected[3];
+ dialog.querySelector('.ly-origin').textContent='«'+selected[2]+'» · '+highlight(selected);
  window.dispatchEvent(new CustomEvent('lilychange',{detail:{mode,accent:selected[0]}}));
 }
 apply();
@@ -57,13 +77,18 @@ function mount(){
  dialog=document.createElement('dialog');dialog.id='lily-settings';dialog.setAttribute('aria-labelledby','ly-title');
  dialog.innerHTML='<div class="ly-wrap">'+
   '<header><h2 id="ly-title">Неоновая лилия</h2><button type="button" aria-label="Закрыть оформление" data-close>'+icon('x')+'</button></header>'+
-  '<a class="ly-picture" href="neon-lily.webp" target="_blank" rel="noopener" aria-label="Открыть фотографию в полном размере"><img loading="lazy" src="neon-lily.webp" alt="Розовая лилия на темном фоне"><span>'+icon('&lt;&gt;',19)+'Открыть фото</span></a>'+
-  '<div class="ly-colors" aria-label="Исходная палитра">'+flower.map(c=>'<span style="background:'+c+'" title="'+c+'"></span>').join('')+'</div>'+
+  (hasFilm?'<div class="ly-scenes ly-modes" role="group" aria-label="Вариант оформления"><button type="button" data-scene="dawn">Рассвет</button><button type="button" data-scene="classic">Оригинал</button></div>':'')+
+  '<a class="ly-picture" href="'+source()+'" target="_blank" rel="noopener" aria-label="Открыть фотографию в полном размере"><img loading="lazy" src="'+source()+'" alt="Розовая лилия на темном фоне"><span>'+icon('&lt;&gt;',19)+'Открыть фото</span></a>'+
+  '<div class="ly-colors" aria-label="Палитра">'+colors().map(c=>'<span style="background:'+c+'" title="'+c+'"></span>').join('')+'</div>'+
   '<div class="ly-modes" role="group" aria-label="Тема"><button type="button" data-mode="dark">'+moon+'Темная</button><button type="button" data-mode="light">'+sun+'Светлая</button></div>'+
+  (hasFilm?'<label class="ly-motion"><input type="checkbox" data-motion>Плавная смена света</label>':'')+
   '<h3>Основной цвет</h3><div class="ly-options" role="group" aria-label="Основной цвет">'+options.map(([id,name,source,hex])=>'<button type="button" data-color="'+id+'" aria-label="'+name+'" title="«'+source+'» · '+hex+'"><i>'+icon('+')+'</i><span>'+name+'<small></small></span></button>').join('')+'</div>'+
   '<div class="ly-credit"><span>Цвет на фото</span><strong class="ly-origin" aria-live="polite"></strong></div>'+
   '<footer><button type="button" data-reset>Сбросить</button><button type="button" class="ly-done" data-close>Готово</button></footer></div>';
  document.body.append(dialog);
+ if(hasFilm)dialog.querySelector('[data-motion]').onchange=e=>{
+  still=!e.target.checked;apply(true)
+ };
  bar.querySelector('[data-swap]').onclick=()=>{mode=mode==='dark'?'light':'dark';apply(true)};
  document.addEventListener('click',e=>{
   if(e.target.closest('[data-lily-open]')){
@@ -80,7 +105,8 @@ function mount(){
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if('close' in d)return dialog.close();
-  if('reset' in d){mode='dark';selected=options[0]}
+  if('reset' in d){mode='dark';selected=options[0];film='dawn';still=false}
+  if(d.scene)film=d.scene;
   if(d.mode)mode=d.mode;
   if(d.color)selected=pick(d.color);
   apply(true);
@@ -88,7 +114,8 @@ function mount(){
  window.addEventListener('storage',e=>{
   if(e.key!==key)return;
   const other=saved();
-  mode=modeOk(other.mode)?other.mode:'dark';selected=pick(other.accent)||options[0];apply();
+  mode=modeOk(other.mode)?other.mode:'dark';selected=pick(other.accent)||options[0];
+  film=other.film==='classic'?'classic':'dawn';still=other.still===true;apply();
  });
  apply();
 }

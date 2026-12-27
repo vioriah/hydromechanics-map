@@ -82,9 +82,10 @@ class LilyPrint extends HTMLElement {
     };
     this.resize=new ResizeObserver(refresh);
     this.resize.observe(this);
-    if(!img.complete)img.addEventListener('load',refresh,{once:true});
+    this.image=img;this.refresh=refresh;
+    img.addEventListener('load',refresh);
   }
-  disconnectedCallback(){this.resize?.disconnect()}
+  disconnectedCallback(){this.resize?.disconnect();this.image?.removeEventListener('load',this.refresh)}
 }
 customElements.define('lily-print',LilyPrint);
 })();

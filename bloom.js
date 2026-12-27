@@ -41,6 +41,16 @@
   document.querySelector('#lily-settings [data-reset]')?.addEventListener('click',()=>update(36,true));
   addEventListener('storage',e=>{if(e.key===key&&e.newValue!==null)update(+e.newValue)});
   update(amount);
+  const coverImages='.bl-photo img,.ly-picture img,.lily-art img';
+  function setScene(img){
+   const dawn=root.dataset.film==='dawn';
+   const src=dawn?'lily-dawn.webp':'neon-lily.webp';
+   if(img.getAttribute('src')!==src)img.src=src;
+   if(img.alt)img.alt=dawn?'Неоновая лилия над водой':'Розовая лилия на темном фоне'
+  }
+  const syncFlowers=()=>document.querySelectorAll(coverImages).forEach(setScene);
+  syncFlowers();
+  addEventListener('lilychange',syncFlowers);
   const sampler=document.createElement('canvas'),ctx=sampler.getContext('2d',{willReadFrequently:true});
   if(!ctx){for(const r of controls)r.parentElement.hidden=true;update(36);return}
   const legend='   .,:;+*x%&#@';
@@ -50,6 +60,8 @@
    const cols=Math.max(10,Math.round(w/(w>450?7:5.5))),rows=Math.max(6,Math.round(h/(w>450?10:8)));
    const [x,y]=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
    const fit=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+   const veins=img.parentElement.querySelector('.bl-veins');
+   if(veins)veins.setAttribute('viewBox',[(img.naturalWidth-w/fit)*x,(img.naturalHeight-h/fit)*y,w/fit,h/fit].join(' '));
    sampler.width=cols;sampler.height=rows;
    ctx.imageSmoothingQuality='high';
    ctx.drawImage(img,(img.naturalWidth-w/fit)*x,(img.naturalHeight-h/fit)*y,w/fit,h/fit,0,0,cols,rows);
@@ -66,9 +78,11 @@
    }
    pre.style.fontSize=(w/cols/.602)+'px';pre.style.lineHeight=(h/rows)+'px';
    pre.style.backgroundPosition=getComputedStyle(img).objectPosition;
+   pre.style.backgroundImage='url("'+img.currentSrc+'")';
    pre.textContent=result
   }
   function attach(img){
+   setScene(img);
    if(img.parentElement.querySelector('.bl-raster'))return;
    const pre=document.createElement('span');
    pre.className='bl-raster';pre.setAttribute('aria-hidden','true');
@@ -76,9 +90,10 @@
    const draw=()=>setType(img,pre);
    const resize=new ResizeObserver(draw);
    resize.observe(img);
-   if(img.complete)draw();else img.addEventListener('load',draw,{once:true})
+   img.addEventListener('load',draw);
+   if(img.complete)draw()
   }
-  document.querySelectorAll('.bl-photo img,.ly-picture img,.lily-art img').forEach(attach);
+  document.querySelectorAll(coverImages).forEach(attach);
   const body=$('g-body');
   if(body)new MutationObserver(()=>{const img=body.querySelector('.lily-art img');if(img)attach(img)}).observe(body,{childList:true});
  }

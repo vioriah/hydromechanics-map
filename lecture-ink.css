@@ -69,3 +69,81 @@
   --wash:linear-gradient(115deg,var(--print-aqua) 22%,color-mix(in srgb,var(--print-aqua) 15%,transparent) 75%,transparent 95%)
  }
 }
+
+/* Expose the second image on the same print, leaving the typeset layer,
+   the sketch and the reading column undisturbed. */
+@media screen and (forced-colors:none){
+ :root[data-film=dawn] #lesson .g-head .lily-art{
+  --afterlight:color-mix(in srgb,var(--cyan) 32%,transparent);
+  --halation:color-mix(in srgb,var(--pink) 30%,transparent);
+  --scan:repeating-linear-gradient(0deg,#040e1826 0 1px,transparent 1px 4px);
+ }
+ :root[data-film=dawn][data-lily=light] #lesson .g-head .lily-art{
+  --scan:repeating-linear-gradient(0deg,#fff3 0 1px,transparent 1px 4px);
+ }
+ :root[data-film=dawn] #lesson .g-head .g-print{
+  --aura:radial-gradient(ellipse 60% 85% at 75% 36%,color-mix(in srgb,var(--petal) 26%,transparent),transparent);
+ }
+ :root[data-film=dawn] #lesson .g-head .g-print::before{
+  background-image:var(--exposure,none),var(--aura);
+ }
+ :root[data-film=dawn] #lesson .g-print ink-print:not([data-heat-halo])::before{
+  background-image:var(--scan),var(--emulsion,var(--wash));
+ }
+
+ /* Kinematics. Only the moving mark leaves a trail. */
+ :root[data-film=dawn] #lesson .lily-art .lily-particle{
+  stroke:var(--ink);
+  filter:drop-shadow(-4px 1px 1px var(--afterlight)) drop-shadow(-9px 3px 2px var(--halation));
+ }
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=breeze],[data-motif=row],[data-motif=glints]){
+  --exposure:radial-gradient(ellipse 45% 5% at 64% 43%,var(--afterlight),transparent);
+ }
+
+ /* Closed paths. The near side of each ring falls into shadow. */
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=bubbles],[data-motif=twins],[data-motif=chain]){
+  --exposure:repeating-radial-gradient(ellipse 39px 19px at 66% 47%,
+   transparent 0 35px,var(--afterlight) 36px,transparent 37px 39px);
+ }
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=bubbles],[data-motif=twins],[data-motif=chain])::before{
+  mask-image:radial-gradient(ellipse 53% 67% at 66% 42%,#000 24%,transparent 96%);
+ }
+
+ /* Directional colour separation across a sheared layer. */
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=pixels],[data-motif=prism],[data-motif=stitch]) ink-print{
+  --emulsion:linear-gradient(162deg,var(--print-aqua) 15%,var(--petal) 40%,var(--petal-light) 52%,var(--petal) 60%,var(--print-pink) 85%);
+ }
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=pixels],[data-motif=prism]) ink-print{
+  filter:drop-shadow(-3px 0 1px var(--afterlight)) drop-shadow(4px 0 1px var(--halation));
+ }
+
+ /* Diffusion and heating. The bright front is confined to the mask of
+    each flower, with a soft, separate stain on the paper underneath. */
+ :root[data-film=dawn] #lesson .g-print[data-motif=drift]{
+  --exposure:radial-gradient(ellipse 45% 55% at 59% 38%,var(--afterlight),transparent);
+ }
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=cross],[data-motif=roses],[data-motif=tulips],[data-motif=lily]){
+  --exposure:radial-gradient(ellipse 38% 50% at 74% 40%,var(--halation),transparent);
+ }
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=cross],[data-motif=roses],[data-motif=tulips],[data-motif=lily]) ink-print{
+  --emulsion:radial-gradient(ellipse at 54% 46%,var(--print-white) 5%,var(--petal-light) 25%,var(--petal) 56%,var(--print-pink) 85%);
+ }
+}
+
+/* Briefly develop the glow once when changing topics. No motion while reading. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=drift],[data-motif=bubbles],[data-motif=roses],[data-motif=tulips],[data-motif=lily])::before{
+  transform-origin:67% 42%;
+  animation:ink-spread 3.2s ease-out;
+ }
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=pixels],[data-motif=prism],[data-motif=breeze],[data-motif=row],[data-motif=glints])::before{
+  right:-20%;
+  animation:ink-shear 2.4s ease-out;
+ }
+}
+@keyframes ink-spread{
+ from{transform:scale(.75);opacity:.26}
+}
+@keyframes ink-shear{
+ from{transform:translateX(-15%);opacity:.24}
+}

@@ -1,0 +1,182 @@
+/* A second print of the same atlas. Named inks stay shared by the diagrams,
+   their legends and the models. Leave the print stylesheet alone. */
+.bl-echo,.bl-exposure,.bl-veins{display:none}
+@media screen {
+ :root[data-film=dawn][data-lily=dark]{
+  --bg:#090f12;--surface:#101c21;--panel:#17292f;--soft:#20353b;
+  --line:#2b4148;--divider:#527078;--ink:#f2eee3;--muted:#abbdc0;--on-accent:#081418;
+  --aqua:#a7dfe2;--cyan:#86dce0;--pink:#ff75ac;--lilac:#c7b4e7;--sage:#a2d9b9;--gold:#ffc882;
+  --water:#143d46;--stream:#52b2bf;--cool:#1f465e;--plot-bg:#0d191e;--plot-text:var(--ink);
+  --pic-shade:var(--bg);--bl-base:#080e11;--bl-fog:#0a161b;--bl-halo:#1e3037;
+  --paper-grid:#b7ebed17;--shadow:0 14px 42px #02090c70;
+ }
+ :root[data-film=dawn][data-lily=light]{
+  --bg:#f6faf9;--surface:#fff;--panel:#ecf4f4;--soft:#e4eeef;
+  --ink:#11242c;--muted:#475d65;--line:#cddedf;--divider:#859fa4;
+  --pic-shade:var(--bg);--plot-bg:#ebf5f6;--plot-text:var(--ink);
+  --bl-base:#f7fcfc;--bl-fog:#ebf3f3;--bl-halo:#d0e8e7;
+ }
+ :root[data-film=dawn][data-accent=lagoon][data-lily=dark]{--bl-halo:#123e46;--bl-fog:#091e22}
+ #lily-settings .ly-scenes{margin:0 0 12px}
+ #lily-settings .ly-scenes button[aria-pressed=true]{color:var(--accent);font-weight:500}
+ #lily-settings .ly-motion{display:flex;gap:10px;align-items:center;font-size:.9rem;color:var(--text-soft);margin:14px 0 0;cursor:pointer}
+ #lily-settings .ly-motion input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+ :root[data-film=classic] #lily-settings .ly-motion{display:none}
+ :root[data-film=dawn] #lily-settings .ly-picture img{object-position:68% 62%}
+ :root[data-film=dawn] #lily-settings::backdrop{background:#03101540}
+
+ /* Keep the type on a quiet part of the frame. Only the photograph is
+    exposed, never the selectable type or the controls. */
+ :root[data-film=dawn] .bl-page{
+  --gutter:clamp(32px,6.8vw,148px);
+  background:radial-gradient(ellipse 66% 82% at 73% 47%,var(--bl-halo),transparent),
+   linear-gradient(136deg,var(--bl-base) 25%,var(--bl-fog));
+ }
+ :root[data-film=dawn] .bl-page::before{
+  z-index:-2;opacity:.19;mask-image:none;
+  background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 3px),url("dawn-grain.svg") 0 0/157px 157px;
+  mix-blend-mode:soft-light
+ }
+ :root[data-film=dawn] .bl-top{padding-top:clamp(22px,5.3vh,80px)}
+ :root[data-film=dawn] #bl-home .bl-brand{font-weight:400;letter-spacing:.055em;gap:14px}
+ :root[data-film=dawn] .bl-tools{gap:10px}
+ :root[data-film=dawn] .bl-tools button{
+  border:1px solid color-mix(in srgb,var(--ink) 44%,transparent);
+  background:color-mix(in srgb,var(--bl-base) 69%,transparent);
+ }
+ :root[data-film=dawn] .bl-tools button:hover{color:var(--accent);border-color:currentColor;background:var(--bl-base)}
+ :root[data-film=dawn] #bl-heading{font-weight:490;letter-spacing:-.029em;line-height:1.08;margin-bottom:.29em}
+ :root[data-film=dawn] .bl-lead p{letter-spacing:.006em;color:var(--ink)}
+ :root[data-film=dawn] .bl-contents a{letter-spacing:0}
+ :root[data-film=dawn] .bl-contents a:is(:hover,:focus-visible) .bl-mark{text-shadow:0 0 .6em currentColor}
+ :root[data-film=dawn] .bl-photo{
+  --framing:61% 72%; --strength:.99;
+  top:0;right:0;width:min(73vw,1720px);height:100%;z-index:-3;isolation:isolate;
+  mask-image:linear-gradient(to right,transparent 0%,#0001 7%,#0006 24%,#000e 43%,black 60%);
+  mask-composite:add
+ }
+ :root[data-film=dawn] .bl-photo img{
+  object-position:var(--framing);opacity:calc(var(--bl-photo-level,1) * var(--strength));
+  filter:saturate(.83) brightness(.99);
+ }
+ :root[data-film=dawn] .bl-photo::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,#03040a29 0px,#03040a29 .8px,#ceffff0c 1.5px,transparent 3px),
+             url("dawn-grain.svg") 0 0/151px 151px;
+  opacity:.68;mix-blend-mode:overlay
+ }
+ :root[data-film=dawn] .bl-echo,:root[data-film=dawn] .bl-exposure{
+  display:block;position:absolute;inset:0;pointer-events:none;
+ }
+ :root[data-film=dawn] .bl-echo{
+  background:url("lily-dawn.webp") var(--framing)/cover no-repeat;
+  transform:translateX(-.52%);opacity:calc(.22 * var(--bl-photo-level));
+  mix-blend-mode:screen;filter:blur(1.8px) saturate(.8)
+ }
+ :root[data-film=dawn] .bl-exposure{
+  background:linear-gradient(124deg,#124354,#7ad1e0 48%,#b4e0df 69%,#568491);
+  mix-blend-mode:color;opacity:.14
+ }
+ :root[data-film=dawn] .bl-photo lily-print{mask-image:linear-gradient(115deg,transparent 12%,#000 38%,#0004 58%,transparent 82%)}
+ :root[data-film=dawn] .bl-photo lily-print canvas{animation:none;transform:none;opacity:.52}
+ :root[data-film=dawn] .bl-photo .bl-raster{
+  opacity:var(--bl-letters);filter:brightness(1.38) saturate(1.12);
+ }
+ :root[data-film=dawn] .bl-orbits{top:21%;right:3.5%;width:min(61vw,1080px);height:54%;transform:rotate(-24deg)}
+ :root[data-film=dawn] .bl-orbits i:first-child{inset:31% -3%;--upright:24deg;border-color:color-mix(in srgb,currentColor 65%,transparent)}
+ :root[data-film=dawn] .bl-orbits i:nth-child(2){--upright:24deg;inset:28% -6%;opacity:.75}
+ :root[data-film=dawn] .bl-orbits i:nth-child(3){--upright:-26deg;opacity:.54}
+ :root[data-film=dawn] .bl-orbits b{text-shadow:0 0 4px #35162d,0 0 12px #fff9}
+ :root[data-film=dawn] .bl-veins{
+  display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;
+  color:#deffff;filter:drop-shadow(0 0 3px #008897) drop-shadow(0 0 8px #62edff);z-index:1
+ }
+ :root[data-film=dawn] .bl-veins path{stroke-width:1.4;stroke-dasharray:1}
+ .bl-page:has(a[data-entry=sheet]:is(:hover,:focus-visible,:active)) .bl-veins{opacity:.95}
+ :root[data-film=dawn][data-lily=light] .bl-photo{
+  --strength:.84;opacity:1;mix-blend-mode:multiply;
+  mask-image:linear-gradient(to right,transparent,#0001 17%,#0009 41%,black 67%)
+ }
+ :root[data-film=dawn][data-lily=light] .bl-photo img{filter:brightness(1.2) saturate(.81)}
+ :root[data-film=dawn][data-lily=light] .bl-photo .bl-raster{filter:brightness(.65) saturate(1.35)}
+ :root[data-film=dawn][data-lily=light] .bl-orbits{color:#71254c}
+ :root[data-film=dawn][data-lily=light] .bl-orbits b{text-shadow:0 0 4px #fff}
+ :root[data-film=dawn][data-lily=light] .bl-veins{color:#004d60;filter:drop-shadow(0 0 2px white)}
+ @media (min-width:2200px){
+  :root[data-film=dawn] .bl-photo{right:calc((100vw - 2200px)/2);mask-image:linear-gradient(90deg,transparent 5%,#0006 32%,black 65%,black 83%,transparent)}
+  :root[data-film=dawn] .bl-orbits{right:calc((100vw - 1940px)/2)}
+ }
+ @media (max-width:950px){
+  :root[data-film=dawn] .bl-page{--gutter:5vw}
+  :root[data-film=dawn] .bl-photo{--framing:57% 77%;width:69vw}
+ }
+ @media (max-width:700px){
+  :root[data-film=dawn] .bl-page{--gutter:6.5vw}
+  :root[data-film=dawn] .bl-top{padding-top:clamp(16px,3.4svh,30px)}
+  :root[data-film=dawn] #bl-home .bl-brand{gap:8px;letter-spacing:0}
+  :root[data-film=dawn] .bl-tools{gap:5px}
+  :root[data-film=dawn] .bl-lead{margin-block:clamp(38px,7svh,75px) clamp(53px,16svh,150px)}
+  :root[data-film=dawn] .bl-contents a{font-size:1.075rem;gap:10px}
+  :root[data-film=dawn] .bl-lead p{font-size:clamp(.89rem,4vw,1rem);letter-spacing:-.025em}
+  :root[data-film=dawn][data-lily] .bl-photo{
+   --framing:68% 84%;width:108%;height:75%;top:25%;right:-5%;
+   mask-image:linear-gradient(90deg,transparent 3%,#0003 37%,#0008 61%,black 83%),linear-gradient(0deg,black 10%,black 59%,transparent 93%);
+   mask-composite:intersect
+  }
+  :root[data-film=dawn] .bl-orbits{top:50%;right:-21%;height:31%;width:87%}
+  :root[data-film=dawn] .bl-contents a,:root[data-film=dawn] #bl-heading{ text-shadow:0 1px 7px var(--bl-base),0 0 12px var(--bl-base) }
+ }
+ @media(max-height:680px){
+  :root[data-film=dawn] .bl-top{padding-top:14px}
+  :root[data-film=dawn] .bl-lead{margin-block:27px 38px}
+  :root[data-film=dawn] .bl-contents a{min-height:40px}
+  :root[data-film=dawn] .bl-contents{gap:1px;margin-top:22px}
+ }
+ /* The grid and its glow stay behind every mathematical label. */
+ :root[data-film=dawn] #read-overview,:root[data-film=dawn] #board::before,:root[data-film=dawn] .map-network{
+  --hair:color-mix(in srgb,var(--cyan) 4%,transparent);
+  background-image:radial-gradient(ellipse at center,transparent 30%,color-mix(in srgb,var(--bg) 76%,transparent)),
+   radial-gradient(var(--paper-grid) 1px,transparent 1.2px),
+   linear-gradient(to bottom,var(--hair) 1px,transparent 1px),linear-gradient(to right,var(--hair) 1px,transparent 1px);
+  background-size:100% 100%,24px 24px,96px 96px,96px 96px;
+  background-position:0 0,-12px -12px,0 0,0 0;
+ }
+ :root[data-film=dawn] :is(.br-grid [data-concept],#case-net .path-node,.read-join,.read-side,.map-switch,.read-scale,.read-switch,#math-reminder,#portal-browser){border-radius:2px}
+ :root[data-film=dawn] .br-grid [data-concept]:not(:hover,[aria-pressed=true]){
+  background:color-mix(in srgb,var(--tone) 6%,var(--bg) 88%);border-color:color-mix(in srgb,var(--tone) 47%,transparent)
+ }
+ :root[data-film=dawn] #case-net .path-node:not(:hover,[aria-pressed=true],.taken *){
+  background:color-mix(in srgb,var(--branch) 6%,var(--bg) 90%);border-color:color-mix(in srgb,var(--branch) 55%,transparent)
+ }
+ :root[data-film=dawn][data-lily=dark] .br-grid svg,:root[data-film=dawn][data-lily=dark] #case-net .path-link i{
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--aqua) 35%,transparent))
+ }
+ :root[data-film=dawn][data-lily=dark] #scene .wire[data-e]:is(.lit,.route-part){
+  filter:drop-shadow(0 0 5px var(--branch))
+ }
+ :root[data-film=dawn][data-lily=dark] .br-grid [data-concept]:is(:hover,[aria-pressed=true]){
+  box-shadow:0 0 0 1px currentColor,0 0 20px color-mix(in srgb,currentColor 16%,transparent)
+ }
+ :root[data-film=dawn] #scene .vertex>rect{rx:2px;ry:2px}
+ :root[data-film=dawn] #scene .vertex>rect.rim{rx:5px;ry:5px}
+ :root[data-film=dawn] #read-map .math-portal:is(:hover,:focus-visible,[aria-expanded=true]){
+  box-shadow:0 0 14px color-mix(in srgb,var(--pink) 44%,transparent)
+ }
+ :root[data-film=dawn][data-still] .bl-orbits b,:root[data-film=dawn][data-still] #lesson .g-print[data-motif]::before{animation:none}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ :root[data-film=dawn]:not([data-still]) #bl-home[open] .bl-photo{animation:develop 36s ease-in-out infinite}
+ :root[data-film=dawn]:not([data-still]) #bl-home[open] .bl-exposure{animation:blue-hour 36s ease-in-out infinite}
+ :root[data-film=dawn]:not([data-still]) #bl-home[open] .bl-echo{animation:halation 36s ease-in-out infinite}
+ :root[data-film=dawn]:not([data-still]) #bl-home[open] .bl-photo lily-print canvas{animation:impression 36s ease-in-out infinite}
+ :root[data-film=dawn]:not([data-still]) .bl-veins{transition:opacity .48s ease}
+ :root[data-film=dawn]:not([data-still]) .bl-veins path{stroke-dashoffset:1;transition:stroke-dashoffset .85s ease}
+ :root[data-film=dawn]:not([data-still]) .bl-page:has(a[data-entry=sheet]:is(:hover,:focus-visible,:active)) .bl-veins path{stroke-dashoffset:0}
+ :root[data-film=dawn]:not([data-still]) .bl-veins circle{opacity:0;transition:opacity .3s}
+ :root[data-film=dawn]:not([data-still]) .bl-page:has(a[data-entry=sheet]:is(:hover,:focus-visible,:active)) .bl-veins circle{opacity:1;transition-delay:.28s}
+}
+@media(prefers-reduced-motion:reduce){#lily-settings .ly-motion{display:none}}
+@keyframes develop{0%,100%,50%{opacity:1} 78%{opacity:.83} 86%{opacity:.54} 93%{opacity:.75}}
+@keyframes blue-hour{0%,100%,58%{opacity:.12} 30%{opacity:.04} 75%{opacity:.48} 90%{opacity:.84}}
+@keyframes halation{0%,100%{opacity:calc(.18 * var(--bl-photo-level))} 33%{opacity:calc(.42 * var(--bl-photo-level))} 57%{opacity:calc(.1 * var(--bl-photo-level))} 90%{opacity:calc(.03 * var(--bl-photo-level))}}
+@keyframes impression{0%,100%,45%{opacity:.32} 63%,72%{opacity:.97} 90%{opacity:.1}}
