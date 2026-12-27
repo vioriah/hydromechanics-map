@@ -47,7 +47,7 @@
   const coverImages='.bl-photo img,.ly-picture img,.lily-art img';
   function setScene(img){
    const dawn=root.dataset.film==='dawn'&&img.closest('.lily-art');
-   const src=dawn?'lily-dawn.webp?v=petal2':'lily-clean.webp';
+   const src='lily-clean.webp';
    if(img.getAttribute('src')!==src)img.src=src;
    if(img.alt)img.alt=dawn?'Неоновая лилия на темном фоне':'Розовая лилия на темном фоне'
   }
@@ -156,11 +156,12 @@
    if(!this.dataset.ink)this.dataset.ink=turquoise.has(name)?'aqua':white.has(name)?'white':'pink';
    this.toggleAttribute('positive',lightOnDark.has(name));
    this.toggleAttribute('crisp',crisp.has(name)||this.hasAttribute('ascii'));
+   if(!this.hasAttribute("data-heat-halo")&&!this.querySelector("dawn-print"))this.append(document.createElement("dawn-print"));
    if(name==='breeze')lettering(path).then(src=>{
     if(this.isConnected&&src)this.style.setProperty('--print','url("'+src+'")')
    });
    if(!this.hasAttribute('ascii')){
-    if(!this.hasAttribute('crisp')&&!this.firstElementChild)this.append(document.createElement('i'));
+    if(!this.hasAttribute('crisp')&&!this.querySelector("i"))this.append(document.createElement('i'));
     return
    }
    this.resize=new ResizeObserver(([entry])=>{

@@ -81,7 +81,7 @@ function mount(){
   '<a class="ly-picture" href="'+source+'" target="_blank" rel="noopener" aria-label="Открыть фотографию в полном размере"><img loading="lazy" src="'+source+'" alt="Розовая лилия на темном фоне"><span>'+icon('&lt;&gt;',19)+'Открыть фото</span></a>'+
   '<div class="ly-colors" aria-label="Палитра">'+colors().map(c=>'<span style="background:'+c+'" title="'+c+'"></span>').join('')+'</div>'+
   '<div class="ly-modes" role="group" aria-label="Тема"><button type="button" data-mode="dark">'+moon+'Темная</button><button type="button" data-mode="light">'+sun+'Светлая</button></div>'+
-  (hasFilm?'<label class="ly-motion"><input type="checkbox" data-motion>Анимация лилии</label>':'')+
+  (hasFilm?'<label class="ly-motion"><input type="checkbox" data-motion>Анимация рисунков</label>':'')+
   '<h3>Основной цвет</h3><div class="ly-options" role="group" aria-label="Основной цвет">'+options.map(([id,name,source,hex])=>'<button type="button" data-color="'+id+'" aria-label="'+name+'" title="«'+source+'» · '+hex+'"><i>'+icon('+')+'</i><span>'+name+'<small></small></span></button>').join('')+'</div>'+
   '<div class="ly-credit"><span>Цвет на фото</span><strong class="ly-origin" aria-live="polite"></strong></div>'+
   '<footer><button type="button" data-reset>Сбросить</button><button type="button" class="ly-done" data-close>Готово</button></footer></div>';

@@ -1,0 +1,315 @@
+/* The cover keeps its own long exposure. Here the printing surface ends
+   before any working canvas, typeset exercise or interactive diagram. */
+dawn-print{display:none}
+@media screen and (forced-colors:none){
+ :root[data-film=dawn]{
+  --fosfor:color-mix(in srgb,var(--cyan) 9%,transparent);
+  --rose-light:color-mix(in srgb,var(--pink) 8%,transparent);
+  --faint-line:color-mix(in srgb,var(--divider) 48%,transparent);
+  --twilight:linear-gradient(116deg,var(--bl-base),var(--bl-fog) 68%,var(--surface));
+  --negative-mask:linear-gradient(90deg,transparent,#000 29%,#000 91%,transparent),
+                  linear-gradient(0deg,transparent,#000 29%,#000 84%,transparent);
+  --scanline:repeating-linear-gradient(0deg,#03101736 0 1px,#f2ffff08 1.2px,transparent 3px);
+  --paper:radial-gradient(ellipse at 90% 4%,var(--fosfor),transparent 53%),var(--twilight);
+ }
+ :root[data-film=dawn][data-lily=light]{
+  --scanline:repeating-linear-gradient(0deg,#12243213 0 1px,#fff2 1.2px,transparent 3px);
+  --paper:radial-gradient(ellipse at 90% 4%,var(--fosfor),transparent 53%),var(--bg)
+ }
+ :root[data-film=dawn] dawn-print{
+  display:block;position:absolute;inset:0;pointer-events:none;user-select:none;
+  overflow:hidden;isolation:isolate;line-height:0;color:var(--cyan)
+ }
+ :root[data-film=dawn] ink-print dawn-print{color:inherit}
+ :root[data-film=dawn] body dawn-print>canvas,
+ :root[data-film=dawn] :is(#bank,#lesson,#workbench,#solver,#read-aside) dawn-print>canvas{
+  display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;
+  background:transparent;border:0;box-shadow:none;max-width:none;max-height:none;
+  pointer-events:none;touch-action:auto;transform:none;padding:0;opacity:1;margin:0
+ }
+ :root[data-film=dawn] dawn-print[photographic]::before{
+  content:"";position:absolute;inset:0;
+  background:var(--scanline),var(--negative) var(--focus-photo,50% 50%)/cover no-repeat;
+  mask:var(--negative) var(--focus-photo,50% 50%)/cover no-repeat;
+  mask-mode:luminance;
+  filter:saturate(1.12) contrast(1.07) brightness(1.18);
+  opacity:calc(var(--develop,0) * var(--intensity,1))
+ }
+ :root[data-film=dawn] ink-print dawn-print[photographic]::before{
+  --intensity:.49;mask-size:var(--crop,100% 100%);mask-position:var(--at,center);
+  background-size:auto,var(--crop,100% 100%);background-position:center,var(--at,center)
+ }
+ :root[data-film=dawn] :is(#lesson,#bank,#workbench,main,body) ink-print[data-impression]::before,
+ :root[data-film=dawn] #lesson .g-print ink-print[data-impression][layered][data-letters]::before{
+  display:block;opacity:var(--develop)
+ }
+ :root[data-film=dawn] ink-print[data-impression]>i{opacity:calc(var(--develop)*.38)}
+ :root[data-film=dawn] ink-print[data-impression][data-letters]::after,
+ :root[data-film=dawn] #lesson .g-print ink-print[data-impression][data-letters]::after{display:none}
+ :root[data-film=dawn] #lesson .g-head .lily-art[data-impression] :is(lily-print,.bl-raster){display:none}
+ :root[data-film=dawn] #lesson .g-head .lily-art img,
+ :root[data-film=dawn] #lesson .g-head .lily-art:hover img{
+  object-position:50% 83%;transform:none;animation:none;transition:none;
+  opacity:var(--develop,.77);filter:saturate(1.08)
+ }
+ :root[data-film=dawn] .first-plate{
+  mask-image:linear-gradient(90deg,transparent 4%,#000 42%),linear-gradient(0deg,transparent,#000 34%);
+  mask-composite:intersect
+ }
+ :root[data-film=dawn] .first-plate::before{
+  content:"";position:absolute;inset:0;background:var(--scanline);opacity:var(--develop,0)
+ }
+ :root[data-film=dawn] #lesson .g-head .g-print[data-motif]::before{
+  animation:none;transform:none;right:0
+ }
+ :root[data-film=dawn] #lesson .g-head .lily-art :is(lily-print,lily-print canvas,.lily-particle){
+  transform:none;animation:none;transition:none
+ }
+ :root[data-film=dawn] :is(.bar,.topbar){
+  background:linear-gradient(101deg,var(--bl-fog),var(--bl-base) 72%,var(--bl-fog));
+  color:var(--ink);border-bottom:1px solid var(--faint-line)
+ }
+ :root[data-film=dawn] :is(.bar #brand,.topbar .brand,.bar #brand span,.topbar .brand span){
+  font:400 1.19rem/1.2 var(--bl-code);letter-spacing:-.025em
+ }
+ :root[data-film=dawn] .bar .modes button{
+  font-weight:450;letter-spacing:-.023em;border-color:transparent;border-radius:2px
+ }
+ :root[data-film=dawn] .bar .modes button[aria-pressed=true]{
+  color:var(--mode-ink,var(--accent));font-weight:500;
+  background:linear-gradient(0deg,color-mix(in srgb,currentColor 13%,transparent),transparent);
+  border-color:transparent;box-shadow:inset 0 -2px currentColor
+ }
+ :root[data-film=dawn] #study-mode{--mode-ink:var(--pink)}
+ :root[data-film=dawn] #sheet-mode{--mode-ink:var(--cyan)}
+ :root[data-film=dawn] #lab-mode{--mode-ink:var(--lilac)}
+ :root[data-film=dawn] #bank-mode{--mode-ink:var(--gold)}
+ :root[data-film=dawn] #board-mode{--mode-ink:var(--sage)}
+ :root[data-film=dawn] .bar .modes button:hover{
+  background:var(--soft);color:var(--mode-ink);border-color:var(--faint-line)
+ }
+ :root[data-film=dawn] .bar .query{
+  background:color-mix(in srgb,var(--surface) 58%,transparent);border-color:var(--faint-line);border-radius:2px
+ }
+ :root[data-film=dawn] .bar .query:focus-within{border-color:var(--cyan)}
+ :root[data-film=dawn] :is(#extras-list,#results,#lily-settings,.hb-panel,.wide-dialog,#fb-dialog,.st-picker){
+  background:radial-gradient(ellipse 53% 212px at 90% -30px,var(--fosfor),transparent),var(--surface);
+  border-color:var(--faint-line);border-radius:3px
+ }
+ :root[data-film=dawn] :is(#extras-list,#results,#lily-settings,.hb-panel,.wide-dialog,#fb-dialog,.st-picker) :is(input:not([type=range]),select,textarea,button){
+  border-radius:2px
+ }
+ :root[data-film=dawn] :is(#course-views,#steps,#map-navigation,#read-tools,#bench-nav,.bk-heading,.controls-head,.hb-top){
+  background:linear-gradient(95deg,var(--bl-fog),var(--surface));border-color:var(--faint-line)
+ }
+ :root[data-film=dawn] :is(#lesson #chapter .question h2,#lesson #chapter .book-heading h2,#bank #eg-book h2,#article-title,.control-card h2,.hb-top h2,#read-overview h2,.map-intro h2){
+  font-family:var(--bl-face);font-weight:540;line-height:1.12;letter-spacing:-.012em;text-wrap:balance
+ }
+ :root[data-film=dawn] #lesson :is(.g-head,.g-head .lily-art){background-color:transparent}
+ :root[data-film=dawn] #lesson #g-scroll{
+  background:radial-gradient(ellipse 57% 370px at 89% -8%,var(--fosfor),transparent),var(--bl-base)
+ }
+ :root[data-film=dawn] #lesson :is(#syllabus,.calculus,.g-figure,.g-exercise){
+  background:linear-gradient(144deg,var(--surface),var(--bl-fog));border-color:var(--faint-line)
+ }
+ :root[data-film=dawn] #lesson #syllabus button[aria-current=step]{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--seq) 16%,transparent),transparent);
+  color:var(--seq);font-weight:500;box-shadow:inset 2px 0 var(--seq)
+ }
+ :root[data-film=dawn] #lesson #syllabus button span{border-radius:50%}
+ :root[data-film=dawn] #lesson #syllabus button:hover{color:var(--seq)}
+ :root[data-film=dawn] #lesson .g-head h2{font-size:clamp(2rem,3.18cqw,3.18rem);font-weight:530}
+ :root[data-film=dawn] #lesson .g-head p{line-height:1.62;text-wrap:pretty}
+ :root[data-film=dawn] #lesson #lesson-scroll{background:var(--paper)}
+ :root[data-film=dawn] #chapter :is(.question,.book-heading),:root[data-film=dawn] :is(.control-head,.reading-head,.hb-top,.page-head){position:relative}
+ :root[data-film=dawn] #chapter :is(.question,.book-heading){
+  padding:16px 29% 18px 0;min-height:138px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  isolation:isolate;gap:10px
+ }
+ :root[data-film=dawn] #chapter .book-heading{margin:6px 0;min-height:122px}
+ :root[data-film=dawn] #lesson #chapter :is(.question,.book-heading) h2{font-size:clamp(2.02rem,3.6vw,3.08rem)}
+ :root[data-film=dawn] #chapter .question p{margin:0;line-height:1.57;text-wrap:pretty}
+ :root[data-film=dawn] #lesson #chapter .question{margin:-14px 0 14px}
+ :root[data-film=dawn] dawn-print:not(ink-print *, .first-plate){
+  inset:0 0 0 auto;width:30%;mask-image:var(--negative-mask);mask-composite:intersect;
+  background:radial-gradient(ellipse at 71% 56%,var(--fosfor),transparent 72%)
+ }
+ :root[data-film=dawn] dawn-print[src="lily-clean.webp"]{--focus-photo:50% 82%}
+ :root[data-film=dawn] dawn-print[src$="tulips.webp"]{--focus-photo:50% 46%;color:var(--gold)}
+ :root[data-film=dawn] dawn-print[src$="prism.webp"]{--focus-photo:50% 39%;color:var(--lilac)}
+ :root[data-film=dawn] dawn-print[src$="cross.webp"]{--focus-photo:50% 57%;color:var(--pink)}
+ :root[data-film=dawn] #chapter .experiment-plate{
+  width:34%;right:-2%;top:-12px;bottom:-10px;opacity:.9;--intensity:1.14
+ }
+ @media(min-width:881px){
+  :root[data-film=dawn] #chapter .book-heading .experiment-plate{top:0;bottom:-3px}
+  :root[data-film=dawn] #chapter .experiment-plate[src$="tulips.webp"]{width:25%;right:0;--focus-photo:50% 33%}
+ }
+ :root[data-film=dawn][data-lily=light] dawn-print[photographic]::before{filter:saturate(1.15) contrast(1.12) brightness(.92)}
+ :root[data-film=dawn] #chapter .read-lecture{white-space:normal;overflow-wrap:anywhere;line-height:1.6}
+ :root[data-film=dawn] #chapter :is(.demonstration,.cn-bench,.book-page,.cn-stages button,.eg-grid a){
+  border-color:var(--faint-line);border-radius:2px
+ }
+ :root[data-film=dawn] #chapter .objects button[aria-pressed=true]{box-shadow:inset 0 -2px currentColor}
+ /* Routes and the atlas. Keep the graph, hit boxes and all mathematical
+    colors separate from the background. */
+ :root[data-film=dawn] :is(.case-board,#read-aside,#bk-catalog){position:relative}
+ :root[data-film=dawn] .case-board{
+  isolation:isolate;background-color:var(--bl-base);
+  background-image:radial-gradient(var(--paper-grid) 1px,transparent 1.2px),radial-gradient(ellipse 95% 47% at 100% 0,var(--fosfor),transparent);
+  background-size:21px 21px,100% 100%
+ }
+ :root[data-film=dawn] .case-board .route-plate{
+  width:26%;max-width:320px;inset:50px 0 auto auto;height:min(17vh,163px);z-index:-1;
+  mask-image:linear-gradient(90deg,transparent,#000 80%),linear-gradient(0deg,transparent,#000 45%,transparent);
+  opacity:.76;--focus-photo:28% 49%
+ }
+ :root[data-film=dawn] .case-board:has(#map-restore) .route-plate{display:none}
+ @media(max-height:670px),(max-width:1040px){
+  :root[data-film=dawn] .case-board .route-plate{display:none}
+ }
+ :root[data-film=dawn] .case-read{
+  background:radial-gradient(ellipse 73% 260px at 12% 7%,var(--fosfor),transparent),var(--twilight)
+ }
+ :root[data-film=dawn] #map-lab .map-intro h2{font-size:clamp(1.89rem,2.46vw,2.55rem);letter-spacing:-.01em}
+ :root[data-film=dawn] :is(.map-switch,.read-switch,.read-scale,.br-tabs,#bench-nav) button{
+  border-radius:2px;font-weight:500
+ }
+ :root[data-film=dawn] #map-lab .map-network{background:none}
+ :root[data-film=dawn] #map-lab .case-rounds [aria-pressed=true]{color:var(--cyan)}
+ :root[data-film=dawn] #read-aside:not([hidden]){
+  background:linear-gradient(to bottom,var(--surface),var(--bl-fog));display:flex;flex-direction:column
+ }
+ :root[data-film=dawn] #read-info{flex:none}
+ :root[data-film=dawn] #read-aside .aside-plate{
+  position:relative;inset:auto;align-self:flex-end;flex:1 0 0;width:min(100%,330px);
+  margin-top:auto;max-height:280px;opacity:.71;--focus-photo:50% 63%
+ }
+ :root[data-film=dawn] #read-map .read-join,
+ :root[data-film=dawn] #case-net .path-node,:root[data-film=dawn] .br-grid [data-concept]{
+  border-radius:2px;font-weight:450
+ }
+ :root[data-film=dawn] #map-lab .path-node:not(:hover,[aria-pressed=true],.taken *){
+  background:color-mix(in srgb,var(--branch) 7%,var(--bl-base))
+ }
+ :root[data-film=dawn] :is(.map-guide,.case-rounds,.case-actions,.map-switch,.read-actions,.br-tabs,.read-band) button:focus-visible{
+  outline-offset:-2px;outline:2px solid var(--cyan)
+ }
+
+ /* Problem catalogue. Only the short index gets an illustrated column.
+    Scans, typed conditions and controls keep the full line length. */
+ :root[data-film=dawn] #bank-content{background:var(--paper)}
+ :root[data-film=dawn] #bank :is(#bank-home,#bk-head h2),:root[data-film=dawn] #workbench .fb-sidebar-head h2{
+  font-weight:510;letter-spacing:0
+ }
+ :root[data-film=dawn] #bank #bank-home{font-size:1.88rem}
+ :root[data-film=dawn] #bank .bk-heading{border-color:var(--faint-line)}
+ :root[data-film=dawn] #bank .bk-search{
+  border-color:var(--faint-line);border-radius:2px;background:color-mix(in srgb,var(--surface) 75%,transparent)
+ }
+ :root[data-film=dawn] #bank .bk-search:focus-within{border-color:var(--cyan)}
+ :root[data-film=dawn] #bank #bk-sources button[aria-pressed=true]{
+  background:linear-gradient(0deg,color-mix(in srgb,currentColor 11%,transparent),transparent);
+  color:var(--seq,var(--accent));font-weight:500
+ }
+ :root[data-film=dawn] #bank :is(.bk-row-link,.eg-row>a,.eg-links a,.eg-grid a){border-radius:1px}
+ :root[data-film=dawn] #bank .bk-row-link:not(:disabled):hover,
+ :root[data-film=dawn] #bk-list .eg-row>a:hover{
+  color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--seq,var(--cyan)) 13%,transparent),transparent);
+  box-shadow:inset 2px 0 var(--seq,var(--cyan))
+ }
+ :root[data-film=dawn] #bank :is(.bk-panel,.eg-controls){background:var(--twilight)}
+ :root[data-film=dawn] #bk-result{background:var(--bl-base)}
+ :root[data-film=dawn] #bank .catalog-plate{display:none}
+ @media(min-width:960px) and (min-height:600px){
+  :root[data-film=dawn] #bk-catalog:has(.bk-entry):not(:has(.eg-filters,.bk-personal,.eg-row,.bk-book-labs)) #bk-list{padding-right:34%}
+  :root[data-film=dawn] #bk-catalog:has(.bk-entry):not(:has(.eg-filters,.bk-personal,.eg-row,.bk-book-labs)) .catalog-plate{
+   display:block;width:37%;right:-2%;top:172px;height:min(53vh,505px);opacity:.89;
+   --focus-photo:46% 84%;--intensity:1.11;mask-image:linear-gradient(90deg,transparent,#000 32%,#000 82%,transparent),
+    linear-gradient(0deg,transparent,#000 21%,#000 73%,transparent)
+  }
+ }
+ /* The graph renderer and the formula world stay clean. The optical
+    dispersion cut sits only between the tool title and collapse button. */
+ :root[data-film=dawn] #workbench #tools{background:var(--twilight)}
+ :root[data-film=dawn] #workbench #tools .fb-sidebar-head{
+  background:var(--bl-fog);border-bottom:1px solid var(--faint-line)
+ }
+ :root[data-film=dawn] #workbench .studio-plate{
+  left:33%;right:14%;width:auto;opacity:.74;--intensity:1.14;
+  mask-image:linear-gradient(90deg,transparent,#000 28%,#000 68%,transparent),
+   linear-gradient(0deg,transparent,#000 31%,#000 72%,transparent)
+ }
+ :root[data-film=dawn] .board-on #workbench .studio-plate{display:none}
+ :root[data-film=dawn] #workbench #fb-viewport{
+  background-color:var(--bl-base);
+  background-image:radial-gradient(circle,var(--dot,var(--paper-grid)) 1px,transparent 1.35px)
+ }
+ :root[data-film=dawn] #fb-viewport::before{background:radial-gradient(ellipse 58% 60% at 90% 104%,color-mix(in srgb,var(--pink) 18%,transparent),transparent),radial-gradient(ellipse 72% 69% at 0 0,var(--fosfor),transparent)}
+ :root[data-film=dawn] #fb-viewport>ink-print{opacity:.61}
+ :root[data-film=dawn] #workbench :is(.fb-bar,.expr,#conditions,#integrals>button,.lab-toggle){
+  border-radius:2px;border-color:var(--faint-line)
+ }
+ :root[data-film=dawn] #workbench .fb-bar{background:var(--bl-fog);box-shadow:0 4px 12px #03041213}
+ :root[data-film=dawn] #workbench .fb-card{border-radius:2px}
+ :root[data-film=dawn] #workbench .fb-card:is(:focus-within,:hover){
+  box-shadow:0 0 0 1px var(--seq,var(--cyan)),0 0 18px var(--fosfor)
+ }
+ :root[data-film=dawn] #workbench #stage{background:var(--paper)}
+ :root[data-film=dawn] #workbench .lab-toggle button[aria-pressed=true]{
+  background:var(--bl-base);color:var(--accent);box-shadow:inset 0 -1px currentColor
+ }
+
+ /* Companion pages use the same print, palette and non-bold wordmark. */
+ :root[data-film=dawn] body:not(.atlas){background:var(--paper);background-attachment:fixed}
+ :root[data-film=dawn] :is(.page-head,.control-head) h1::after{content:none}
+ :root[data-film=dawn] :is(.control-page,.layout,.hb-panel) :is(.surface,.control-card,.control-switch a,button,textarea,select){
+  border-radius:2px
+ }
+ :root[data-film=dawn] :is(.layout .reading,.control-setup,.control-card,.hb-section table,.layout .surface){
+  background-color:var(--surface);border-color:var(--faint-line);box-shadow:none
+ }
+ :root[data-film=dawn] .hb-panel .hb-top h2{font:530 1.84rem/1.08 var(--bl-face)}
+ :root[data-film=dawn] .control-head{min-height:90px;display:flex;align-items:center}
+ :root[data-film=dawn] .control-head h1{margin:0;font-weight:510}
+ :root[data-film=dawn] .control-head .quiz-plate{width:42%;inset:-16px 0 -28px auto;opacity:.94}
+ :root[data-film=dawn] #article .reading-head{padding-inline-end:32%;min-height:133px}
+ :root[data-film=dawn] #article-title{font-size:clamp(1.9rem,3.5vw,2.8rem)}
+ :root[data-film=dawn] #article .note-plate{width:33%;max-width:435px;max-height:221px;opacity:.89}
+ :root[data-film=dawn] .page-head .notebook-plate{
+  position:relative;inset:auto;order:1;width:auto;flex:1 1 0;min-width:0;height:74px;
+  mask-image:var(--negative-mask);opacity:.73
+ }
+ :root[data-film=dawn] .page-head .actions{order:2}
+ :root[data-film=dawn] .hb-top .reference-plate{width:36%;right:15%;opacity:.7}
+ :root[data-film=dawn] .hb-nav button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 -2px var(--accent);color:var(--accent)}
+ @media(max-width:1080px),(max-height:680px){
+  :root[data-film=dawn] .page-head .notebook-plate,
+  :root[data-film=dawn] #workbench .studio-plate{display:none}
+ }
+ @media(max-width:880px){
+  :root[data-film=dawn] .case-board .route-plate,
+  :root[data-film=dawn] #read-aside .aside-plate{display:none}
+  :root[data-film=dawn] #chapter :is(.question,.book-heading){min-height:110px;padding-inline-end:0}
+  :root[data-film=dawn] #chapter :is(.question,.book-heading) h2{padding-inline-end:24%}
+  :root[data-film=dawn] #chapter .experiment-plate{width:28%;height:93px;inset:0 0 auto auto}
+  :root[data-film=dawn] #chapter .question p{padding-top:2px}
+  :root[data-film=dawn] #chapter .question h2{min-height:72px}
+  :root[data-film=dawn] #lesson #chapter :is(.question,.book-heading) h2{font-size:2.12rem}
+ }
+ @media(max-width:620px){
+  :root[data-film=dawn] #chapter .experiment-plate{height:79px;top:4px;opacity:.7}
+  :root[data-film=dawn] #lesson #chapter :is(.question,.book-heading) h2{padding-inline-end:26%;font-size:1.86rem}
+  :root[data-film=dawn] #lesson .g-head h2{font-size:1.92rem;max-width:71%}
+  :root[data-film=dawn] .control-head{min-height:77px}
+  :root[data-film=dawn] .control-head .quiz-plate{width:43%;inset:-6px 0 -6px auto}
+  :root[data-film=dawn] #article .note-plate{height:96px}
+  :root[data-film=dawn] #article .reading-head{padding-right:0;min-height:100px}
+  :root[data-film=dawn] #article-title{padding-right:30%;font-size:1.9rem}
+  :root[data-film=dawn] #article .reading-byline{max-width:65%}
+  :root[data-film=dawn] .bar #brand{font-size:1rem}
+ }
+ @media(max-width:405px){
+  :root[data-film=dawn] .hb-top .reference-plate{width:28%}
+ }
+}
