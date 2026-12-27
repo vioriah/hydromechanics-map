@@ -22,12 +22,8 @@
    root.style.setProperty('--bl-photo-level',Math.min(1,(100-value)/68));
    root.style.setProperty('--bl-letters',Math.max(0,(value-27)/73));
    root.style.setProperty('--bl-glints',Math.min(1,value/32,(100-value)/36));
-   // Let printed petals emerge around the photographic heart. The extremes
-   // remain pure photograph and pure type, including after switching scenes.
-   const mix=value/100;
-   root.style.setProperty('--petal-ink',1-(1-mix)**3);
-   root.style.setProperty('--petal-fade',Math.max(0,1-mix*1.61));
-   root.style.setProperty('--petal-core',Math.min(1,(1-mix)*1.9));
+   root.style.setProperty('--petal-ink',1-(1-value/100)**3);
+   window.dispatchEvent(new CustomEvent('lilymix',{detail:value}));
    for(const range of controls){
     range.value=value;
     range.setAttribute('aria-valuetext','Доля ASCII '+value+' %')
@@ -50,7 +46,7 @@
   update(amount);
   const coverImages='.bl-photo img,.ly-picture img,.lily-art img';
   function setScene(img){
-   const dawn=root.dataset.film==='dawn';
+   const dawn=root.dataset.film==='dawn'&&img.closest('.lily-art');
    const src=dawn?'lily-dawn.webp?v=petal2':'neon-lily.webp';
    if(img.getAttribute('src')!==src)img.src=src;
    if(img.alt)img.alt=dawn?'Неоновая лилия на темном фоне':'Розовая лилия на темном фоне'
@@ -69,14 +65,6 @@
    const cols=Math.max(10,Math.round(w/cell)),rows=Math.max(6,Math.round(h/(cell*(flower?1.6:1.44))));
    const [x,y]=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
    const fit=Math.max(w/img.naturalWidth,h/img.naturalHeight);
-   const veins=img.parentElement.querySelector('.bl-veins');
-   if(veins){
-    const sx=(img.naturalWidth-w/fit)*x,sy=(img.naturalHeight-h/fit)*y;
-    veins.setAttribute('viewBox',[sx,sy,w/fit,h/fit].join(' '));
-    const origin=veins.querySelector('circle');
-    img.parentElement.style.setProperty('--petal-photo','url("'+img.currentSrc+'")');
-    img.parentElement.style.setProperty('--stamen',[(origin.cx.baseVal.value-sx)*fit+'px',(origin.cy.baseVal.value-sy)*fit+'px'].join(' '));
-   }
    sampler.width=cols;sampler.height=rows;
    ctx.imageSmoothingQuality='high';
    ctx.drawImage(img,(img.naturalWidth-w/fit)*x,(img.naturalHeight-h/fit)*y,w/fit,h/fit,0,0,cols,rows);
@@ -110,7 +98,11 @@
    const pre=document.createElement('span');
    pre.className='bl-raster';pre.setAttribute('aria-hidden','true');
    img.parentElement.append(pre);
-   const draw=()=>setType(img,pre);
+   const isHome=img.parentElement.classList.contains('bl-photo');
+   const draw=()=>{
+    if(!isHome||root.dataset.film!=='dawn')setType(img,pre)
+   };
+   if(isHome)addEventListener('lilychange',draw);
    const resize=new ResizeObserver(draw);
    resize.observe(img);
    img.addEventListener('load',draw);
