@@ -137,7 +137,7 @@
     data[i]=data[i+1]=data[i+2]=255
    }
    ctx.putImageData(layer,0,0);
-   return sheet.toDataURL()
+   return {sheet,url:sheet.toDataURL()}
   })().catch(()=>null);
   return petalMask
  }
@@ -157,9 +157,13 @@
    this.toggleAttribute('positive',lightOnDark.has(name));
    this.toggleAttribute('crisp',crisp.has(name)||this.hasAttribute('ascii'));
    if(!this.hasAttribute("data-heat-halo")&&!this.querySelector("dawn-print"))this.append(document.createElement("dawn-print"));
-   if(name==='breeze')lettering(path).then(src=>{
-    if(this.isConnected&&src)this.style.setProperty('--print','url("'+src+'")')
-   });
+   if(name==='breeze'){
+    // Reuse the isolated lettering to sample the silhouette without the sky.
+    this.letterMask=lettering(path).then(mask=>{
+     if(this.isConnected&&mask)this.style.setProperty('--print','url("'+mask.url+'")');
+     return mask?.sheet
+    })
+   }
    if(!this.hasAttribute('ascii')){
     if(!this.hasAttribute('crisp')&&!this.querySelector("i"))this.append(document.createElement('i'));
     return

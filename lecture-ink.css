@@ -38,27 +38,6 @@
  }
  #lesson .g-print ink-print[layered]{--alpha:.99}
  #lesson .g-print[data-motif=glints] ink-print{--w:min(82cqw,106cqh);--right:1%;--y:49%}
- #lesson .g-print .g-sketch{display:none}
- /* One small motif inside a whole illustration, never between controls.
-    Only use the quiet space if there is room for the complete drawing. */
- @container front (min-width:245px) and (min-height:138px){
-  #lesson .g-print .g-sketch{
-   position:absolute;display:block;width:max-content;white-space:pre;pointer-events:none;
-   font:500 clamp(9px,min(2.7cqw,5.7cqh),14px)/1.02 var(--bl-code);
-   font-variant-ligatures:none;font-kerning:none;letter-spacing:0;word-spacing:0;
-   text-align:left;user-select:none;color:var(--petal-light);opacity:.82;
-   left:27%;top:43%;transform:translateY(-50%);
-   text-shadow:0 0 2px var(--bg)
-  }
-  #lesson .g-print[data-motif=glints] .g-sketch{left:auto;right:min(35cqw,46cqh);top:47%}
-  #lesson .g-print[data-motif=ripple] .g-sketch{
-   left:calc(109% - min(44.5cqw,81cqh));top:44%;transform:translate(-50%,-50%);
-   font-size:clamp(9px,min(2.4cqw,4.4cqh),13px)
-  }
-  #lesson .g-print[data-motif=bubbles] .g-sketch{left:34%;top:53%}
-  #lesson .g-print[data-motif=row] .g-sketch{top:20%;left:29%}
-  #lesson .g-print[data-motif=flare] .g-sketch{top:55%;left:66%}
- }
 }
 
 @media screen{
@@ -70,8 +49,7 @@
  }
 }
 
-/* Expose the second image on the same print, leaving the typeset layer,
-   the sketch and the reading column undisturbed. */
+/* Keep the glow on the illustration, outside the reading column. */
 @media screen and (forced-colors:none){
  :root[data-film=dawn] #lesson .g-head .lily-art{
   --afterlight:color-mix(in srgb,var(--cyan) 32%,transparent);
@@ -113,8 +91,11 @@
  :root[data-film=dawn] #lesson .g-print:is([data-motif=pixels],[data-motif=prism],[data-motif=stitch]) ink-print{
   --emulsion:linear-gradient(162deg,var(--print-aqua) 15%,var(--petal) 40%,var(--petal-light) 52%,var(--petal) 60%,var(--print-pink) 85%);
  }
- :root[data-film=dawn] #lesson .g-print:is([data-motif=pixels],[data-motif=prism]) ink-print{
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=pixels],[data-motif=prism]) ink-print::before{
   filter:drop-shadow(-3px 0 1px var(--afterlight)) drop-shadow(4px 0 1px var(--halation));
+ }
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=prism],[data-motif=drift],[data-motif=stitch],[data-motif=dew]) ink-print{
+  --alpha:.95
  }
 
  /* Diffusion and heating. The bright front is confined to the mask of

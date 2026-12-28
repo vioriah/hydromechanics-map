@@ -44,6 +44,10 @@ dawn-print{display:none}
   display:block;opacity:var(--develop)
  }
  :root[data-film=dawn] ink-print[data-impression]>i{opacity:calc(var(--develop)*.38)}
+ :root[data-film=dawn] #lesson .g-print ink-print[data-heat-halo]::before{opacity:var(--halo-exposure,1)}
+ /* Keep the hue of the sampled print on white paper, with darker ink. */
+ :root[data-film=dawn][data-lily=light] dawn-print[photographic]>canvas,
+ :root[data-film=dawn][data-lily=light] .first-plate>canvas{filter:brightness(.72)}
  :root[data-film=dawn] ink-print[data-impression][data-letters]::after,
  :root[data-film=dawn] #lesson .g-print ink-print[data-impression][data-letters]::after{display:none}
  :root[data-film=dawn] #lesson .g-head .lily-art[data-impression] :is(lily-print,.bl-raster){display:none}

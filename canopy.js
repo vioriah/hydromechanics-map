@@ -13,6 +13,9 @@ const set=(el,name,value)=>{if(el.style.getPropertyValue(name)!==value)el.style.
 const alphabet=' .,:;+*xX%&#@', draft=':-|/\\+*';
 const noise=n=>((Math.imul(n+31,2654435761)^(Math.imul(n,40499)>>>5))>>>0)/4294967296;
 const cache=new Map(),live=new Set();
+// First develop the photograph. Then replace the white overlay in place,
+// allowing the last cells to settle before the animation goes idle.
+const passMs=3150,end=2;
 let mix=54,settings,repeat;
 const cover=document.getElementById('bl-home');
 function load(path){
@@ -40,8 +43,36 @@ const visibility=new IntersectionObserver(entries=>{
 });
 const sizes=new ResizeObserver(entries=>{for(const {target} of entries)target.update()});
 const pairs=(str,def)=>str?.trim()?str.trim().split(/\s+/).map(v=>parseFloat(v)/100):def;
-function sample(img,w,h,host,name){
- const cols=Math.max(12,Math.round(w/Math.max(4.35,Math.min(6.65,w/76))));
+// Use the same inks and direction as the print behind the letters.
+function gradient(ctx,w,h,host,css,name){
+ const tone=css.color;
+ const prop=k=>css.getPropertyValue(k).trim();
+ const highlight=prop('--petal-light')||prop(host.dataset.ink==='white'?'--print-aqua':'--print-white')||tone;
+ function wash(angle,stops){
+  const a=angle*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a);
+  const length=(Math.abs(w*dx)+Math.abs(h*dy))/2;
+  const brush=ctx.createLinearGradient(w/2-length*dx,h/2-length*dy,w/2+length*dx,h/2+length*dy);
+  for(const [pos,colour] of stops)brush.addColorStop(pos,colour);
+  return brush
+ }
+ if(host.closest('.book-edge')){
+  const pink=prop('--pink')||tone;
+  return wash(0,[[.14,pink],[.48,pink],[.96,'transparent']])
+ }
+ if(name==='breeze')return wash(142,[[.22,highlight],[.46,tone],[.61,tone],[.77,highlight]]);
+ if(name==='lily'){
+  const cx=w*.54,cy=h*.46;
+  const brush=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.hypot(cx,h-cy));
+  brush.addColorStop(.05,prop('--print-white')||highlight);
+  brush.addColorStop(.25,highlight);brush.addColorStop(.56,tone);
+  brush.addColorStop(.85,prop('--print-pink')||tone);
+  return brush
+ }
+ return wash(119,[[.19,tone],[.46,highlight],[.78,tone]])
+}
+function sample(img,w,h,host,name,mask){
+ const fine=/^(?:digits|type|breeze|bubbles|stem)$/.test(name);
+ const cols=Math.max(12,Math.round(w/Math.max(4.35,Math.min(fine?5.1:6.65,w/80))));
  const rows=Math.max(6,Math.round(h/(1.47*w/cols)));
  const sheet=document.createElement('canvas');
  sheet.width=cols*3;sheet.height=rows*3;
@@ -62,25 +93,25 @@ function sample(img,w,h,host,name){
   else [ax,ay]=pairs(css.getPropertyValue('--focus-photo'),[.5,.5])
  }
  g.imageSmoothingQuality='high';
- g.drawImage(img,(sx-sw)*ax,(sy-sh)*ay,sw,sh);
+ g.drawImage(mask||img,(sx-sw)*ax,(sy-sh)*ay,sw,sh);
  const pixels=g.getImageData(0,0,sx,sy).data;
- const light=root.dataset.lily==='light',value=new Float32Array(cols*rows);
+ const value=new Float32Array(cols*rows);
  const rgb=new Array(value.length);
  for(let n=0;n<value.length;n++){
   const offset=(Math.floor(n/cols)*3*sx+n%cols*3)*4;
   let r=0,b=0,g=0,peak=0;
   for(let y=0;y<3;y++)for(let x=0;x<3;x++){
    const k=offset+(y*sx+x)*4;
-   const v=.29*pixels[k]+.48*pixels[k+1]+.23*pixels[k+2];
+   const v=mask?pixels[k+3]:.29*pixels[k]+.48*pixels[k+1]+.23*pixels[k+2];
    peak=Math.max(peak,positive?v:255-v);
    r+=pixels[k]/9;g+=pixels[k+1]/9;b+=pixels[k+2]/9
   }
   const v=.29*r+.48*g+.23*b;
   // Fine ink outlines need the peak as well as the average of a cell.
-  value[n]=name==='breeze'?clamp((peak-v-12)/105):
+  value[n]=mask?clamp((peak-18)/182):name==='breeze'?clamp((peak-v-12)/105):
+   fine?clamp(((positive?v:255-v)*.45+peak*.55-10)/145):
    clamp(((positive?v:255-v)*.73+peak*.27-(positive?29:14))/210);
-  const f=light ? .64 : 1.16;
-  rgb[n]='rgb('+[r,g,b].map(x=>Math.round(Math.min(255,(x+16)*f))).join(',')+')'
+  rgb[n]='rgb('+[r,g,b].map(Math.round).join(',')+')'
  }
  const read=(x,y)=>value[Math.min(rows-1,Math.max(0,y))*cols+Math.min(cols-1,Math.max(0,x))];
  const cells=[];
@@ -91,7 +122,9 @@ function sample(img,w,h,host,name){
   const gx=read(i+1,j)-read(i-1,j),gy=read(i,j+1)-read(i,j-1);
   const edge=Math.hypot(gx,gy)>.24;
   const slash=Math.abs(gx)<.4*Math.abs(gy)?'-':Math.abs(gy)<.4*Math.abs(gx)?'|':gx*gy<0?'\\':'/';
-  const rank=Math.max(1,Math.round(clamp(a*.95+Math.hypot(gx,gy)*.23)*(alphabet.length-1)));
+  // Break up uniform midtones without allowing a settled letter to flicker.
+  const density=a*.95+Math.hypot(gx,gy)*.23+.105*(noise(n*13)-.5);
+  const rank=Math.max(1,Math.round(clamp(density)*(alphabet.length-1)));
   const radius=Math.hypot(u-.5,(v-.58)*.74);
   // Flow advances along a streamline, heat spreads from a centre,
   // and layers of a sheared print develop at different rates.
@@ -100,8 +133,9 @@ function sample(img,w,h,host,name){
    name==='tulips'||name==='cross'?radius:
    .7*radius+.24*(1-v)+.072*Math.sin(12*u+8*v);
   const delay=clamp(front+.06*rnd);
-  const cell={x:w*u,y:h*v,rnd,edge,rank,mark:edge&&rnd<.54?slash:alphabet[rank],
-   tint:rgb[n],alpha:clamp(.34+a*.63+(edge ? .21:0)),delay,
+  const fill=name==='digits'?'014'[Math.floor(3*rnd)]:alphabet[rank];
+  const cell={x:w*u,y:h*v,rnd,edge,rank,mark:edge&&rnd<.54?slash:fill,
+   tint:rgb[n],alpha:clamp(.51+a*.68+(edge ? .21:0)),delay,
    start:(edge ? .02:.19)+delay*.39,restore:.32+delay*.37};
   cells.push(cell);
   if(radius<centre){centre=radius;heart=cell}
@@ -117,7 +151,7 @@ class Print extends HTMLElement{
   if(!/^(?:prints\/[a-z]+\.(?:webp|jpg)|lily-clean\.webp)$/.test(this.path))return;
   this.art=this.path.split('/').pop().split('.')[0];
   this.isPhoto=/^(?:dew|cross|drift|orchids|prism|tulips|roses|lily-clean|pixels|stitch)$/.test(this.art);
-  this.pretyped=/^(?:breeze|type|digits)$/.test(this.art);
+  this.halo=this.host.nextElementSibling?.matches('[data-heat-halo]')?this.host.nextElementSibling:null;
   if(!this.canvas){
    this.canvas=document.createElement('canvas');
    this.append(this.canvas);
@@ -142,9 +176,9 @@ class Print extends HTMLElement{
   }
   this.style.visibility='';
   if(!this.photo){
-   if(!this.loading)this.loading=load(this.path).then(img=>{
+   if(!this.loading)this.loading=Promise.all([load(this.path),this.host.letterMask]).then(([img,mask])=>{
     if(!img)return;
-    this.photo=img;
+    this.photo=img;this.mask=mask;
     this.update()
    });
    return
@@ -153,17 +187,18 @@ class Print extends HTMLElement{
   const key=[w,h,dpr,root.dataset.lily,root.dataset.accent].join('/');
   if(key!==this.key){
    let box;
-   try{box=sample(this.photo,w,h,this.host,this.art)}catch{return}
+   try{box=sample(this.photo,w,h,this.host,this.art,this.mask)}catch{return}
    if(!box?.cells.length)return;
    this.box=box;this.key=key;
    this.canvas.width=Math.round(w*dpr);this.canvas.height=Math.round(h*dpr);
    const ctx=this.pen;
    ctx.setTransform(this.canvas.width/w,0,0,this.canvas.height/h,0,0);
-   ctx.font='540 '+(box.pitch*1.56)+'px "JetBrains Mono",monospace';
+   ctx.font='600 '+(box.pitch*1.58)+'px "JetBrains Mono",monospace';
    ctx.textAlign='center';ctx.textBaseline='middle';
    this.light=root.dataset.lily==='light';
    const css=getComputedStyle(this.host);
    this.tone=css.color;
+   this.wash=this.isPhoto?null:gradient(ctx,w,h,this.host,css,this.art);
    this.host.setAttribute('data-impression','');
    this.ready=true;
    if(this.isPhoto&&!this.host.classList.contains('lily-art')){
@@ -172,41 +207,54 @@ class Print extends HTMLElement{
    }
    refreshButton()
   }
-  if(still()||!mix)this.time=1;
+  if(still()||!mix)this.time=end;
   this.paint();
-  if(this.time<1&&!settings?.open)this.raf=requestAnimationFrame(this.tick)
+  if(this.time<end&&!settings?.open)this.raf=requestAnimationFrame(this.tick)
  }
  tick(now){
   if(!this.last)this.last=now;
   if(now-this.last>=56){
-   this.time=Math.min(1,this.time+(now-this.last)/3150);
+   this.time=Math.min(end,this.time+(now-this.last)/passMs);
    this.last=now;
    this.paint()
   }
-  if(this.time<1)this.raf=requestAnimationFrame(this.tick);
+  if(this.time<end)this.raf=requestAnimationFrame(this.tick);
   else this.raf=0
  }
  paint(){
   const t=this.time,ctx=this.pen,amt=mix/100;
-  const reveal=t<0?ease((-t-.22)/.24):ease((t-.64)/.36);
-  // The source already contains printable shapes in a few engravings.
-  // Keep those fine rows clean rather than superposing a second alphabet.
-  const base=this.pretyped?1:clamp((1-amt)*1.62);
-  set(this.host,'--develop',(reveal*base).toFixed(3));
+  const reveal=ease((t-.64)/.36),print=ease((t-1.10)/.84);
+  // The left endpoint of the slider explicitly selects a still photo.
+  // At every other setting the photograph is a temporary exposure.
+  const exposure=amt?reveal*clamp((1-amt)*1.62)*(1-print):1;
+  set(this.host,'--develop',exposure.toFixed(3));
+  if(this.halo)set(this.halo,'--halo-exposure',exposure.toFixed(3));
   ctx.clearRect(0,0,this.clientWidth,this.clientHeight);
   if(!amt)return;
   const full=this.light?'#1d3c47':'#fff9f2';
-  const finish=this.pretyped?0:clamp(amt*1.7)*(.47+.53*ease((amt-.54)/.46));
-  const tint=this.isPhoto&&this.art!=='stitch';
+  const overlay=clamp(amt*1.7)*(.44+.56*ease((amt-.54)/.46));
+  const intensity=.8+.2*clamp(amt*1.85);
   for(const c of this.box.cells){
    const age=t-c.start;
+   const colour=this.wash||c.tint;
    let mark=c.mark,ink=full,alpha=c.alpha;
    if(c===this.box.heart&&t<.135&&t>-.16){mark='*';ink=full;alpha=1}
    else if(t<0){
-    const loss=(t+.48)*2.68+c.delay*.52;
+    const loss=(t+.48)*(2.68+c.delay*1.7);
     if(loss>=.98)continue;
+    ink=loss<.66?colour:full;
     if(loss>.42)mark='x+;:.'[Math.min(4,Math.floor((loss-.42)*9))];
-    if(loss<.36)alpha*=finish+(1-finish)*ease(loss/.36)
+    alpha*=intensity*(1-ease((loss-.68)/.30))
+   }else if(t>=1){
+    // The next wave follows the contours and the grain of this particular
+    // image. Only the mark and its ink change, never the cell coordinates.
+    const phase=t-(1.07+c.delay*.65+c.rnd*.06);
+    const settle=ease(phase/.21);
+    if(phase>=0){
+     ink=colour;
+     if(phase<.1)mark=alphabet[Math.max(1,c.rank-(phase<.05?3:1))]
+    }
+    alpha*=overlay+(intensity-overlay)*settle
    }else{
     if(age<0)continue;
     if(age<.104){
@@ -214,10 +262,9 @@ class Print extends HTMLElement{
      alpha*=.76
     }
     const pick=t-c.restore;
-    if(pick>=0&&t<.71+.17*c.rnd)ink=pick<.073||!tint?this.tone:c.tint;
-    if(t>=.7&&this.light&&tint&&amt<.76)ink=this.host===this?'#164454':'#fff9f2'
+    if(pick>=0&&t<.71+.17*c.rnd)ink=pick<.073?this.tone:colour;
+    alpha*=clamp(amt*2.25)*(1-reveal)+reveal*overlay
    }
-   if(t>=0)alpha*=clamp(amt*2.25)*(1-reveal)+reveal*finish;
    if(alpha<.01)continue;
    ctx.globalAlpha=alpha;ctx.fillStyle=ink;ctx.fillText(mark,c.x,c.y)
   }

@@ -163,26 +163,13 @@ const illustrations={
 const connections={3:'chain',5:'digits',6:'row',7:'bubbles',8:'twins',10:'bubbles',
  12:'pixels',13:'bubbles',14:'chain',15:'twins',16:'row',17:'flare',
  19:'pixels',21:'digits',22:'flare',24:'glints',25:'roses',26:'prism'};
-// A few characters drawn directly into the negative space of each sparse
-// engraving. They stay on the same horizontal grid at every screen size.
-const sketches={
- twins:["      . * .","   .-'     '-.","  /           :"," :     +      o","  '._       .'","     ' - . '"],
- chain:["      . + .","   .-'    o"," *'      /","      . + .","     /      '*","    o    .-'","     ' + '"],
- ripple:["      .-~~-.","  .-~'   .  )"," (   ( @ )  /","  '-.  ~  .'","     '~--'"],
- glints:["     .","    / '\\","   /   \\","  (  .  )","   '._.'"],
- bubbles:["    .-o-.","   (  .  )","  . '-.-'"," (o)    *","      (.)"],
- row:["     *  .   *","  .-'  . *'"," *   .-'","   *"],
- flare:["  ~.     .~","    '._.'","  ... * ...","    .' '.","  ~'     '~"]
-};
 function lectureArt(n,related=false){
  const art=(related?connections:illustrations)[n];
  if(!art||art==='original')return flower;
  const path='prints/'+art+(art==='drift'?'.jpg':'.webp');
  const accent=art==='orchids'?' ascii layered':'';
- const pen=n===13?'ripple':art;
- const sketch=sketches[pen]?'<i class="g-sketch" aria-hidden="true">'+sketches[pen].join('\n')+'</i>':'';
  return '<button type="button" class="lily-art g-print" data-lily-open data-motif="'+art+'"'+unitTone(n)+' aria-label="Настроить оформление" title="Настроить оформление">'+
-  '<ink-print aria-hidden="true" src="'+path+'"'+accent+'></ink-print>'+sketch+(art==='tulips'?'<ink-print aria-hidden="true" data-heat-halo data-ink="aqua" src="prints/ripple.webp"></ink-print>':'')+'</button>'
+  '<ink-print aria-hidden="true" src="'+path+'"'+accent+'></ink-print>'+(art==='tulips'?'<ink-print aria-hidden="true" data-heat-halo data-ink="aqua" src="prints/ripple.webp"></ink-print>':'')+'</button>'
 }
 function reading(u){
  body.innerHTML='<header class="g-head">'+lectureArt(u.n)+'<div class="g-meta"><span class="g-lecture"'+unitTone(u.n)+'>'+label(u.n)+'</span>'+(u.n===26?'':anchor(u.n))+'</div><h2>'+r(u.title)+'</h2><p>'+r(u.lead)+'</p></header>'+
