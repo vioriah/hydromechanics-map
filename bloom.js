@@ -141,15 +141,16 @@
   })().catch(()=>null);
   return petalMask
  }
- const turquoise=new Set(['bubbles','ripple','drift','orchids','pixels','chain','prism','stem']);
+ const turquoise=new Set(['bubbles','ripple','herb','spray','callas','stars','spectrum','postmark','orchids','pixels','chain','prism','stem']);
  const white=new Set(['digits','breeze','type','glints','row','lily','stitch']);
- const lightOnDark=new Set(['cross','dew','type','pixels','orchids','roses','tulips','drift','prism','breeze','stitch']);
- const crisp=new Set(['breeze','type','digits','stem','cross','pixels','stitch','roses','glints','ripple','row','chain','twins','bubbles','flare','lily','cluster']);
+ const lightOnDark=new Set(['cross','dew','type','pixels','orchids','roses','tulips','garden','postmark','spectrum','constellation','herb','prism','breeze','stitch']);
+ const crisp=new Set(['breeze','type','digits','stem','cross','pixels','stitch','roses','glints','ripple','row','chain','twins','bubbles','flare','lily','cluster',
+  'spray','callas','posy','twinflower','spires','lilies','poppies','stars','herb','garden','postmark','spectrum','constellation']);
  // Only type the full ASCII version of a print while its margin is visible.
  class InkPrint extends HTMLElement {
   connectedCallback(){
    const path=this.getAttribute('src');
-   if(!/^prints\/[a-z]+\.(?:webp|jpg)$/.test(path))return;
+   if(!/^prints\/[a-z]+\.webp$/.test(path))return;
    this.style.setProperty('--print','url("'+path+'")');
    const name=path.split('/')[1].split('.')[0];
    this.setAttribute('aria-hidden','true');

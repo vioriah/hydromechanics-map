@@ -36,14 +36,18 @@ dawn-print{display:none}
   opacity:calc(var(--develop,0) * var(--intensity,1))
  }
  :root[data-film=dawn] ink-print dawn-print[photographic]::before{
-  --intensity:.49;mask-size:var(--crop,100% 100%);mask-position:var(--at,center);
+  --intensity:var(--photo-strength,.49);mask-size:var(--crop,100% 100%);mask-position:var(--at,center);
   background-size:auto,var(--crop,100% 100%);background-position:center,var(--at,center)
  }
  :root[data-film=dawn] :is(#lesson,#bank,#workbench,main,body) ink-print[data-impression]::before,
  :root[data-film=dawn] #lesson .g-print ink-print[data-impression][layered][data-letters]::before{
-  display:block;opacity:var(--develop)
+  display:block;opacity:var(--ink-strength,var(--develop))
  }
  :root[data-film=dawn] ink-print[data-impression]>i{opacity:calc(var(--develop)*.38)}
+ /* Keep the natural colours on the new photographs throughout exposure. */
+ :root[data-film=dawn] :is(#lesson,#workbench) ink-print[data-impression]:is([src$="garden.webp"],[src$="postmark.webp"],[src$="spectrum.webp"],[src$="constellation.webp"]){
+  --photo-strength:1.07;--ink-strength:0
+ }
  :root[data-film=dawn] #lesson .g-print ink-print[data-heat-halo]::before{opacity:var(--halo-exposure,1)}
  /* Keep the hue of the sampled print on white paper, with darker ink. */
  :root[data-film=dawn][data-lily=light] dawn-print[photographic]>canvas,
@@ -139,6 +143,7 @@ dawn-print{display:none}
   background:radial-gradient(ellipse at 71% 56%,var(--fosfor),transparent 72%)
  }
  :root[data-film=dawn] dawn-print[src="lily-clean.webp"]{--focus-photo:50% 82%}
+ :root[data-film=dawn] dawn-print[src$="postmark.webp"]{--focus-photo:50% 47%;color:var(--cyan)}
  :root[data-film=dawn] dawn-print[src$="tulips.webp"]{--focus-photo:50% 46%;color:var(--gold)}
  :root[data-film=dawn] dawn-print[src$="prism.webp"]{--focus-photo:50% 39%;color:var(--lilac)}
  :root[data-film=dawn] dawn-print[src$="cross.webp"]{--focus-photo:50% 57%;color:var(--pink)}

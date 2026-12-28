@@ -484,6 +484,17 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
  ink-print[src$="orchids.webp"]{--shape:735/538}
  ink-print[src$="cluster.webp"]{--shape:735/788}
  ink-print[src$="stitch.webp"]{--shape:1;--crop:113% 118%;--at:50% 46%}
+ /* Match the original paper proportions, excluding the small printer's
+    marks above the six halftone drawings. */
+ ink-print:is([src$="callas.webp"],[src$="twinflower.webp"],[src$="posy.webp"],[src$="poppies.webp"],[src$="lilies.webp"],[src$="spires.webp"]){
+  --shape:736/888;--crop:100% 103.6%;--at:50% 100%
+ }
+ ink-print[src$="spray.webp"]{--shape:736/1046}
+ ink-print[src$="stars.webp"]{--shape:736/1308}
+ ink-print[src$="herb.webp"]{--shape:4/5}
+ ink-print[src$="garden.webp"]{--shape:4/3;--crop:116% 225.3%;--at:46% 50%}
+ ink-print[src$="postmark.webp"]{--shape:1;--crop:108% 149.67%;--at:50% 42%}
+ ink-print:is([src$="spectrum.webp"],[src$="constellation.webp"]){--shape:736/981}
  ink-print[src$="breeze.webp"],ink-print[src$="type.webp"]{--focus:45% 47%}
 
  /* The right hand field of the lecture and connection pages stays outside
@@ -506,7 +517,22 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
   transform:translateY(-50%);opacity:var(--alpha,.72)
  }
  .g-print [src$="orchids.webp"]{--w:min(111cqw,205cqh);--right:-16%;--y:44%;--alpha:.87}
- .g-print [src$="drift.jpg"]{--right:-13%;--y:39%;--alpha:.87}
+ .g-print [src$="garden.webp"]{--w:min(95cqw,158cqh);--right:-6%;--alpha:1;--y:50%}
+ .g-print [src$="postmark.webp"]{--w:min(87cqw,141cqh);--right:-1%;--alpha:1;--y:50%}
+ .g-print :is([src$="spectrum.webp"],[src$="constellation.webp"]){
+  --shape:4/3;--crop:198% 352%;--at:46% 42%;
+  --w:min(96cqw,170cqh);--right:-8%;--y:49%;--alpha:1
+ }
+ .g-print [src$="constellation.webp"]{--at:37% 53%}
+ .g-print [src$="stars.webp"]{--w:min(64cqw,93cqh);--right:4%;--y:51%;--alpha:.94}
+ .g-print [src$="herb.webp"]{--w:min(82cqw,110cqh);--right:0%;--y:68%;--alpha:1}
+ .g-print [src$="spray.webp"]{--w:min(89cqw,134cqh);--right:-7%;--y:43%;--alpha:1}
+ .g-print [src$="twinflower.webp"]{--w:min(90cqw,157cqh);--right:-3%;--y:69%;--alpha:.99}
+ .g-print [src$="spires.webp"]{--w:min(92cqw,146cqh);--right:-4%;--y:53%;--alpha:1}
+ .g-print [src$="lilies.webp"]{--w:min(86cqw,132cqh);--right:-4%;--y:43%;--alpha:.97}
+ .g-print [src$="callas.webp"]{--w:min(77cqw,119cqh);--right:0%;--y:58%;--alpha:.93}
+ .g-print [src$="poppies.webp"]{--w:min(85cqw,130cqh);--right:-3%;--y:76%;--alpha:.99}
+ .g-print [src$="posy.webp"]{--w:min(84cqw,127cqh);--right:-4%;--y:47%;--alpha:.96}
  .g-print [src$="pixels.webp"]{--w:min(110cqw,172cqh);--right:-5%;--y:34%;--alpha:.96}
  .g-print [src$="digits.webp"]{--w:min(89cqw,158cqh);--y:41%;--alpha:1}
  .g-print [src$="prism.webp"]{--w:min(82cqw,144cqh);--right:-4%;--y:71%}
@@ -526,6 +552,11 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
  .g-print [src$="row.webp"]{--w:85cqw;--right:-6%;--alpha:.8}
  @container explain (max-width:739px){
   #lesson .g-head .g-print{top:40px;height:124px;mask-image:linear-gradient(90deg,transparent,#000 39%),linear-gradient(0deg,transparent 6%,#000 35%)}
+  #lesson .g-head .g-print:is([data-motif=spectrum],[data-motif=constellation],[data-motif=garden],[data-motif=stars]){
+   mask-image:linear-gradient(90deg,transparent,#000 34%),linear-gradient(0deg,transparent 5%,#000 27% 86%,transparent)
+  }
+  .g-print :is([src$="spectrum.webp"],[src$="constellation.webp"]){--crop:289% 513.6%}
+  .g-print [src$="spectrum.webp"]{--at:51% 40%}
  }
  @container explain (max-width:510px){
   #lesson .g-head .g-print{top:41px;height:105px}
@@ -591,7 +622,7 @@ html[data-lily] .bar .modes button[aria-pressed=true] {font-weight:700}
   .margin-space [src$="orchids.webp"]{width:min(141cqw,140cqh,492px);--x:-33%;--y:24%}
   .margin-space [src$="pixels.webp"]{--x:-27%;--y:16%;opacity:.89}
   .margin-space [src$="stitch.webp"]{--x:-20%;--y:21%;--focus:54% 46%}
-  .margin-space [src$="drift.jpg"]{--x:-11%;--y:25%;opacity:.76}
+  .margin-space :is([src$="spectrum.webp"],[src$="spray.webp"],[src$="garden.webp"]){--x:-11%;--y:25%;opacity:.86}
   .margin-space [src$="breeze.webp"],.margin-space [src$="roses.webp"]{
    width:min(116cqw,88cqh,426px);--y:26%;opacity:.69
   }

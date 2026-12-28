@@ -7,7 +7,7 @@
   --petal-light:color-mix(in srgb,var(--print-white) 86%,var(--petal));
   --bloom:var(--petal)
  }
- #lesson .g-head .g-print:is([data-motif=orchids],[data-motif=drift],[data-motif=chain],[data-motif=tulips],[data-motif=type],[data-motif=bubbles],[data-motif=row]){
+ #lesson .g-head .g-print:is([data-motif=orchids],[data-motif=herb],[data-motif=stars],[data-motif=spray],[data-motif=callas],[data-motif=chain],[data-motif=tulips],[data-motif=type],[data-motif=bubbles],[data-motif=row]){
   --second:var(--print-aqua)
  }
  #lesson .g-head .g-print[data-motif=orchids]{
@@ -94,16 +94,16 @@
  :root[data-film=dawn] #lesson .g-print:is([data-motif=pixels],[data-motif=prism]) ink-print::before{
   filter:drop-shadow(-3px 0 1px var(--afterlight)) drop-shadow(4px 0 1px var(--halation));
  }
- :root[data-film=dawn] #lesson .g-print:is([data-motif=prism],[data-motif=drift],[data-motif=stitch],[data-motif=dew]) ink-print{
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=prism],[data-motif=spectrum],[data-motif=stitch],[data-motif=dew]) ink-print{
   --alpha:.95
  }
 
  /* Diffusion and heating. The bright front is confined to the mask of
     each flower, with a soft, separate stain on the paper underneath. */
- :root[data-film=dawn] #lesson .g-print[data-motif=drift]{
-  --exposure:radial-gradient(ellipse 45% 55% at 59% 38%,var(--afterlight),transparent);
+ :root[data-film=dawn] #lesson .g-print[data-motif=spectrum]{
+  --exposure:radial-gradient(ellipse 49% 58% at 59% 48%,color-mix(in srgb,var(--cyan) 12%,transparent),transparent);
  }
- :root[data-film=dawn] #lesson .g-print:is([data-motif=cross],[data-motif=roses],[data-motif=tulips],[data-motif=lily]){
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=garden],[data-motif=cross],[data-motif=roses],[data-motif=tulips],[data-motif=lily]){
   --exposure:radial-gradient(ellipse 38% 50% at 74% 40%,var(--halation),transparent);
  }
  :root[data-film=dawn] #lesson .g-print:is([data-motif=cross],[data-motif=roses],[data-motif=tulips],[data-motif=lily]) ink-print{
@@ -113,7 +113,7 @@
 
 /* Briefly develop the glow once when changing topics. No motion while reading. */
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
- :root[data-film=dawn] #lesson .g-print:is([data-motif=drift],[data-motif=bubbles],[data-motif=roses],[data-motif=tulips],[data-motif=lily])::before{
+ :root[data-film=dawn] #lesson .g-print:is([data-motif=spectrum],[data-motif=bubbles],[data-motif=roses],[data-motif=tulips],[data-motif=lily])::before{
   transform-origin:67% 42%;
   animation:ink-spread 3.2s ease-out;
  }

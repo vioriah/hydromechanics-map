@@ -71,8 +71,14 @@ function gradient(ctx,w,h,host,css,name){
  return wash(119,[[.19,tone],[.46,highlight],[.78,tone]])
 }
 function sample(img,w,h,host,name,mask){
- const fine=/^(?:digits|type|breeze|bubbles|stem)$/.test(name);
- const cols=Math.max(12,Math.round(w/Math.max(4.35,Math.min(fine?5.1:6.65,w/80))));
+ // Pink on white is strongest in the green channel. The red channel
+ // isolates fine light stems against the dark blue of the cyanotype.
+ const paper=/^(?:spray|twinflower|spires|poppies|lilies|callas|posy)$/.test(name);
+ const fine=paper||/^(?:digits|type|breeze|bubbles|stem|herb|stars|postmark|garden)$/.test(name);
+ const collection=name==='spectrum'||name==='constellation';
+ const pitch=collection?Math.min(4.2,Math.max(3.2,w/64)):
+  fine?Math.min(5.1,Math.max(3.45,w/77)):Math.max(4.35,Math.min(6.65,w/80));
+ const cols=Math.max(12,Math.round(w/pitch));
  const rows=Math.max(6,Math.round(h/(1.47*w/cols)));
  const sheet=document.createElement('canvas');
  sheet.width=cols*3;sheet.height=rows*3;
@@ -102,13 +108,18 @@ function sample(img,w,h,host,name,mask){
   let r=0,b=0,g=0,peak=0;
   for(let y=0;y<3;y++)for(let x=0;x<3;x++){
    const k=offset+(y*sx+x)*4;
-   const v=mask?pixels[k+3]:.29*pixels[k]+.48*pixels[k+1]+.23*pixels[k+2];
+   const v=mask?pixels[k+3]:paper?pixels[k+1]:name==='herb'?pixels[k]:.29*pixels[k]+.48*pixels[k+1]+.23*pixels[k+2];
    peak=Math.max(peak,positive?v:255-v);
    r+=pixels[k]/9;g+=pixels[k+1]/9;b+=pixels[k+2]/9
   }
   const v=.29*r+.48*g+.23*b;
   // Fine ink outlines need the peak as well as the average of a cell.
   value[n]=mask?clamp((peak-18)/182):name==='breeze'?clamp((peak-v-12)/105):
+   paper?clamp(((255-g)*.48+peak*.52-7)/(name==='spray'?60:136)):
+   name==='herb'?clamp((r*.36+peak*.64-46)/140):
+   collection?clamp((v*.65+peak*.35-18)/177):
+   name==='garden'?clamp((v*.68+.32*b-83)/155):
+   name==='postmark'?clamp((r*.7+v*.3-81)/128):
    fine?clamp(((positive?v:255-v)*.45+peak*.55-10)/145):
    clamp(((positive?v:255-v)*.73+peak*.27-(positive?29:14))/210);
   rgb[n]='rgb('+[r,g,b].map(Math.round).join(',')+')'
@@ -128,9 +139,10 @@ function sample(img,w,h,host,name,mask){
   const radius=Math.hypot(u-.5,(v-.58)*.74);
   // Flow advances along a streamline, heat spreads from a centre,
   // and layers of a sheared print develop at different rates.
-  const front=name==='drift' ? .68*u+.06*Math.sin(10*v+5*u):
+  const front=name==='spectrum' ? .68*u+.06*Math.sin(10*v+5*u):
    name==='prism' ? .44*u+.31*(1-v)+.08*Math.sin(12*v):
-   name==='tulips'||name==='cross'?radius:
+   name==='tulips'||name==='cross'||name==='garden'?radius:
+   paper||name==='herb'? .65*(1-v)+.08*u:
    .7*radius+.24*(1-v)+.072*Math.sin(12*u+8*v);
   const delay=clamp(front+.06*rnd);
   const fill=name==='digits'?'014'[Math.floor(3*rnd)]:alphabet[rank];
@@ -148,9 +160,9 @@ class Print extends HTMLElement{
   this.setAttribute('aria-hidden','true');
   this.host=this.closest('ink-print,.lily-art')||this;
   this.path=this.host.getAttribute('src')||'lily-clean.webp';
-  if(!/^(?:prints\/[a-z]+\.(?:webp|jpg)|lily-clean\.webp)$/.test(this.path))return;
+  if(!/^(?:prints\/[a-z]+\.webp|lily-clean\.webp)$/.test(this.path))return;
   this.art=this.path.split('/').pop().split('.')[0];
-  this.isPhoto=/^(?:dew|cross|drift|orchids|prism|tulips|roses|lily-clean|pixels|stitch)$/.test(this.art);
+  this.isPhoto=/^(?:dew|cross|garden|spectrum|constellation|postmark|orchids|prism|tulips|roses|lily-clean|pixels|stitch)$/.test(this.art);
   this.halo=this.host.nextElementSibling?.matches('[data-heat-halo]')?this.host.nextElementSibling:null;
   if(!this.canvas){
    this.canvas=document.createElement('canvas');
@@ -279,7 +291,7 @@ const byId=id=>document.getElementById(id);
 function add(el,src,area){
  if(!el||el.querySelector(':scope > dawn-print'))return;
  const print=document.createElement('dawn-print');
- if(src)print.setAttribute('src',src==='photo'?'lily-clean.webp':'prints/'+src+(src==='drift'?'.jpg':'.webp'));
+ if(src)print.setAttribute('src',src==='photo'?'lily-clean.webp':'prints/'+src+'.webp');
  if(area)print.className=area;
  el.append(print)
 }
@@ -296,8 +308,8 @@ function experiment(){
   [/цикл|тепл|газ|нагрев|температур|энтроп|термо/,'tulips'],
   [/вихр|вращ|циркуляц|закруч|колебан/,'dew'],
   [/волн|удар|сдвиг|вязко|деформ|напряж/,'prism'],
-  [/поток|движ|скорост|течени|стру|рек[аи]|канал/,'drift'],
-  [/смес|масса|расход|плотност/,'orchids'],
+  [/смес|диффуз|концентрац/,'spectrum'],
+  [/поток|движ|скорост|течени|стру|рек[аи]|канал|масс|расход|плотност/,'orchids'],
   [/энерги|работа|сил[аы]|импульс/,'cross']
  ];
  add(title,family.find(([match])=>match.test(label))?.[1]||'photo','experiment-plate')
@@ -311,7 +323,7 @@ function init(){
  follow(byId('map-lab'),()=>{
   const page=document.querySelector('#map-lab .map-page');
   if(!page)return;
-  const picture=({probe:'orchids',patch:'prism',tank:'dew',nozzle:'orchids',wall:'drift',
+  const picture=({probe:'orchids',patch:'prism',tank:'dew',nozzle:'orchids',wall:'prism',
    heat:'tulips',work:'cross',gas:'roses'})[page.dataset.caseId]||'orchids';
   add(page.querySelector('.case-board'),picture,'route-plate')
  });
@@ -320,8 +332,8 @@ function init(){
  add(document.querySelector('#tools .fb-sidebar-head'),'prism','studio-plate');
  add(document.querySelector('.control-head'),'orchids','quiz-plate');
  add(document.querySelector('#article .reading-head'),'cross','note-plate');
- add(document.querySelector('.page-head'),'drift','notebook-plate');
- add(document.querySelector('.hb-top'),'dew','reference-plate');
+ add(document.querySelector('.page-head'),'postmark','notebook-plate');
+ add(document.querySelector('.hb-top'),'constellation','reference-plate');
  if(settings){
   repeat=document.createElement('button');
   repeat.type='button';repeat.className='bl-replay';repeat.hidden=true;

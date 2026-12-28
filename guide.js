@@ -157,16 +157,16 @@ const flower='<button type="button" class="lily-art" data-lily-open aria-label="
 // straddle the throat, particles diffuse and the halftone winds into a vortex.
 const illustrations={
  3:'original',5:'digits',6:'breeze',7:'twins',8:'prism',10:'orchids',
- 12:'drift',13:'bubbles',14:'type',15:'glints',16:'chain',17:'stitch',
- 19:'pixels',21:'dew',22:'cross',24:'roses',25:'tulips',26:'lily'
+ 12:'spectrum',13:'bubbles',14:'type',15:'poppies',16:'stars',17:'lilies',
+ 19:'pixels',21:'dew',22:'cross',24:'garden',25:'tulips',26:'lily'
 };
-const connections={3:'chain',5:'digits',6:'row',7:'bubbles',8:'twins',10:'bubbles',
- 12:'pixels',13:'bubbles',14:'chain',15:'twins',16:'row',17:'flare',
- 19:'pixels',21:'digits',22:'flare',24:'glints',25:'roses',26:'prism'};
+const connections={3:'postmark',5:'herb',6:'row',7:'twinflower',8:'twins',10:'callas',
+ 12:'spray',13:'bubbles',14:'chain',15:'twins',16:'constellation',17:'flare',
+ 19:'pixels',21:'posy',22:'flare',24:'glints',25:'spires',26:'prism'};
 function lectureArt(n,related=false){
  const art=(related?connections:illustrations)[n];
  if(!art||art==='original')return flower;
- const path='prints/'+art+(art==='drift'?'.jpg':'.webp');
+ const path='prints/'+art+'.webp';
  const accent=art==='orchids'?' ascii layered':'';
  return '<button type="button" class="lily-art g-print" data-lily-open data-motif="'+art+'"'+unitTone(n)+' aria-label="Настроить оформление" title="Настроить оформление">'+
   '<ink-print aria-hidden="true" src="'+path+'"'+accent+'></ink-print>'+(art==='tulips'?'<ink-print aria-hidden="true" data-heat-halo data-ink="aqua" src="prints/ripple.webp"></ink-print>':'')+'</button>'

@@ -96,8 +96,8 @@ bench.ondrop=e=>{
 // A single marginal illustration for a particular idea, independent of the
 // number, position or text of the problems. Searches and mixed lists stay clear.
 const motifs={
- internal:'cross',energy:'glints',heatflux:'tulips',dissipation:'glints',temperature:'tulips',heatbalance:'cross',
- concentration:'pixels',diffusion:'drift',mixture:'drift',species:'drift',fick:'stem',diffusivity:'drift',
+ internal:'cross',energy:'glints',heatflux:'tulips',dissipation:'glints',temperature:'garden',heatbalance:'cross',
+ concentration:'pixels',diffusion:'spectrum',mixture:'spectrum',species:'spray',fick:'stem',diffusivity:'spray',
  'free-stress':'dew','free-motion':'bubbles',compressibility:'bubbles',volchange:'bubbles',pascal:'bubbles',
  trajectory:'chain',particle:'chain',position:'chain',lagrange:'chain',
  relative:'twins',neighbours:'twins',addition:'twins',barycenter:'twins',
@@ -114,7 +114,7 @@ const motifs={
 function marginPrint(key){
  const slot=$('task-margin'),motif=motifs[key];
  if(!motif){slot.replaceChildren();return}
- const path='prints/'+motif+(motif==='drift'?'.jpg':'.webp');
+ const path='prints/'+motif+'.webp';
  if(slot.firstElementChild?.getAttribute('src')===path)return;
  const print=document.createElement('ink-print');
  print.setAttribute('src',path);
